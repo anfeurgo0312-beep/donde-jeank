@@ -28,7 +28,7 @@ export const brand = {
   /** TODO: coloca el logo real en /public/images/logo.png y cambia a "/images/logo.png" */
   logo: null as string | null,
   timezone: "America/New_York", // Orlando, FL
-  url: "[https://www.donde-jeank.us](https://www.donde-jeank.us)", // TODO: dominio real
+  url: "https://www.donde-jeank.us", // TODO: dominio real
 } as const;
 
 /* ------------------------------------------------------------
