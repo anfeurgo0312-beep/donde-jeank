@@ -26,7 +26,7 @@ export const brand = {
   description:
     "Comida rápida colombiana de barrio, con receta original desde 1994. Perros, salchipapas, hamburguesas y nuestras salsas de la casa, ahora en Orlando, FL.",
   /** TODO: coloca el logo real en /public/images/logo.png y cambia a "/images/logo.png" */
-  logo: null as string | null,
+  logo: logo: "/images/logo.jpg",
   timezone: "America/New_York", // Orlando, FL
   url: "https://www.donde-jeank.us", // TODO: dominio real
 } as const;
