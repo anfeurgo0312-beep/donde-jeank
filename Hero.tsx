@@ -69,7 +69,7 @@ export default function Hero() {
             className="relative aspect-[4/5] -rotate-1 rounded-[1.75rem] border border-white/10 sm:aspect-square lg:aspect-[4/5]"
             priority
             sizes="(min-width: 1024px) 40vw, 100vw"
-            // src="/images/hero.jpg"
+           src="/images/hero.jpg"
           />
           <div className="absolute -bottom-5 -left-3 rotate-[-4deg] rounded-xl bg-white px-4 py-3 text-black shadow-2xl sm:-left-6">
             <p className="font-display text-3xl leading-none">EST. {brand.since}</p>
