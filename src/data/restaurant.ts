@@ -11,6 +11,7 @@ import type {
   Location,
   MediaVideo,
   MenuCategory,
+  MenuOptionGroup,
   Review,
   WeeklyHours,
 } from "@/types";
@@ -199,131 +200,238 @@ export const locations: Location[] = [
 ];
 
 /* ------------------------------------------------------------
- * 5. MENÚ — precios en USD (datos de ejemplo, editar libremente)
+ * 5. TIENDA / CARRITO — reglas de pedido
  * ---------------------------------------------------------- */
+export const shop = {
+  currency: "USD",
+  /** Florida 6% + Orange County 0.5% = 6.5% (comida preparada). Ajusta si cambia. */
+  taxRate: 0.065,
+  taxLabel: "Impuesto estimado FL (6.5%)",
+  /** Correo que recibe la factura/comanda de cada pedido */
+  orderEmail: "djeankusa@gmail.com",
+  /** Prefijo del número de orden → DJ-2026-1203-K7Q4M */
+  orderPrefix: "DJ",
+  delivery: {
+    enabled: true,
+    /** 0 = el costo se confirma por WhatsApp según la zona */
+    fee: 0,
+    note: "El costo del domicilio se confirma por WhatsApp según tu zona en Orlando.",
+  },
+  maxQuantityPerLine: 20,
+  maxLines: 40,
+  /** Cambia la versión si cambias la estructura del carrito (vacía carritos viejos) */
+  storageKey: "dj-cart-v1",
+  customerStorageKey: "dj-customer-v1",
+};
+
+/* ------------------------------------------------------------
+ * 6. MENÚ / CATÁLOGO — precios en USD (editar libremente)
+ * FOTOS: cuando la foto exista en /public/images, agrega
+ *   image: "/images/menu/perro-jeank.jpg"
+ * Si no hay `image`, se muestra el placeholder sin romper el diseño.
+ * ---------------------------------------------------------- */
+
+/* Grupos de opciones reutilizables */
+const salsasExtra: MenuOptionGroup = {
+  id: "salsas",
+  name: "Salsas extra de la casa",
+  type: "multiple",
+  max: 4,
+  options: [
+    { id: "tartara", name: "Salsa Tártara", price: 0.75 },
+    { id: "pina", name: "Salsa de Piña", price: 0.75 },
+    { id: "rosada", name: "Salsa Rosada", price: 0.5 },
+    { id: "ajo", name: "Salsa de Ajo", price: 0.5 },
+  ],
+};
+
+const adicionesHamburguesa: MenuOptionGroup = {
+  id: "adiciones",
+  name: "Adiciones",
+  type: "multiple",
+  max: 5,
+  options: [
+    { id: "doble-carne", name: "Doble carne", price: 3.5 },
+    { id: "tocineta", name: "Tocineta extra", price: 1.5 },
+    { id: "queso", name: "Queso extra", price: 1.0 },
+    { id: "huevo", name: "Huevo frito", price: 1.0 },
+    { id: "maduro", name: "Maduro", price: 1.5 },
+  ],
+};
+
+const adicionesPerro: MenuOptionGroup = {
+  id: "adiciones",
+  name: "Adiciones",
+  type: "multiple",
+  max: 5,
+  options: [
+    { id: "tocineta", name: "Tocineta", price: 1.5 },
+    { id: "queso", name: "Queso gratinado", price: 1.5 },
+    { id: "codorniz", name: "Huevitos de codorniz", price: 1.5 },
+    { id: "maiz", name: "Maíz tierno", price: 1.0 },
+    { id: "ripio", name: "Papita ripio extra", price: 0.5 },
+  ],
+};
+
+const bebidaCombo: MenuOptionGroup = {
+  id: "bebida",
+  name: "Bebida del combo",
+  type: "single",
+  required: true,
+  options: [
+    { id: "colombiana", name: "Colombiana", price: 0 },
+    { id: "manzana", name: "Postobón Manzana", price: 0 },
+    { id: "pony", name: "Pony Malta", price: 0 },
+    { id: "coca", name: "Coca-Cola", price: 0 },
+    { id: "jugo", name: "Jugo natural", price: 2.0 },
+  ],
+};
+
+const tamanoSalsa: MenuOptionGroup = {
+  id: "tamano",
+  name: "Presentación",
+  type: "single",
+  required: true,
+  options: [
+    { id: "2oz", name: "Porción 2 oz", price: 0 },
+    { id: "8oz", name: "Frasco 8 oz", price: 6.49 },
+    { id: "16oz", name: "Frasco 16 oz", price: 11.49 },
+  ],
+};
+
 export const menu: MenuCategory[] = [
   {
-    id: "rapida",
-    name: "Comida Rápida",
-    description: "Los clásicos del barrio, como en Colombia.",
+    id: "hamburguesas",
+    name: "Hamburguesas",
+    description: "Carne a la plancha, pan suave y todo el sabor del barrio.",
+    icon: "beef",
+    items: [
+      {
+        id: "hamburguesa-callejera",
+        name: "Hamburguesa Callejera",
+        description: "Carne a la plancha, tocineta, queso, huevo, lechuga, tomate, papita ripio y salsa de piña.",
+        price: 13.99,
+        tags: ["Original Recipe"],
+        optionGroups: [adicionesHamburguesa, salsasExtra],
+      },
+      {
+        id: "hamburguesa-doble",
+        name: "Hamburguesa Jeank Doble",
+        description: "Doble carne, doble queso, tocineta crocante, maduro y nuestras salsas de la casa.",
+        price: 16.99,
+        tags: ["Popular"],
+        optionGroups: [adicionesHamburguesa, salsasExtra],
+      },
+      {
+        id: "hamburguesa-pollo",
+        name: "Hamburguesa de Pollo",
+        description: "Pechuga apanada, queso, lechuga, tomate y salsa tártara.",
+        price: 12.99,
+        optionGroups: [adicionesHamburguesa, salsasExtra],
+      },
+    ],
+  },
+  {
+    id: "perros",
+    name: "Perros y Salchipapas",
+    description: "Los clásicos de la esquina, como en Colombia.",
     icon: "sandwich",
     items: [
       {
         id: "perro-jeank",
         name: "Perro Jeank",
-        description:
-          "Salchicha americana en pan suave, papita ripio crocante, queso derretido, piña y nuestras salsas de la casa.",
+        description: "Salchicha en pan suave, papita ripio, queso derretido, piña y nuestras salsas de la casa.",
         price: 9.99,
         tags: ["Popular", "Original Recipe"],
-      },
-      {
-        id: "salchipapa",
-        name: "Salchipapa del Barrio",
-        description:
-          "Papas fritas doradas, salchicha en rodajas, queso costeño rallado y bañada en salsa rosada y tártara.",
-        price: 11.99,
-        tags: ["Popular"],
-      },
-      {
-        id: "hamburguesa",
-        name: "Hamburguesa Callejera",
-        description:
-          "Carne a la plancha, tocineta, queso, huevo frito, lechuga, tomate, papita ripio y salsa de piña.",
-        price: 13.99,
-        tags: ["Original Recipe"],
-      },
-      {
-        id: "chuzo",
-        name: "Chuzo Desgranado",
-        description:
-          "Pollo y res a la parrilla sobre maíz tierno, queso gratinado, tocineta y lluvia de salsas.",
-        price: 14.99,
-      },
-    ],
-  },
-  {
-    id: "especiales",
-    name: "Especiales",
-    description: "Para compartir (o no).",
-    icon: "flame",
-    items: [
-      {
-        id: "picada",
-        name: "Picada Familiar",
-        description:
-          "Chorizo, morcilla, chicharrón, carne de res, pollo, papa criolla, arepitas y patacones. Para 3–4 personas.",
-        price: 34.99,
-        tags: ["Popular"],
+        optionGroups: [adicionesPerro, salsasExtra],
       },
       {
         id: "perro-suizo",
         name: "Perro Suizo Gratinado",
-        description:
-          "Salchicha suiza gigante, queso mozzarella gratinado, maíz, tocineta y huevitos de codorniz.",
+        description: "Salchicha suiza gigante, mozzarella gratinada, maíz, tocineta y huevitos de codorniz.",
         price: 12.99,
         tags: ["Nuevo"],
+        optionGroups: [adicionesPerro, salsasExtra],
       },
       {
-        id: "patacon",
-        name: "Patacón Montado",
-        description:
-          "Patacón crocante cargado con carne desmechada, hogao, queso y guacamole.",
-        price: 12.49,
-        tags: ["Original Recipe"],
+        id: "salchipapa",
+        name: "Salchipapa del Barrio",
+        description: "Papas doradas, salchicha en rodajas, queso costeño y bañada en salsa rosada y tártara.",
+        price: 11.99,
+        tags: ["Popular"],
+        optionGroups: [adicionesPerro, salsasExtra],
       },
     ],
   },
   {
-    id: "salsas",
-    name: "Salsas de la Casa",
-    description: "La receta original desde 1994. Muy pronto en frasco para llevar.",
-    icon: "droplets",
+    id: "combos",
+    name: "Combos",
+    description: "Plato + papas + bebida. El antojo completo.",
+    icon: "package",
     items: [
       {
-        id: "salsa-tartara",
-        name: "Salsa Tártara",
-        description:
-          "Cremosa, con un toque de pepinillo y hierbas. La que le da el sabor Jeank a todo.",
-        price: 1.5,
-        tags: ["Original Recipe", "Popular"],
-        shopEnabled: true, // Fase 2
-        size: "Porción 2 oz",
+        id: "combo-perro",
+        name: "Combo Perro Jeank",
+        description: "Perro Jeank + papas fritas + bebida a elección.",
+        price: 14.99,
+        tags: ["Combo", "Popular"],
+        optionGroups: [bebidaCombo, adicionesPerro, salsasExtra],
       },
       {
-        id: "salsa-pina",
-        name: "Salsa de Piña",
-        description:
-          "Dulce, espesa y tropical. El secreto mejor guardado del perro colombiano.",
-        price: 1.5,
-        tags: ["Original Recipe"],
-        shopEnabled: true, // Fase 2
-        size: "Porción 2 oz",
+        id: "combo-callejero",
+        name: "Combo Callejero",
+        description: "Hamburguesa Callejera + papas fritas + bebida a elección.",
+        price: 18.49,
+        tags: ["Combo"],
+        optionGroups: [bebidaCombo, adicionesHamburguesa, salsasExtra],
       },
       {
-        id: "salsa-rosada",
-        name: "Salsa Rosada",
-        description: "El clásico de clásicos. Suave y perfecta para las papas.",
-        price: 1.25,
-        shopEnabled: true,
-        size: "Porción 2 oz",
-      },
-      {
-        id: "salsa-ajo",
-        name: "Salsa de Ajo",
-        description: "Intensa, cremosa y adictiva.",
-        price: 1.25,
-        tags: ["Picante"],
-        shopEnabled: true,
-        size: "Porción 2 oz",
+        id: "picada-familiar",
+        name: "Picada Familiar",
+        description: "Chorizo, chicharrón, res, pollo, papa criolla, arepitas y patacones. Para 3–4 personas.",
+        price: 34.99,
+        tags: ["Para compartir"],
+        optionGroups: [salsasExtra],
       },
     ],
   },
   {
-    id: "bebidas",
-    name: "Bebidas",
-    description: "Pa’ bajar el antojo.",
+    id: "acompanamientos",
+    name: "Acompañamientos y Bebidas",
+    description: "Pa’l lado y pa’ bajar el antojo.",
     icon: "cup-soda",
     items: [
+      {
+        id: "papas",
+        name: "Papas Fritas",
+        description: "Crocantes por fuera, suaves por dentro.",
+        price: 3.99,
+        optionGroups: [
+          {
+            id: "tamano",
+            name: "Tamaño",
+            type: "single",
+            required: true,
+            options: [
+              { id: "regular", name: "Regular", price: 0 },
+              { id: "grande", name: "Grande", price: 2.0 },
+            ],
+          },
+          salsasExtra,
+        ],
+      },
+      {
+        id: "patacones",
+        name: "Patacones con Hogao",
+        description: "Tres patacones crocantes con hogao casero.",
+        price: 5.99,
+      },
+      {
+        id: "arepa-queso",
+        name: "Arepa con Queso",
+        description: "Arepa asada con mantequilla y queso derretido.",
+        price: 3.99,
+      },
       {
         id: "colombiana",
         name: "Colombiana",
@@ -346,16 +454,82 @@ export const menu: MenuCategory[] = [
       {
         id: "jugo",
         name: "Jugo Natural",
-        description: "Mango, maracuyá, lulo o mora. En agua o en leche.",
+        description: "Hecho al momento con fruta de verdad.",
         price: 4.99,
-        tags: ["Nuevo"],
+        optionGroups: [
+          {
+            id: "sabor",
+            name: "Sabor",
+            type: "single",
+            required: true,
+            options: [
+              { id: "mango", name: "Mango", price: 0 },
+              { id: "maracuya", name: "Maracuyá", price: 0 },
+              { id: "lulo", name: "Lulo", price: 0 },
+              { id: "mora", name: "Mora", price: 0 },
+            ],
+          },
+          {
+            id: "base",
+            name: "Preparación",
+            type: "single",
+            required: true,
+            options: [
+              { id: "agua", name: "En agua", price: 0 },
+              { id: "leche", name: "En leche", price: 0.5 },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "salsas",
+    name: "Salsas de la Casa",
+    description: "La receta original desde 1994, ahora también en frasco para llevar.",
+    icon: "droplets",
+    items: [
+      {
+        id: "salsa-tartara",
+        name: "Salsa Tártara",
+        description: "Cremosa, con pepinillo y hierbas. La que le da el sabor Jeank a todo.",
+        price: 1.5,
+        tags: ["Original Recipe", "Popular"],
+        optionGroups: [tamanoSalsa],
+        shopEnabled: true,
+      },
+      {
+        id: "salsa-pina",
+        name: "Salsa de Piña",
+        description: "Dulce, espesa y tropical. El secreto del perro colombiano.",
+        price: 1.5,
+        tags: ["Original Recipe"],
+        optionGroups: [tamanoSalsa],
+        shopEnabled: true,
+      },
+      {
+        id: "salsa-rosada",
+        name: "Salsa Rosada",
+        description: "El clásico de clásicos. Perfecta para las papas.",
+        price: 1.25,
+        optionGroups: [tamanoSalsa],
+        shopEnabled: true,
+      },
+      {
+        id: "salsa-ajo",
+        name: "Salsa de Ajo",
+        description: "Intensa, cremosa y adictiva.",
+        price: 1.25,
+        tags: ["Picante"],
+        optionGroups: [tamanoSalsa],
+        shopEnabled: true,
       },
     ],
   },
 ];
 
 /* ------------------------------------------------------------
- * 6. RESEÑAS
+ * 7. RESEÑAS
  * ⚠️ Estas son reseñas de EJEMPLO para el diseño. Reemplázalas por
  * reseñas reales (copiadas con permiso de Google) y pon
  * isPlaceholder: false. No publiques reseñas inventadas.
@@ -395,7 +569,7 @@ export const googleReviews = {
 };
 
 /* ------------------------------------------------------------
- * 7. NAVEGACIÓN
+ * 8. NAVEGACIÓN
  * ---------------------------------------------------------- */
 export const navLinks = [
   { label: "Delivery", href: "#delivery" },
@@ -407,7 +581,7 @@ export const navLinks = [
 ];
 
 /* ------------------------------------------------------------
- * 8. HISTORIA
+ * 9. HISTORIA
  * ---------------------------------------------------------- */
 export const story = {
   title: "Del barrio a Orlando",

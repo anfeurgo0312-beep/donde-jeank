@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Bike, Menu, Phone, X } from "lucide-react";
 import { contact, navLinks, socials } from "@/data/restaurant";
 import { YouTubeIcon } from "@/components/icons/SocialIcons";
+import CartButton from "@/components/cart/CartButton";
 import Logo from "@/components/ui/Logo";
 import ButtonLink from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
@@ -98,6 +99,7 @@ export default function Navbar() {
             <Bike className="h-4 w-4" aria-hidden="true" />
             Pedir por Delivery
           </ButtonLink>
+          <CartButton />
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}

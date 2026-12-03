@@ -40,19 +40,55 @@ export interface Location {
   image?: string; // ruta en /public/images
 }
 
-export type MenuTag = "Popular" | "Original Recipe" | "Picante" | "Nuevo" | "Vegetariano";
+export type MenuTag =
+  | "Popular"
+  | "Original Recipe"
+  | "Picante"
+  | "Nuevo"
+  | "Vegetariano"
+  | "Para compartir"
+  | "Combo";
+
+/** Una opción seleccionable (adición, salsa extra, tamaño, bebida del combo…) */
+export interface MenuOption {
+  id: string;
+  name: string;
+  /** Precio adicional en USD (0 = incluido) */
+  price: number;
+}
+
+/**
+ * Grupo de opciones de un producto.
+ * - type "single": el cliente elige una (ej. tamaño, bebida del combo)
+ * - type "multiple": puede elegir varias (ej. adiciones, salsas extra)
+ */
+export interface MenuOptionGroup {
+  id: string;
+  name: string;
+  type: "single" | "multiple";
+  /** Obligatorio elegir al menos una (solo aplica a "single") */
+  required?: boolean;
+  /** Máximo de opciones (solo "multiple") */
+  max?: number;
+  options: MenuOption[];
+}
 
 export interface MenuItem {
   id: string;
   name: string;
   description: string;
-  price: number; // USD
+  price: number; // USD (precio base)
   tags?: MenuTag[];
+  /** Ruta de la foto en /public/images. Si no existe, se muestra el placeholder. */
   image?: string;
-  /** ---- Fase 2 (e-commerce) ---- */
-  /** true si el producto se venderá en la tienda online */
+  /** Adiciones / salsas extra / tamaños */
+  optionGroups?: MenuOptionGroup[];
+  /** false = se muestra en el menú pero no se puede agregar (agotado) */
+  available?: boolean;
+  /** ---- E-commerce ---- */
+  /** true si el producto también se venderá en la tienda online de salsas */
   shopEnabled?: boolean;
-  /** ID de precio en Stripe (price_xxx). Se llena en Fase 2. */
+  /** ID de precio en Stripe (price_xxx). Para Stripe Checkout (fase siguiente). */
   stripePriceId?: string;
   /** Presentación para venta (ej. "Frasco 12 oz") */
   size?: string;
@@ -62,8 +98,83 @@ export interface MenuCategory {
   id: string;
   name: string;
   description?: string;
-  icon: "sandwich" | "flame" | "droplets" | "cup-soda" | "utensils";
+  icon: "sandwich" | "flame" | "droplets" | "cup-soda" | "utensils" | "beef" | "package";
   items: MenuItem[];
+}
+
+/* ============================================================
+ * Carrito y pedidos
+ * ============================================================ */
+
+/** Línea del carrito (lo que se guarda en localStorage). */
+export interface CartLine {
+  /** Clave única: producto + opciones + nota */
+  key: string;
+  itemId: string;
+  /** IDs de opciones elegidas con formato "grupoId:opcionId" */
+  optionIds: string[];
+  quantity: number;
+  notes: string;
+}
+
+/** Línea con precios y nombres resueltos desde el catálogo. */
+export interface PricedLine extends CartLine {
+  name: string;
+  unitPrice: number;
+  lineTotal: number;
+  optionLabels: string[];
+  image?: string;
+}
+
+export interface CartTotals {
+  subtotal: number;
+  tax: number;
+  taxRate: number;
+  deliveryFee: number;
+  total: number;
+  itemCount: number;
+}
+
+export type OrderMode = "pickup" | "delivery";
+
+export interface CustomerInfo {
+  name: string;
+  phone: string;
+  email: string;
+  address: string;
+  notes: string;
+}
+
+/** Lo que el navegador envía a /api/orders (el servidor recalcula precios). */
+export interface OrderRequest {
+  mode: OrderMode;
+  locationId: string;
+  customer: CustomerInfo;
+  lines: CartLine[];
+  /** Campo trampa anti-bots: debe llegar vacío */
+  website?: string;
+}
+
+export interface OrderResponse {
+  ok: boolean;
+  orderNumber?: string;
+  createdAt?: string;
+  emailSent?: boolean;
+  /** Totales recalculados por el servidor */
+  totals?: CartTotals;
+  error?: string;
+}
+
+/** Pedido ya resuelto: lo usan el correo-factura y el mensaje de WhatsApp. */
+export interface OrderSummary {
+  orderNumber: string;
+  /** Fecha ISO */
+  createdAt: string;
+  mode: OrderMode;
+  location?: Location;
+  customer: CustomerInfo;
+  lines: PricedLine[];
+  totals: CartTotals;
 }
 
 export interface DeliveryPlatform {

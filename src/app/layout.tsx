@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, Inter } from "next/font/google";
 import { brand, contact, locations, socials } from "@/data/restaurant";
+import { CartProvider } from "@/context/CartContext";
+import CartDrawer from "@/components/cart/CartDrawer";
+import CartToast from "@/components/cart/CartToast";
 import "./globals.css";
 
 const display = Bebas_Neue({
@@ -68,7 +71,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        {children}
+        <CartProvider>
+          {children}
+          <CartDrawer />
+          <CartToast />
+        </CartProvider>
       </body>
     </html>
   );

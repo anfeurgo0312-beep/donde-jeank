@@ -76,3 +76,47 @@ El formulario valida en cliente y servidor y hace `POST /api/loyalty`. Hoy solo 
 - Ruta sugerida: `src/app/tienda/page.tsx` filtrando `menu.flatMap(c => c.items).filter(i => i.shopEnabled)`.
 - Checkout: `src/app/api/checkout/route.ts` con `stripe.checkout.sessions.create({ line_items: [{ price: item.stripePriceId, quantity }] })`.
 - El endpoint del Club puede crear el `Stripe Customer` al registrarse.
+
+---
+
+## Fase 2 — Pedidos en línea (carrito + WhatsApp + factura por correo)
+
+### Flujo
+1. El cliente agrega productos desde el **Menú** (botón *Agregar*, o *Adiciones* / *Elegir* para salsas extra, tamaños y bebida del combo).
+2. El carrito (ícono en el Navbar o barra inferior en móvil) se guarda en `localStorage`.
+3. En el panel elige **Pickup** (sede OBT o Food Truck Goldenrod) o **Delivery**, y escribe nombre, teléfono, correo (opcional), dirección y notas.
+4. **Confirmar pedido** → `POST /api/orders`:
+   - el servidor **recalcula precios e impuesto desde el catálogo** (no confía en el navegador),
+   - genera el número de orden `DJ-2026-1203-K7Q4M`,
+   - envía la **factura/comanda HTML** a `djeankusa@gmail.com` con Resend.
+5. Enseguida se abre **WhatsApp** (551-221-1788) con el mismo número de orden y el resumen.
+
+Si Resend no está configurado o falla, el pedido **igual continúa por WhatsApp** (nunca se bloquea al cliente). Si el servidor no responde, el número de orden se genera en el navegador.
+
+### Archivos
+| Archivo | Rol |
+|---|---|
+| `src/data/restaurant.ts` | `shop` (impuesto 6.5%, correo, delivery) y `menu` con `optionGroups` |
+| `src/context/CartContext.tsx` | Estado global del carrito + localStorage |
+| `src/components/cart/*` | `CartButton`, `CartDrawer`, `ProductModal`, `QuantityStepper`, `CartToast` |
+| `src/lib/cart.ts` | Precios, validación de opciones y totales (cliente y servidor) |
+| `src/lib/order.ts` | Número de orden, fecha y mensaje de WhatsApp |
+| `src/lib/invoice.ts` | HTML del correo-factura |
+| `src/app/api/orders/route.ts` | API de pedidos + Resend |
+
+### Variables de entorno (Vercel)
+| Variable | ¿Obligatoria? | Ejemplo |
+|---|---|---|
+| `RESEND_API_KEY` | Sí, para enviar correos | `re_xxx…` |
+| `ORDER_EMAIL_FROM` | No | `Donde Jeank Pedidos <pedidos@donde-jeank.us>` |
+| `ORDER_EMAIL_TO` | No | `djeankusa@gmail.com` (por defecto) |
+
+### Editar el catálogo
+- Precio, nombre, descripción, badges (`tags`) → `menu` en `src/data/restaurant.ts`.
+- Adiciones / salsas extra → grupos reutilizables `salsasExtra`, `adicionesPerro`, `adicionesHamburguesa`, `bebidaCombo`, `tamanoSalsa`.
+- Producto agotado → `available: false`.
+- Foto → `image: "/images/menu/archivo.jpg"` (sin `image` se ve el placeholder).
+- Impuesto → `shop.taxRate`.
+
+### Siguiente paso: Stripe Checkout
+Instrucciones paso a paso en el comentario **"PUNTO DE EXTENSIÓN: STRIPE CHECKOUT"** de `src/app/api/orders/route.ts`. Los productos ya tienen el campo `stripePriceId`.

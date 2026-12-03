@@ -16,3 +16,12 @@ export const mapsDirectionsUrl = (l: Location) =>
 
 export const mapsEmbedUrl = (l: Location) =>
   `https://maps.google.com/maps?q=${encodeURIComponent(fullAddress(l))}&z=15&output=embed`;
+
+/** Formatea mientras se escribe: 5512211788 → (551) 221-1788 */
+export function formatPhone(value: string) {
+  const d = value.replace(/\D/g, "").slice(0, 11);
+  const n = d.length === 11 && d.startsWith("1") ? d.slice(1) : d.slice(0, 10);
+  if (n.length < 4) return n;
+  if (n.length < 7) return `(${n.slice(0, 3)}) ${n.slice(3)}`;
+  return `(${n.slice(0, 3)}) ${n.slice(3, 6)}-${n.slice(6)}`;
+}

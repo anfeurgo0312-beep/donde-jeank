@@ -44,10 +44,16 @@ const config: Config = {
           "0%": { transform: "translateX(0)" },
           "100%": { transform: "translateX(-50%)" },
         },
+        "cart-bump": {
+          "0%": { transform: "scale(1)" },
+          "40%": { transform: "scale(1.45)" },
+          "100%": { transform: "scale(1)" },
+        },
       },
       animation: {
         "pulse-dot": "pulse-dot 1.6s ease-in-out infinite",
         marquee: "marquee 28s linear infinite",
+        "cart-bump": "cart-bump 0.4s ease-out",
       },
     },
   },
