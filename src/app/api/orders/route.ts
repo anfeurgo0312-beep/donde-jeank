@@ -108,7 +108,7 @@ async function sendInvoiceEmail(summary: OrderSummary): Promise<boolean> {
   }
 
   const customFrom = process.env.ORDER_EMAIL_FROM;
-  const from = customFrom || "Donde Jeank Pedidos <onboarding@resend.dev>";
+  const from = customFrom ||"Donde Jeank Pedidos <pedidos@donde-jeank.us>";
   const to = process.env.ORDER_EMAIL_TO || shop.orderEmail;
   const html = buildInvoiceHtml(summary);
   const text = buildInvoiceText(summary);
