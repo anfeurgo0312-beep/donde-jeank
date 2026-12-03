@@ -5,6 +5,7 @@ import DeliveryLinks from "@/components/sections/DeliveryLinks";
 import MenuSection from "@/components/sections/MenuSection";
 import Locations from "@/components/sections/Locations";
 import Story from "@/components/sections/Story";
+import YouTubeSection from "@/components/sections/YouTubeSection";
 import Reviews from "@/components/sections/Reviews";
 import LoyaltyClub from "@/components/sections/LoyaltyClub";
 import FloatingWhatsApp from "@/components/ui/FloatingWhatsApp";
@@ -19,6 +20,7 @@ export default function HomePage() {
         <MenuSection />
         <Locations />
         <Story />
+        <YouTubeSection />
         <Reviews />
         <LoyaltyClub />
       </main>

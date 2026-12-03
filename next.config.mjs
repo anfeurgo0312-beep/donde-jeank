@@ -2,7 +2,10 @@
 const nextConfig = {
   images: {
     // Fase 2: agrega aquí dominios remotos (CDN, Stripe, Cloudinary, etc.)
-    remotePatterns: [],
+    remotePatterns: [
+      // Miniaturas de YouTube para la sección de Videos
+      { protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" },
+    ],
   },
 };
 

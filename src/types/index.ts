@@ -75,6 +75,28 @@ export interface DeliveryPlatform {
   accent: string;
 }
 
+/**
+ * Video de la sección "Videos".
+ * - kind "video" → horizontal 16:9 · kind "short" → vertical 9:16
+ * - provider "youtube" → usa `youtubeId`
+ * - provider "file" → video propio en /public/videos (usa `src` y `poster`)
+ */
+export interface MediaVideo {
+  id: string;
+  title: string;
+  description: string;
+  kind: "video" | "short";
+  provider: "youtube" | "file";
+  /** ID de YouTube (lo que va después de watch?v= o /shorts/) */
+  youtubeId?: string;
+  /** Ruta del archivo propio, ej. "/videos/reportaje.mp4" */
+  src?: string;
+  /** Imagen de portada para videos propios, ej. "/images/reportaje-poster.jpg" */
+  poster?: string;
+  /** Etiqueta corta sobre el video, ej. "Reportaje", "Short" */
+  label?: string;
+}
+
 export interface Review {
   id: string;
   author: string;

@@ -9,6 +9,7 @@
 import type {
   DeliveryPlatform,
   Location,
+  MediaVideo,
   MenuCategory,
   Review,
   WeeklyHours,
@@ -54,7 +55,68 @@ export const socials = {
     handle: "@donde.jeank.usa",
     url: "https://www.tiktok.com/@donde.jeank.usa",
   },
+  youtube: {
+    handle: "@tatanfue",
+    url: "https://www.youtube.com/@tatanfue",
+  },
 };
+
+/* ------------------------------------------------------------
+ * 2b. VIDEOS (YouTube, Shorts o archivos propios)
+ * El PRIMER video del arreglo es el destacado al cargar la página.
+ * Para agregar más, copia un bloque y cambia id, youtubeId y textos.
+ * ---------------------------------------------------------- */
+export const youtube = {
+  channelUrl: socials.youtube.url,
+  channelHandle: socials.youtube.handle,
+  channelName: "Tatanfue",
+  title: "El sabor de Bucaramanga",
+  titleHighlight: "en Orlando",
+  description:
+    "Mira cómo se vive Donde Jeank en Orlando: la historia que empezó en Bucaramanga, la tártara y la piña de la receta original, y el salto al food truck. Dale play y visita el canal para ver más.",
+};
+
+export const videos: MediaVideo[] = [
+  {
+    id: "historia-donde-jeank",
+    title: "De Bucaramanga a Orlando: la historia de Donde Jeank",
+    description:
+      "Cómo un fast food pionero de Bucaramanga cruzó a Estados Unidos con su receta original, sus salsas de la casa y el sabor de barrio intacto.",
+    kind: "video", // si resulta ser un Short, cámbialo a "short"
+    provider: "youtube",
+    youtubeId: "ll5gwX_P0ZY",
+    label: "Destacado",
+  },
+
+  /* ---- Reportaje propio (cuando lo tengas listo) ----
+   * Opción A (recomendada): súbelo a YouTube y usa provider "youtube".
+   * Opción B: coloca el archivo en /public/videos (comprimido, < 50 MB)
+   * y descomenta este bloque.
+  {
+    id: "reportaje-orlando",
+    title: "Reportaje: Donde Jeank en Orlando",
+    description:
+      "Del sabor de Bucaramanga y Cañaveral a Orlando: la tártara, la piña y el salto al food truck.",
+    kind: "video",
+    provider: "file",
+    src: "/videos/reportaje-donde-jeank.mp4",
+    poster: "/images/reportaje-poster.jpg",
+    label: "Reportaje",
+  },
+  */
+
+  /* ---- Ejemplo de Short ----
+  {
+    id: "short-salchipapa",
+    title: "Así sale una salchipapa del barrio",
+    description: "Treinta segundos de puro antojo.",
+    kind: "short",
+    provider: "youtube",
+    youtubeId: "PEGA_AQUI_EL_ID",
+    label: "Short",
+  },
+  */
+];
 
 /* ------------------------------------------------------------
  * 3. DELIVERY — pega aquí los links reales de cada tienda
@@ -340,6 +402,7 @@ export const navLinks = [
   { label: "Menú", href: "#menu" },
   { label: "Ubicaciones", href: "#ubicaciones" },
   { label: "Historia", href: "#historia" },
+  { label: "Videos", href: "#videos" },
   { label: "Club Jeank", href: "#club" },
 ];
 
