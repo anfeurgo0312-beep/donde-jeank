@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Beef, Check, CupSoda, Droplets, Flame, Package, Plus, Sandwich, SlidersHorizontal, Utensils } from "lucide-react";
+import { Beef, Check, CupSoda, Droplets, Flame, Package, Plus, Sandwich, SlidersHorizontal, Utensils, type LucideIcon } from "lucide-react";
 import type { MenuCategory, MenuItem, MenuTag } from "@/types";
 import { menu, shop } from "@/data/restaurant";
 import { useCart } from "@/context/CartContext";
@@ -10,7 +10,7 @@ import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
 import ProductModal from "@/components/cart/ProductModal";
 import { cn, formatPrice } from "@/lib/utils";
 
-const icons: Record<MenuCategory["icon"], typeof Flame> = {
+const icons: Record<MenuCategory["icon"], LucideIcon> = {
   sandwich: Sandwich,
   flame: Flame,
   droplets: Droplets,
