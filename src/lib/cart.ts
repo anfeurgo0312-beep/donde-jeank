@@ -5,13 +5,13 @@
  * ============================================================ */
 
 import type { CartLine, CartTotals, MenuItem, OrderMode, PricedLine } from "@/types";
-import { menu, shop } from "@/data/restaurant";
+import { menu, sauceShop, shippingConfig, shop } from "@/data/restaurant";
 
 export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 
-/** Índice rápido id → producto */
+/** Índice rápido id → producto (menú del restaurante + tienda de salsas) */
 const itemIndex: Map<string, MenuItem> = new Map(
-  menu.flatMap((c) => c.items.map((i) => [i.id, i] as const)),
+  [...menu.flatMap((c) => c.items), ...sauceShop.products].map((i) => [i.id, i] as const),
 );
 
 export const findItem = (id: string) => itemIndex.get(id);
@@ -103,16 +103,34 @@ export function priceLines(lines: CartLine[]): PricedLine[] {
   return lines.map(priceLine).filter((l): l is PricedLine => l !== null);
 }
 
-export function computeTotals(lines: PricedLine[], mode: OrderMode = "pickup"): CartTotals {
+/** ¿Esta línea se puede enviar por paquetería? */
+export const isShippableLine = (line: Pick<PricedLine, "itemId">) => findItem(line.itemId)?.shippable === true;
+
+/** Tasa de impuesto según modalidad y destino. */
+export function taxRateFor(mode: OrderMode, shipToState = "") {
+  if (mode === "shipping" && shippingConfig.floridaTaxOnlyInState && shipToState.toUpperCase() !== "FL") return 0;
+  return shop.taxRate;
+}
+
+export function computeTotals(
+  lines: PricedLine[],
+  mode: OrderMode = "pickup",
+  opts: { shippingFee?: number; shipToState?: string } = {},
+): CartTotals {
   const subtotal = round2(lines.reduce((sum, l) => sum + l.lineTotal, 0));
-  const tax = round2(subtotal * shop.taxRate);
+  const taxRate = taxRateFor(mode, opts.shipToState);
+  // Solo productos sin `taxExempt` pagan impuesto
+  const taxable = lines.filter((l) => !findItem(l.itemId)?.taxExempt).reduce((sum, l) => sum + l.lineTotal, 0);
+  const tax = round2(taxable * taxRate);
   const deliveryFee = mode === "delivery" && lines.length > 0 ? shop.delivery.fee : 0;
+  const shippingFee = mode === "shipping" && lines.length > 0 ? round2(opts.shippingFee ?? 0) : 0;
   return {
     subtotal,
     tax,
-    taxRate: shop.taxRate,
+    taxRate,
     deliveryFee,
-    total: round2(subtotal + tax + deliveryFee),
+    shippingFee,
+    total: round2(subtotal + tax + deliveryFee + shippingFee),
     itemCount: lines.reduce((n, l) => n + l.quantity, 0),
   };
 }
