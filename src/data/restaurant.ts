@@ -649,6 +649,46 @@ export const reviews: Review[] = [
     source: "Google",
     isPlaceholder: false,
   },
+  {
+    id: "r2",
+    author: "Arnaldo Rebolledo",
+    rating: 5,
+    text: "Primera vez visitando este lugar y la verdad que fue muy bueno. Debo destacar la atención de Katiuska la cual fue excelente, nos preguntó si era la primera vez que los visitábamos, que tipo de comida nos gusta y nos hizo recomendaciones",
+    source: "Google",
+    isPlaceholder: false,
+  },
+  {
+    id: "r3",
+    author: "Jeimy Martinez",
+    rating: 5,
+    text: "En realidad si quieren comer una excelente Hamburguesa, o hot dog lleno de mucho sabor y preparados con mucho amor porque se siente en el primer bocado este es el lugar ideal muchas gracias. Nos sentimos muy felices de su comida.",
+    source: "Google",
+    isPlaceholder: false,
+  },
+  {
+    id: "r4",
+    author: "Camila Jimenez",
+    rating: 5,
+    text: "Hoy vine a comer por primera vez! La atencion de Justin y de Alejandro fue increible! La comida es deliciosaaaaa y las porciones muy grandes! Espero volver pronto",
+    source: "Google",
+    isPlaceholder: false,
+  },
+  {
+    id: "r5",
+    author: "Fernando Rios",
+    rating: 5,
+    text: "Riquísimo!!! Si algo amo de la comida y las promociones es que se sirva lo que se promociona y así es aquí! Sabor de principio a fin!!!",
+    source: "Google",
+    isPlaceholder: false,
+  },
+  {
+    id: "r6",
+    author: "Edwin Hoyos (edhyos)",
+    rating: 5,
+    text: "Excelente experiencia en Donde Jean'k. La comida estuvo espectacular, con un sabor increíble y porciones generosas. El servicio al cliente fue fenomenal desde el primer momento. Un lugar que definitivamente vale la pena visitar. Volvere pronto.",
+    source: "Google",
+    isPlaceholder: false,
+  },
 ];
 
 export const googleReviews = {
@@ -657,7 +697,6 @@ export const googleReviews = {
   rating: 4.8,
   totalReviews: 413,
 };
-
 /* ------------------------------------------------------------
  * 7b. CLUB JEANK — plan de fidelización (Clubify)
  * Tarjeta de sellos: el cliente se inscribe con nombre y WhatsApp
