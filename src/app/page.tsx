@@ -3,6 +3,7 @@ import Footer from "@/components/layout/Footer";
 import Hero from "@/components/sections/Hero";
 import DeliveryLinks from "@/components/sections/DeliveryLinks";
 import MenuSection from "@/components/sections/MenuSection";
+import SauceShop from "@/components/sections/SauceShop";
 import Locations from "@/components/sections/Locations";
 import Story from "@/components/sections/Story";
 import YouTubeSection from "@/components/sections/YouTubeSection";
@@ -18,6 +19,7 @@ export default function HomePage() {
         <Hero />
         <DeliveryLinks />
         <MenuSection />
+        <SauceShop />
         <Locations />
         <Story />
         <YouTubeSection />
