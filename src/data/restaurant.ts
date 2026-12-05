@@ -11,6 +11,7 @@ import type {
   Location,
   MediaVideo,
   MenuCategory,
+  MenuItem,
   MenuOptionGroup,
   Review,
   WeeklyHours,
@@ -220,7 +221,7 @@ export const shop = {
   maxQuantityPerLine: 20,
   maxLines: 40,
   /** Cambia la versión si cambias la estructura del carrito (vacía carritos viejos) */
-  storageKey: "dj-cart-v1",
+  storageKey: "dj-cart-v2", // v2: los frascos pasaron a la tienda de salsas (vacía carritos viejos)
   customerStorageKey: "dj-customer-v1",
 };
 
@@ -284,18 +285,6 @@ const bebidaCombo: MenuOptionGroup = {
     { id: "pony", name: "Pony Malta", price: 0 },
     { id: "coca", name: "Coca-Cola", price: 0 },
     { id: "jugo", name: "Jugo natural", price: 2.0 },
-  ],
-};
-
-const tamanoSalsa: MenuOptionGroup = {
-  id: "tamano",
-  name: "Presentación",
-  type: "single",
-  required: true,
-  options: [
-    { id: "2oz", name: "Porción 2 oz", price: 0 },
-    { id: "8oz", name: "Frasco 8 oz", price: 6.49 },
-    { id: "16oz", name: "Frasco 16 oz", price: 11.49 },
   ],
 };
 
@@ -486,47 +475,164 @@ export const menu: MenuCategory[] = [
   {
     id: "salsas",
     name: "Salsas de la Casa",
-    description: "La receta original desde 1994, ahora también en frasco para llevar.",
+    description: "Porciones de 2 oz para acompañar tu pedido. ¿En frasco o con envío a todo EE. UU.? Mira la tienda de salsas.",
     icon: "droplets",
     items: [
       {
         id: "salsa-tartara",
         name: "Salsa Tártara",
-        description: "Cremosa, con pepinillo y hierbas. La que le da el sabor Jeank a todo.",
+        description: "Cremosa, con pepinillo y hierbas. La que le da el sabor Jeank a todo. Porción 2 oz.",
         price: 1.5,
         tags: ["Original Recipe", "Popular"],
-        optionGroups: [tamanoSalsa],
-        shopEnabled: true,
       },
       {
         id: "salsa-pina",
         name: "Salsa de Piña",
-        description: "Dulce, espesa y tropical. El secreto del perro colombiano.",
+        description: "Dulce, espesa y tropical. El secreto del perro colombiano. Porción 2 oz.",
         price: 1.5,
         tags: ["Original Recipe"],
-        optionGroups: [tamanoSalsa],
-        shopEnabled: true,
       },
       {
         id: "salsa-rosada",
         name: "Salsa Rosada",
-        description: "El clásico de clásicos. Perfecta para las papas.",
+        description: "El clásico de clásicos. Perfecta para las papas. Porción 2 oz.",
         price: 1.25,
-        optionGroups: [tamanoSalsa],
-        shopEnabled: true,
       },
       {
         id: "salsa-ajo",
         name: "Salsa de Ajo",
-        description: "Intensa, cremosa y adictiva.",
+        description: "Intensa, cremosa y adictiva. Porción 2 oz.",
         price: 1.25,
-        tags: ["Picante"],
-        optionGroups: [tamanoSalsa],
-        shopEnabled: true,
       },
     ],
   },
 ];
+
+/* ------------------------------------------------------------
+ * 6b. TIENDA DE SALSAS — frascos con envío a todo EE. UU.
+ * Estos productos también se pueden pedir para Pickup o Delivery.
+ * FOTOS: agrega image: "/images/salsas/tartara.jpg" cuando exista.
+ * weightOz = peso de ENVÍO (frasco + vidrio + protección), no el contenido.
+ * ---------------------------------------------------------- */
+const presentacionFrasco = (precio16ozExtra: number): MenuOptionGroup => ({
+  id: "size",
+  name: "Presentación",
+  type: "single",
+  required: true,
+  options: [
+    { id: "8oz", name: "Frasco 8 oz", price: 0, weightOz: 16 },
+    { id: "16oz", name: "Frasco 16 oz", price: precio16ozExtra, weightOz: 28 },
+  ],
+});
+
+export const sauceShop = {
+  title: "Más de 32 años de",
+  titleHighlight: "receta original",
+  story: [
+    "Desde 1994, en el carrito de Bucaramanga, la gente no volvía solo por el perro: volvía por las salsas. La tártara cremosa y la de piña dulce y espesa se hacían cada mañana con la misma receta, y nadie más sabía prepararlas igual.",
+    "Más de 32 años después, la receta no ha cambiado ni un gramo. Las seguimos preparando en Orlando en pequeños lotes, como en el barrio.",
+    "Ahora puedes llevarlas a tu casa o pedirlas con envío a cualquier parte de Estados Unidos, para que el sabor Jeank llegue a tu mesa donde estés.",
+  ],
+  highlights: [
+    { value: "1994", label: "Receta original" },
+    { value: "32+", label: "Años de sabor" },
+    { value: "50", label: "Estados con envío" },
+  ],
+  /** TODO: foto real de los frascos, ej. "/images/salsas/frascos.jpg" */
+  storyImage: undefined as string | undefined,
+  products: [
+    {
+      id: "frasco-tartara",
+      name: "Salsa Tártara",
+      description: "Cremosa, con pepinillo y hierbas. La que le da el sabor Jeank a todo.",
+      price: 7.99,
+      tags: ["Original Recipe", "Popular"],
+      optionGroups: [presentacionFrasco(5.0)],
+      shippable: true,
+      requiresCold: true,
+      shopEnabled: true,
+    },
+    {
+      id: "frasco-pina",
+      name: "Salsa de Piña",
+      description: "Dulce, espesa y tropical. El secreto mejor guardado del perro colombiano.",
+      price: 7.99,
+      tags: ["Original Recipe"],
+      optionGroups: [presentacionFrasco(5.0)],
+      shippable: true,
+      // Si la receta necesita refrigeración, cambia a true para cobrar empaque frío
+      requiresCold: false,
+      shopEnabled: true,
+    },
+    {
+      id: "frasco-rosada",
+      name: "Salsa Rosada",
+      description: "El clásico de clásicos. Suave y perfecta para papas y perros.",
+      price: 6.99,
+      optionGroups: [presentacionFrasco(4.5)],
+      shippable: true,
+      requiresCold: true,
+      shopEnabled: true,
+    },
+    {
+      id: "frasco-ajo",
+      name: "Salsa de Ajo",
+      description: "Intensa, cremosa y adictiva. Para los que no le temen al sabor.",
+      price: 6.99,
+      optionGroups: [presentacionFrasco(4.5)],
+      shippable: true,
+      requiresCold: true,
+      shopEnabled: true,
+    },
+    {
+      id: "pack-original",
+      name: "Pack Original",
+      description: "Tártara + Piña en frasco de 16 oz. Las dos de la receta de 1994, juntas.",
+      price: 23.99,
+      tags: ["Popular"],
+      weightOz: 56,
+      shippable: true,
+      requiresCold: true,
+      shopEnabled: true,
+    },
+  ] satisfies MenuItem[] as MenuItem[],
+};
+
+/* ------------------------------------------------------------
+ * 6c. ENVÍO NACIONAL (paquetería desde Orlando, FL)
+ * ⚠️ Tarifas de REFERENCIA: ajústalas con tus tarifas reales de
+ * USPS / UPS / FedEx. Costo = base de la zona + (libras × tarifa por lb)
+ * + empaque frío si alguna salsa lo necesita.
+ * ---------------------------------------------------------- */
+export const shippingConfig = {
+  enabled: true,
+  originZip: "32837",
+  /** Envío gratis desde este subtotal de salsas (null = desactivado). No aplica a la zona 6. */
+  freeShippingThreshold: 75 as number | null,
+  /** Caja térmica + gel refrigerante, por envío */
+  coldPackFee: 6.0,
+  /** Peso máximo por pedido; más pesado → cotizar por WhatsApp */
+  maxWeightLb: 20,
+  /** Cobrar el impuesto de FL solo si el destino es Florida */
+  floridaTaxOnlyInState: true,
+  /** Días de despacho (las salsas con empaque frío no se despachan antes del fin de semana) */
+  dispatchNote: "Despachamos de lunes a miércoles desde Orlando, FL. Las salsas cremosas viajan en caja térmica con gel refrigerante.",
+  paymentNote: "Te enviamos el link de pago por WhatsApp y despachamos cuando se confirme el pago.",
+  zones: [
+    { zone: 1, label: "Florida", base: 7.99, perLb: 1.0, eta: [1, 2] as [number, number], states: ["FL"] },
+    { zone: 2, label: "Sureste cercano", base: 8.99, perLb: 1.25, eta: [2, 3] as [number, number], states: ["GA", "AL", "SC"] },
+    { zone: 3, label: "Sureste", base: 9.99, perLb: 1.5, eta: [2, 4] as [number, number], states: ["NC", "TN", "MS", "LA", "KY", "VA", "WV", "AR"] },
+    {
+      zone: 4, label: "Centro y Noreste", base: 11.99, perLb: 1.75, eta: [3, 5] as [number, number],
+      states: ["TX", "OK", "MO", "IL", "IN", "OH", "PA", "MD", "DE", "DC", "NJ", "NY", "CT", "RI", "MA", "VT", "NH", "ME", "MI", "WI", "IA", "KS", "NE", "MN"],
+    },
+    {
+      zone: 5, label: "Oeste", base: 13.99, perLb: 2.25, eta: [4, 6] as [number, number],
+      states: ["ND", "SD", "CO", "NM", "WY", "MT", "ID", "UT", "AZ", "NV", "CA", "OR", "WA"],
+    },
+    { zone: 6, label: "Alaska y Hawái", base: 29.99, perLb: 4.0, eta: [5, 8] as [number, number], states: ["AK", "HI"] },
+  ],
+};
 
 /* ------------------------------------------------------------
  * 7. RESEÑAS
@@ -574,6 +680,7 @@ export const googleReviews = {
 export const navLinks = [
   { label: "Delivery", href: "#delivery" },
   { label: "Menú", href: "#menu" },
+  { label: "Salsas", href: "#salsas" },
   { label: "Ubicaciones", href: "#ubicaciones" },
   { label: "Historia", href: "#historia" },
   { label: "Videos", href: "#videos" },
@@ -601,3 +708,4 @@ export const story = {
     secondary: undefined as string | undefined, // "/images/food-truck-noche.jpg"
   },
 };
+
