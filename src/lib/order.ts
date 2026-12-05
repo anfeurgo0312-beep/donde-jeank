@@ -4,8 +4,9 @@
  * ============================================================ */
 
 import type { OrderSummary } from "@/types";
-import { brand, contact, shop } from "@/data/restaurant";
+import { brand, contact, shippingConfig, shop } from "@/data/restaurant";
 import { fullAddress } from "@/lib/utils";
+import { etaLabel, shippingAddressLine } from "@/lib/shipping";
 
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sin 0/O/1/I/L para evitar confusiones
 
@@ -44,7 +45,15 @@ export function formatOrderDate(iso: string) {
 export const usd = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);
 
-export const modeLabel = (mode: OrderSummary["mode"]) => (mode === "pickup" ? "Pickup en sede" : "Delivery");
+export const modeLabel = (mode: OrderSummary["mode"]) =>
+  mode === "pickup" ? "Pickup en sede" : mode === "shipping" ? "Envío nacional (paquetería)" : "Delivery";
+
+/** Descripción del envío nacional para factura y WhatsApp */
+export function shippingDetail(o: OrderSummary) {
+  if (!o.shipping) return "";
+  const s = o.shipping;
+  return `Zona ${s.zone} (${s.zoneLabel}) · ${s.weightLb} lb · ${etaLabel(s.etaDays)}${s.coldPackFee > 0 ? " · empaque frío" : ""}`;
+}
 
 /** Mensaje de WhatsApp para el restaurante (usa *negrita* de WhatsApp). */
 export function buildWhatsAppMessage(o: OrderSummary) {
@@ -63,6 +72,7 @@ export function buildWhatsAppMessage(o: OrderSummary) {
   lines.push("", "*Cliente*", `• ${o.customer.name}`, `• Tel: ${o.customer.phone}`);
   if (o.customer.email) lines.push(`• Email: ${o.customer.email}`);
   if (o.mode === "delivery" && o.customer.address) lines.push(`• Dirección: ${o.customer.address}`);
+  if (o.mode === "shipping") lines.push(`• Enviar a: ${shippingAddressLine(o.customer)}`);
 
   lines.push("", "*Pedido*");
   for (const l of o.lines) {
@@ -74,14 +84,21 @@ export function buildWhatsAppMessage(o: OrderSummary) {
   lines.push(
     "",
     `Subtotal: ${usd(o.totals.subtotal)}`,
-    `Impuesto (${(o.totals.taxRate * 100).toFixed(1)}%): ${usd(o.totals.tax)}`,
+    o.totals.taxRate > 0
+      ? `Impuesto (${(o.totals.taxRate * 100).toFixed(1)}%): ${usd(o.totals.tax)}`
+      : "Impuesto: no aplica (envío fuera de FL)",
   );
   if (o.mode === "delivery") {
     lines.push(`Domicilio: ${o.totals.deliveryFee > 0 ? usd(o.totals.deliveryFee) : "por confirmar"}`);
   }
+  if (o.mode === "shipping") {
+    lines.push(`Envío: ${o.totals.shippingFee > 0 ? usd(o.totals.shippingFee) : "GRATIS"}`);
+    if (o.shipping) lines.push(`   ↳ ${shippingDetail(o)}`);
+  }
   lines.push(`*TOTAL: ${usd(o.totals.total)}*`);
 
   if (o.customer.notes) lines.push("", `*Notas:* ${o.customer.notes}`);
+  if (o.mode === "shipping") lines.push("", `💳 ${shippingConfig.paymentNote}`);
   lines.push("", "Por favor confírmenme el pedido. ¡Gracias! 🙌");
 
   return lines.join("\n");
@@ -90,3 +107,4 @@ export function buildWhatsAppMessage(o: OrderSummary) {
 export function whatsappOrderUrl(o: OrderSummary) {
   return `https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(buildWhatsAppMessage(o))}`;
 }
+
