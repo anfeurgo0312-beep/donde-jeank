@@ -1,9 +1,10 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import type { CartLine, CartTotals, CustomerInfo, OrderMode, PricedLine } from "@/types";
-import { locations, shop } from "@/data/restaurant";
-import { computeTotals, findItem, lineKey, priceLines, validateOptions } from "@/lib/cart";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import type { CartLine, CartTotals, CustomerInfo, OrderMode, PricedLine, ShippingQuote, ShippingQuoteResponse } from "@/types";
+import { locations, shippingConfig, shop } from "@/data/restaurant";
+import { computeTotals, findItem, isShippableLine, lineKey, priceLines, round2, validateOptions } from "@/lib/cart";
+import { isValidState, quoteKey, ZIP_RE } from "@/lib/shipping";
 
 type AddResult = { ok: true } | { ok: false; error: string };
 
@@ -31,11 +32,23 @@ interface CartContextValue {
   updateCustomer: (patch: Partial<CustomerInfo>) => void;
   /** Último producto agregado (para el aviso flotante) */
   lastAdded: { name: string; at: number } | null;
+  /** ---- Envío nacional de salsas ---- */
+  shippableLines: PricedLine[];
+  /** Productos del restaurante (no se pueden enviar por paquetería) */
+  nonShippableLines: PricedLine[];
+  /** Subtotal solo de salsas enviables */
+  sauceSubtotal: number;
+  /** Cotización vigente para el carrito y destino actuales (null si falta o cambió algo) */
+  shippingQuote: ShippingQuote | null;
+  shippingStatus: "idle" | "loading" | "error";
+  shippingError: string;
+  requestShippingQuote: () => Promise<boolean>;
+  removeNonShippable: () => void;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-const emptyCustomer: CustomerInfo = { name: "", phone: "", email: "", address: "", notes: "" };
+const emptyCustomer: CustomerInfo = { name: "", phone: "", email: "", address: "", city: "", state: "", zip: "", notes: "" };
 
 function readStorage<T>(key: string, fallback: T): T {
   try {
@@ -62,6 +75,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [locationId, setLocationId] = useState<string>(locations[0]?.id ?? "");
   const [customer, setCustomer] = useState<CustomerInfo>(emptyCustomer);
   const [lastAdded, setLastAdded] = useState<{ name: string; at: number } | null>(null);
+  const [quote, setQuote] = useState<ShippingQuote | null>(null);
+  const [shippingStatus, setShippingStatus] = useState<"idle" | "loading" | "error">("idle");
+  const [shippingError, setShippingError] = useState("");
 
   /* ---------- Cargar de localStorage ---------- */
   useEffect(() => {
@@ -71,7 +87,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       ({ key, itemId, optionIds, quantity, notes }) => ({ key, itemId, optionIds, quantity, notes }),
     );
     setRawLines(valid);
-    if (saved.mode === "delivery" || saved.mode === "pickup") setMode(saved.mode);
+    if (saved.mode === "delivery" || saved.mode === "pickup" || (saved.mode === "shipping" && shippingConfig.enabled)) setMode(saved.mode);
     if (saved.locationId && locations.some((l) => l.id === saved.locationId)) setLocationId(saved.locationId);
 
     const savedCustomer = readStorage<Partial<CustomerInfo>>(shop.customerStorageKey, {});
@@ -87,8 +103,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // Guarda datos de contacto para el próximo pedido (sin las notas del pedido)
     if (hydrated) {
-      const { name, phone, email, address } = customer;
-      writeStorage(shop.customerStorageKey, { name, phone, email, address });
+      const { name, phone, email, address, city, state, zip } = customer;
+      writeStorage(shop.customerStorageKey, { name, phone, email, address, city, state, zip });
     }
   }, [customer, hydrated]);
 
@@ -179,7 +195,71 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   /* ---------- Derivados ---------- */
   const lines = useMemo(() => priceLines(rawLines), [rawLines]);
-  const totals = useMemo(() => computeTotals(lines, mode), [lines, mode]);
+  const shippableLines = useMemo(() => lines.filter(isShippableLine), [lines]);
+  const nonShippableLines = useMemo(() => lines.filter((l) => !isShippableLine(l)), [lines]);
+  const sauceSubtotal = useMemo(() => round2(shippableLines.reduce((s, l) => s + l.lineTotal, 0)), [shippableLines]);
+
+  // La cotización solo vale si el carrito de salsas y el destino no cambiaron
+  const currentKey = quoteKey(shippableLines, customer.state, customer.zip);
+  const shippingQuote = quote && quote.key === currentKey ? quote : null;
+
+  const totals = useMemo(
+    () => computeTotals(lines, mode, { shippingFee: shippingQuote?.fee, shipToState: customer.state }),
+    [lines, mode, shippingQuote, customer.state],
+  );
+
+  /* ---------- Cotizar envío ---------- */
+  const requestShippingQuote = useCallback(async () => {
+    if (!isValidState(customer.state)) {
+      setShippingStatus("error");
+      setShippingError("Elige el estado de envío.");
+      return false;
+    }
+    if (!ZIP_RE.test(customer.zip.trim())) {
+      setShippingStatus("error");
+      setShippingError("Escribe un ZIP válido de 5 dígitos.");
+      return false;
+    }
+    setShippingStatus("loading");
+    setShippingError("");
+    try {
+      const res = await fetch("/api/shipping/quote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          state: customer.state,
+          zip: customer.zip.trim(),
+          lines: shippableLines.map(({ key, itemId, optionIds, quantity }) => ({ key, itemId, optionIds, quantity })),
+        }),
+      });
+      const data = (await res.json()) as ShippingQuoteResponse;
+      if (!data.ok || !data.quote) throw new Error(data.error || "No pudimos cotizar el envío.");
+      setQuote(data.quote);
+      setShippingStatus("idle");
+      return true;
+    } catch (err) {
+      setQuote(null);
+      setShippingStatus("error");
+      setShippingError(err instanceof Error && err.message !== "Failed to fetch" ? err.message : "No pudimos cotizar el envío. Intenta de nuevo.");
+      return false;
+    }
+  }, [customer.state, customer.zip, shippableLines]);
+
+  // Si ya había cotización para este destino y solo cambió el carrito de salsas, se recotiza solo
+  const lastAutoKey = useRef("");
+  useEffect(() => {
+    if (!quote || shippingQuote || shippableLines.length === 0) return;
+    if (quote.state !== customer.state.toUpperCase() || quote.zip !== customer.zip.trim()) return;
+    if (lastAutoKey.current === currentKey) return;
+    lastAutoKey.current = currentKey;
+    const t = setTimeout(() => void requestShippingQuote(), 350);
+    return () => clearTimeout(t);
+  }, [quote, shippingQuote, shippableLines.length, customer.state, customer.zip, currentKey, requestShippingQuote]);
+
+  const removeNonShippable = useCallback(
+    () => setRawLines((prev) => prev.filter((l) => isShippableLine(l))),
+    [],
+  );
 
   const value = useMemo<CartContextValue>(
     () => ({
@@ -203,8 +283,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       customer,
       updateCustomer,
       lastAdded,
+      shippableLines,
+      nonShippableLines,
+      sauceSubtotal,
+      shippingQuote,
+      shippingStatus,
+      shippingError,
+      requestShippingQuote,
+      removeNonShippable,
     }),
-    [hydrated, lines, totals, isOpen, addItem, removeLine, setQuantity, increment, decrement, updateNotes, clearCart, mode, locationId, customer, updateCustomer, lastAdded],
+    [hydrated, lines, totals, isOpen, addItem, removeLine, setQuantity, increment, decrement, updateNotes, clearCart, mode, locationId, customer, updateCustomer, lastAdded, shippableLines, nonShippableLines, sauceSubtotal, shippingQuote, shippingStatus, shippingError, requestShippingQuote, removeNonShippable],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
