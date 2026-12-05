@@ -193,7 +193,7 @@ export const locations: Location[] = [
       state: "FL",
       zip: "32822",
     },
-    phone: contact.phoneDisplay,
+    phone: "908-590-2303",
     whatsapp: WHATSAPP_NUMBER,
     hours: goldenrodHours,
     image: undefined, // TODO: "/images/food-truck.jpg"
