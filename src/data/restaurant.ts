@@ -643,35 +643,19 @@ export const shippingConfig = {
 export const reviews: Review[] = [
   {
     id: "r1",
-    author: "Cliente de ejemplo",
+    author: "Citlally Rubio",
     rating: 5,
-    text: "Aquí va una reseña real de Google. Reemplaza este texto con la opinión de un cliente.",
+    text: "Este fin de semana vinimos an Orlando desde Houston, y lo primero que hicimos fue parar en este lugar colombiano. ¡Y qué buena decisión!",
     source: "Google",
-    isPlaceholder: true,
-  },
-  {
-    id: "r2",
-    author: "Cliente de ejemplo",
-    rating: 5,
-    text: "Espacio para una segunda reseña destacada. Ideal: menciona un plato y una sede.",
-    source: "Google",
-    isPlaceholder: true,
-  },
-  {
-    id: "r3",
-    author: "Cliente de ejemplo",
-    rating: 5,
-    text: "Espacio para una tercera reseña. También puedes usar comentarios de Instagram o TikTok.",
-    source: "Google",
-    isPlaceholder: true,
+    isPlaceholder: false,
   },
 ];
 
 export const googleReviews = {
-  /** TODO: link "Escribir reseña" de Google Business Profile (g.page/r/XXXX/review) */
-  writeReviewUrl: "https://www.google.com/maps/search/?api=1&query=Donde+Jeank+Fast+Food+Orlando",
-  rating: 4.9, // TODO: rating real
-  totalReviews: 0, // TODO: total real (0 lo oculta)
+  /** TODO: link "Escribir reseña" de Google Business Profile o Google Maps */
+  writeReviewUrl: "https://www.google.com/maps/search/?api=1&query=Donde+Jean%27k+Usa+12531+S+Orange+Blossom+Trl+Orlando+FL+32837",
+  rating: 4.8,
+  totalReviews: 413,
 };
 
 /* ------------------------------------------------------------
