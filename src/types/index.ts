@@ -55,6 +55,8 @@ export interface MenuOption {
   name: string;
   /** Precio adicional en USD (0 = incluido) */
   price: number;
+  /** Peso de envío en onzas (frasco + empaque). Solo productos con `shippable`. */
+  weightOz?: number;
 }
 
 /**
@@ -85,6 +87,14 @@ export interface MenuItem {
   optionGroups?: MenuOptionGroup[];
   /** false = se muestra en el menú pero no se puede agregar (agotado) */
   available?: boolean;
+  /** true = se puede enviar por paquetería a todo EE. UU. (salsas en frasco) */
+  shippable?: boolean;
+  /** Peso de envío base en onzas (se suma al `weightOz` de la opción elegida) */
+  weightOz?: number;
+  /** true = necesita empaque frío para el envío (salsas a base de mayonesa) */
+  requiresCold?: boolean;
+  /** true = no se le cobra impuesto de ventas (decídelo con tu contador) */
+  taxExempt?: boolean;
   /** ---- E-commerce ---- */
   /** true si el producto también se venderá en la tienda online de salsas */
   shopEnabled?: boolean;
@@ -131,18 +141,52 @@ export interface CartTotals {
   tax: number;
   taxRate: number;
   deliveryFee: number;
+  /** Costo de envío nacional (0 si no aplica o si es gratis) */
+  shippingFee: number;
   total: number;
   itemCount: number;
 }
 
-export type OrderMode = "pickup" | "delivery";
+/** pickup = recoger en sede · delivery = domicilio local · shipping = envío nacional por paquetería */
+export type OrderMode = "pickup" | "delivery" | "shipping";
 
 export interface CustomerInfo {
   name: string;
   phone: string;
   email: string;
+  /** Dirección (delivery local o envío nacional) */
   address: string;
+  /** Solo envío nacional */
+  city: string;
+  /** Código de 2 letras (FL, NY, CA…) — solo envío nacional */
+  state: string;
+  /** ZIP de 5 dígitos (o ZIP+4) — solo envío nacional */
+  zip: string;
   notes: string;
+}
+
+/** Cotización de envío nacional (la calcula el servidor). */
+export interface ShippingQuote {
+  /** Costo final del envío en USD (0 = gratis) */
+  fee: number;
+  /** Tarifa antes de descuentos */
+  baseFee: number;
+  coldPackFee: number;
+  freeShippingApplied: boolean;
+  zone: number;
+  zoneLabel: string;
+  weightLb: number;
+  etaDays: [number, number];
+  state: string;
+  zip: string;
+  /** Huella del carrito + destino: si cambia, hay que recotizar */
+  key: string;
+}
+
+export interface ShippingQuoteResponse {
+  ok: boolean;
+  quote?: ShippingQuote;
+  error?: string;
 }
 
 /** Lo que el navegador envía a /api/orders (el servidor recalcula precios). */
@@ -162,6 +206,8 @@ export interface OrderResponse {
   emailSent?: boolean;
   /** Totales recalculados por el servidor */
   totals?: CartTotals;
+  /** Cotización de envío calculada por el servidor (solo envío nacional) */
+  shipping?: ShippingQuote;
   error?: string;
 }
 
@@ -175,6 +221,8 @@ export interface OrderSummary {
   customer: CustomerInfo;
   lines: PricedLine[];
   totals: CartTotals;
+  /** Solo en envío nacional */
+  shipping?: ShippingQuote;
 }
 
 export interface DeliveryPlatform {
@@ -217,3 +265,4 @@ export interface Review {
   /** true mientras sea texto de ejemplo; mostrar etiqueta "Ejemplo" */
   isPlaceholder?: boolean;
 }
+
