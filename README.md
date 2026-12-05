@@ -120,3 +120,32 @@ Si Resend no está configurado o falla, el pedido **igual continúa por WhatsApp
 
 ### Siguiente paso: Stripe Checkout
 Instrucciones paso a paso en el comentario **"PUNTO DE EXTENSIÓN: STRIPE CHECKOUT"** de `src/app/api/orders/route.ts`. Los productos ya tienen el campo `stripePriceId`.
+
+---
+
+## Tienda de Salsas + envío nacional
+
+Sección `#salsas` (`src/components/sections/SauceShop.tsx`), con enlace en la navegación:
+
+1. **Historia**: textos en `sauceShop.story` (`src/data/restaurant.ts`).
+2. **Catálogo**: `sauceShop.products`, frascos de 8 y 16 oz y el Pack Original. Se pueden pedir con **Envío USA**, Pickup o Delivery.
+3. **Cotizador**: dirección, ciudad, estado y ZIP → `POST /api/shipping/quote`. Muestra subtotal de salsas + envío + impuesto + total, y el botón *Pedir con envío* abre el carrito en el modo **Envío USA**.
+
+### Reglas de envío (`shippingConfig`)
+- Costo = `base de la zona + libras × tarifa por lb + empaque frío`. 6 zonas desde Orlando (FL → AK/HI).
+- `weightOz` de cada presentación = peso real del paquete (frasco + vidrio + protección).
+- `requiresCold: true` suma `coldPackFee` (caja térmica) una vez por envío.
+- Envío gratis desde `freeShippingThreshold` (excepto AK/HI). `null` lo desactiva.
+- Máximo `maxWeightLb`; más pesado se cotiza por WhatsApp.
+- ⚠️ **Las tarifas son de referencia: cámbialas por las reales de tu paquetería.**
+
+### Seguridad del flujo
+- El servidor recalcula el envío en `/api/orders` y nunca usa el costo que manda el navegador.
+- En el modo **Envío USA** solo se aceptan productos con `shippable: true`. Si el carrito tiene comida del restaurante, el pedido se bloquea y el carrito ofrece quitarla o cambiar a Pickup.
+- La cotización guarda una "huella" del carrito y el destino: si cambian, se vuelve a cotizar sola.
+
+### Impuestos
+- `taxExempt` por producto y `shippingConfig.floridaTaxOnlyInState` (cobrar 6.5% solo si el destino es Florida). **Confírmalo con tu contador.**
+
+### Tarifas en vivo (siguiente paso)
+Reemplaza `quoteShipping` en `/api/shipping/quote` y `/api/orders` por Shippo, EasyPost o la API de UPS/USPS. El tipo `ShippingQuote` no cambia, así que la UI sigue igual.
