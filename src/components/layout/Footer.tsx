@@ -1,5 +1,5 @@
 import { MapPin, Phone } from "lucide-react";
-import { brand, contact, locations, navLinks, socials } from "@/data/restaurant";
+import { brand, contact, locations, loyaltyProgram, navLinks, socials } from "@/data/restaurant";
 import { summarizeHours } from "@/lib/hours";
 import { fullAddress, mapsDirectionsUrl } from "@/lib/utils";
 import { InstagramIcon, TikTokIcon, WhatsAppIcon, YouTubeIcon } from "@/components/icons/SocialIcons";
@@ -87,6 +87,16 @@ export default function Footer() {
                 </a>
               </li>
             ))}
+            <li>
+              <a
+                href={loyaltyProgram.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-brand-orange transition-colors hover:text-white"
+              >
+                Inscríbete al {loyaltyProgram.name} ↗
+              </a>
+            </li>
           </ul>
         </nav>
       </div>
@@ -100,3 +110,4 @@ export default function Footer() {
     </footer>
   );
 }
+
