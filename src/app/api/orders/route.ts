@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import type { CartLine, CustomerInfo, OrderMode, OrderResponse, OrderSummary } from "@/types";
-import { locations, shop } from "@/data/restaurant";
-import { computeTotals, priceLines } from "@/lib/cart";
+import { locations, shippingConfig, shop } from "@/data/restaurant";
+import { computeTotals, isShippableLine, priceLines } from "@/lib/cart";
+import { isValidState, quoteShipping, ZIP_RE } from "@/lib/shipping";
 import { generateOrderNumber } from "@/lib/order";
 import { buildInvoiceHtml, buildInvoiceSubject, buildInvoiceText } from "@/lib/invoice";
 
@@ -11,6 +12,8 @@ import { buildInvoiceHtml, buildInvoiceSubject, buildInvoiceText } from "@/lib/i
  * 1. Valida los datos del cliente y del carrito.
  * 2. RECALCULA precios, impuesto y total desde el catálogo oficial
  *    (nunca confía en precios enviados por el navegador).
+ *    En envío nacional también recalcula el costo de envío (quoteShipping)
+ *    y rechaza productos del restaurante que no se pueden enviar.
  * 3. Genera el número de orden (DJ-2026-1203-K7Q4M).
  * 4. Envía la factura/comanda en HTML a djeankusa@gmail.com vía Resend.
  *    → Si RESEND_API_KEY no existe o Resend falla, el pedido IGUAL se
@@ -62,21 +65,30 @@ function parseBody(body: unknown):
   const b = body as Record<string, unknown>;
   const c = (b.customer ?? {}) as Record<string, unknown>;
 
-  const mode: OrderMode = b.mode === "delivery" ? "delivery" : "pickup";
+  const mode: OrderMode = b.mode === "delivery" ? "delivery" : b.mode === "shipping" ? "shipping" : "pickup";
   if (mode === "delivery" && !shop.delivery.enabled) return { ok: false, error: "El delivery no está disponible en este momento." };
+  if (mode === "shipping" && !shippingConfig.enabled) return { ok: false, error: "El envío nacional no está disponible en este momento." };
 
   const customer: CustomerInfo = {
     name: clip(c.name, 80),
     phone: clip(c.phone, 30),
     email: clip(c.email, 120).toLowerCase(),
     address: clip(c.address, 250),
+    city: mode === "shipping" ? clip(c.city, 80) : "",
+    state: mode === "shipping" ? clip(c.state, 2).toUpperCase() : "",
+    zip: mode === "shipping" ? clip(c.zip, 10) : "",
     notes: clip(c.notes, 500),
   };
 
   if (customer.name.length < 2) return { ok: false, error: "Escribe tu nombre." };
   if (customer.phone.replace(/\D/g, "").length < 10) return { ok: false, error: "Escribe un teléfono válido (10 dígitos)." };
   if (customer.email && !EMAIL_RE.test(customer.email)) return { ok: false, error: "El correo no es válido." };
-  if (mode === "delivery" && customer.address.length < 6) return { ok: false, error: "Escribe la dirección de entrega." };
+  if ((mode === "delivery" || mode === "shipping") && customer.address.length < 6) return { ok: false, error: "Escribe la dirección de entrega." };
+  if (mode === "shipping") {
+    if (customer.city.length < 2) return { ok: false, error: "Escribe la ciudad de envío." };
+    if (!isValidState(customer.state)) return { ok: false, error: "Elige el estado de envío." };
+    if (!ZIP_RE.test(customer.zip)) return { ok: false, error: "Escribe un ZIP válido de 5 dígitos." };
+  }
 
   const locationId = clip(b.locationId, 40);
   if (mode === "pickup" && !locations.some((l) => l.id === locationId)) {
@@ -108,7 +120,7 @@ async function sendInvoiceEmail(summary: OrderSummary): Promise<boolean> {
   }
 
   const customFrom = process.env.ORDER_EMAIL_FROM;
-  const from = customFrom ||"Donde Jeank Pedidos <pedidos@donde-jeank.us>";
+  const from = customFrom || "Donde Jeank Pedidos <onboarding@resend.dev>";
   const to = process.env.ORDER_EMAIL_TO || shop.orderEmail;
   const html = buildInvoiceHtml(summary);
   const text = buildInvoiceText(summary);
@@ -191,6 +203,20 @@ export async function POST(request: Request) {
     );
   }
 
+  // Envío nacional: solo salsas en frasco + cotización calculada aquí (nunca la del navegador)
+  let shipping: OrderSummary["shipping"];
+  if (parsed.mode === "shipping") {
+    if (!priced.every(isShippableLine)) {
+      return NextResponse.json<OrderResponse>(
+        { ok: false, error: "Los productos del restaurante no se pueden enviar por paquetería. Quítalos o elige Pickup / Delivery." },
+        { status: 400 },
+      );
+    }
+    const q = quoteShipping(priced, { state: parsed.customer.state, zip: parsed.customer.zip });
+    if (!q.ok) return NextResponse.json<OrderResponse>({ ok: false, error: q.error }, { status: 400 });
+    shipping = q.quote;
+  }
+
   const summary: OrderSummary = {
     orderNumber: generateOrderNumber(),
     createdAt: new Date().toISOString(),
@@ -198,7 +224,8 @@ export async function POST(request: Request) {
     location: parsed.mode === "pickup" ? locations.find((l) => l.id === parsed.locationId) : undefined,
     customer: parsed.customer,
     lines: priced,
-    totals: computeTotals(priced, parsed.mode),
+    totals: computeTotals(priced, parsed.mode, { shippingFee: shipping?.fee, shipToState: parsed.customer.state }),
+    shipping,
   };
 
   // Bot (campo trampa lleno): respondemos OK sin enviar nada.
@@ -216,5 +243,7 @@ export async function POST(request: Request) {
     createdAt: summary.createdAt,
     emailSent,
     totals: summary.totals,
+    shipping: summary.shipping,
   });
 }
+
