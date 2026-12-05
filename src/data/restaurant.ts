@@ -675,6 +675,25 @@ export const googleReviews = {
 };
 
 /* ------------------------------------------------------------
+ * 7b. CLUB JEANK — plan de fidelización (Clubify)
+ * Tarjeta de sellos: el cliente se inscribe con nombre y WhatsApp
+ * y suma sellos desde su primera visita.
+ * ---------------------------------------------------------- */
+export const loyaltyProgram = {
+  name: "Club Jeank",
+  provider: "Clubify",
+  /** Enlace oficial de inscripción / acceso */
+  url: "https://soyclubify.com/c/d2d89f54-1065-447c-911e-ecd291cf49af",
+  cta: "Inscríbete o entra al Club",
+  stamps: 10, // solo para el dibujo de la tarjeta; ajústalo a tu programa
+  perks: [
+    { icon: "stamp", title: "Suma sellos desde tu primera visita", text: "Cada compra te acerca a tu premio. Tu tarjeta vive en tu celular." },
+    { icon: "cake", title: "Regalo de cumpleaños", text: "Déjanos tu fecha y te enviamos un regalo el día de tu cumple." },
+    { icon: "bell", title: "Promos para miembros", text: "Entérate primero de combos, salsas nuevas y descuentos." },
+  ] as const,
+};
+
+/* ------------------------------------------------------------
  * 8. NAVEGACIÓN
  * ---------------------------------------------------------- */
 export const navLinks = [
