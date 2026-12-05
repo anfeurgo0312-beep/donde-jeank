@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bike, Menu, Phone, X } from "lucide-react";
-import { contact, navLinks, socials } from "@/data/restaurant";
+import { ArrowUpRight, Bike, Menu, Phone, Stamp, X } from "lucide-react";
+import { contact, loyaltyProgram, navLinks, socials } from "@/data/restaurant";
 import { YouTubeIcon } from "@/components/icons/SocialIcons";
 import CartButton from "@/components/cart/CartButton";
 import Logo from "@/components/ui/Logo";
@@ -98,34 +98,50 @@ export default function Navbar() {
       >
         <div className="flag-stripe h-1 w-full opacity-80" aria-hidden="true" />
         <nav className="container flex h-16 items-center justify-between lg:h-20" aria-label="Principal">
-          <a href="#inicio" aria-label="Donde Jeank Fast Food — Inicio" onClick={closeMenu}>
+          <a href="#inicio" aria-label="Donde Jeank Fast Food — Inicio" onClick={closeMenu} className="shrink-0 whitespace-nowrap">
             <Logo />
           </a>
 
           {/* Desktop */}
-          <ul className="hidden items-center gap-1 xl:flex">
-            {navLinks.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  className={cn(
-                    "rounded-full px-3 py-2 text-sm font-semibold uppercase tracking-wide transition-colors",
-                    active === link.href ? "text-brand-orange" : "text-brand-muted hover:text-white",
-                  )}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
+          <ul className="hidden items-center gap-0.5 whitespace-nowrap xl:flex">
+            {navLinks.map((link) =>
+              link.href === "#club" ? (
+                <li key={link.href} className="ml-1">
+                  <a
+                    href={loyaltyProgram.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-brand-orange/60 px-3 py-1.5 text-sm font-semibold uppercase tracking-wide text-brand-orange transition-colors hover:bg-brand-orange hover:text-black"
+                  >
+                    <Stamp className="h-4 w-4" aria-hidden="true" />
+                    {loyaltyProgram.name}
+                    <ArrowUpRight className="hidden h-3.5 w-3.5 2xl:block" aria-hidden="true" />
+                    <span className="sr-only">(se abre en una pestaña nueva)</span>
+                  </a>
+                </li>
+              ) : (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    className={cn(
+                      "rounded-full px-2.5 py-2 text-sm font-semibold uppercase tracking-wide transition-colors 2xl:px-3",
+                      active === link.href ? "text-brand-orange" : "text-brand-muted hover:text-white",
+                    )}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ),
+            )}
           </ul>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
             <a
               href={socials.youtube.url}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`YouTube ${socials.youtube.handle}`}
-              className="hidden h-10 w-10 place-items-center rounded-full text-brand-muted transition-colors hover:text-[#FF0000] sm:grid"
+              className="hidden h-10 w-10 place-items-center rounded-full text-brand-muted transition-colors hover:text-[#FF0000] sm:grid xl:hidden 2xl:grid"
             >
               <YouTubeIcon className="h-5 w-5" />
             </a>
@@ -217,6 +233,17 @@ export default function Navbar() {
             <ButtonLink href="#delivery" size="lg" onClick={(e) => goTo(e, "#delivery")}>
               <Bike className="h-5 w-5" aria-hidden="true" /> Pedir por Delivery
             </ButtonLink>
+            <a
+              href={loyaltyProgram.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={closeMenu}
+              className="inline-flex h-14 items-center justify-center gap-2 whitespace-nowrap rounded-full border-2 border-brand-orange px-5 text-base font-bold uppercase tracking-wide text-brand-orange transition-colors hover:bg-brand-orange hover:text-black active:scale-[0.97]"
+            >
+              <Stamp className="h-5 w-5 shrink-0" aria-hidden="true" /> {loyaltyProgram.name} · Inscríbete
+              <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="sr-only">(se abre en una pestaña nueva)</span>
+            </a>
             <ButtonLink href={contact.phoneHref} variant="outline" size="lg" onClick={closeMenu}>
               <Phone className="h-5 w-5" aria-hidden="true" /> {contact.phoneDisplay}
             </ButtonLink>
@@ -229,3 +256,4 @@ export default function Navbar() {
     </>
   );
 }
+
