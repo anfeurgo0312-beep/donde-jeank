@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Beef, Check, CupSoda, Droplets, Flame, Package, Plus, Sandwich, SlidersHorizontal, Utensils, type LucideIcon } from "lucide-react";
+import { ArrowRight, Beef, Check, CupSoda, Droplets, Flame, Package, Plus, Sandwich, SlidersHorizontal, Truck, Utensils } from "lucide-react";
 import type { MenuCategory, MenuItem, MenuTag } from "@/types";
 import { menu, shop } from "@/data/restaurant";
 import { useCart } from "@/context/CartContext";
@@ -10,7 +10,7 @@ import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
 import ProductModal from "@/components/cart/ProductModal";
 import { cn, formatPrice } from "@/lib/utils";
 
-const icons: Record<MenuCategory["icon"], LucideIcon> = {
+const icons: Record<MenuCategory["icon"], typeof Flame> = {
   sandwich: Sandwich,
   flame: Flame,
   droplets: Droplets,
@@ -173,6 +173,25 @@ export default function MenuSection() {
               <ProductCard key={item.id} item={item} onCustomize={setCustomizing} />
             ))}
           </div>
+
+          {/* Enlace a la tienda de salsas (frascos + envío nacional) */}
+          {active.id === "salsas" && (
+            <a
+              href="#salsas"
+              className="group mt-6 flex flex-col items-center justify-between gap-4 rounded-2xl border border-dashed border-brand-orange/40 bg-brand-orange/5 p-5 text-center transition-colors hover:bg-brand-orange/10 sm:flex-row sm:text-left"
+            >
+              <span className="flex items-center gap-4">
+                <Truck className="hidden h-10 w-10 shrink-0 text-brand-orange sm:block" aria-hidden="true" />
+                <span>
+                  <span className="block font-display text-2xl uppercase tracking-wide text-white">Frascos de 8 y 16 oz con envío a todo EE. UU.</span>
+                  <span className="text-sm text-brand-muted">La receta original de 1994 para tu casa. Cotiza el envío en segundos.</span>
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-2 font-bold uppercase tracking-wide text-brand-orange">
+                Ver tienda de salsas <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </span>
+            </a>
+          )}
         </div>
 
         {/* Resumen rápido del carrito */}
@@ -198,3 +217,4 @@ export default function MenuSection() {
     </section>
   );
 }
+
