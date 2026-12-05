@@ -11,10 +11,11 @@ import {
   MessageSquarePlus,
   ShoppingBag,
   Store,
+  Truck,
   X,
 } from "lucide-react";
 import type { OrderRequest, OrderResponse, OrderSummary } from "@/types";
-import { deliveryPlatforms, locations, shop } from "@/data/restaurant";
+import { deliveryPlatforms, locations, shippingConfig, shop } from "@/data/restaurant";
 import { getOpenStatus } from "@/lib/hours";
 import { generateOrderNumber, whatsappOrderUrl } from "@/lib/order";
 import { cn, formatPhone, formatPrice, fullAddress } from "@/lib/utils";
@@ -22,10 +23,16 @@ import { useCart } from "@/context/CartContext";
 import { useRestaurantNow } from "@/components/sections/OpenStatusBadge";
 import { WhatsAppIcon } from "@/components/icons/SocialIcons";
 import QuantityStepper from "./QuantityStepper";
+import ShippingCalculator from "./ShippingCalculator";
+import { isValidState, ZIP_RE } from "@/lib/shipping";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-type FieldErrors = Partial<Record<"name" | "phone" | "email" | "address" | "location", string>>;
+type FieldErrors = Partial<Record<"name" | "phone" | "email" | "address" | "location" | "city" | "state" | "zip" | "shipping", string>>;
+
+/** id del campo a enfocar cuando hay un error (el cotizador del carrito usa el prefijo "cart-ship") */
+const focusIdFor = (key: string, mode: string) =>
+  mode === "shipping" && ["address", "city", "state", "zip"].includes(key) ? `cart-ship-${key}` : `checkout-${key}`;
 type Success = { summary: OrderSummary; emailSent: boolean; waUrl: string };
 
 /* ------------------------------------------------------------
@@ -99,6 +106,7 @@ const inputCls = (hasError?: boolean) =>
 export default function CartDrawer() {
   const cart = useCart();
   const { lines, totals, isOpen, closeCart, mode, setMode, locationId, setLocationId, customer, updateCustomer } = cart;
+  const { shippableLines, nonShippableLines, shippingQuote, removeNonShippable } = cart;
   const now = useRestaurantNow();
 
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -120,6 +128,12 @@ export default function CartDrawer() {
     if (isOpen) panelRef.current?.focus();
   }, [isOpen]);
 
+  // Al corregir la dirección o cotizar, se limpian los errores de envío
+  useEffect(() => {
+    setErrors((x) => (x.address || x.city || x.state || x.zip || x.shipping ? { ...x, address: undefined, city: undefined, state: undefined, zip: undefined, shipping: undefined } : x));
+    setFormError("");
+  }, [customer.address, customer.city, customer.state, customer.zip, shippingQuote, mode]);
+
   const selectedLocation = locations.find((l) => l.id === locationId);
   const locationStatus = selectedLocation && now ? getOpenStatus(selectedLocation.hours, now) : null;
 
@@ -130,6 +144,15 @@ export default function CartDrawer() {
     if (customer.email.trim() && !EMAIL_RE.test(customer.email.trim())) e.email = "El correo no es válido.";
     if (mode === "delivery" && customer.address.trim().length < 6) e.address = "Escribe la dirección de entrega.";
     if (mode === "pickup" && !selectedLocation) e.location = "Elige una sede.";
+    if (mode === "shipping") {
+      if (customer.address.trim().length < 6) e.address = "Escribe la dirección de envío.";
+      if (customer.city.trim().length < 2) e.city = "Escribe la ciudad.";
+      if (!isValidState(customer.state)) e.state = "Elige el estado.";
+      if (!ZIP_RE.test(customer.zip.trim())) e.zip = "Escribe un ZIP válido de 5 dígitos.";
+      if (nonShippableLines.length > 0) e.shipping = "Quita los productos del restaurante para enviar por paquetería.";
+      else if (shippableLines.length === 0) e.shipping = "Agrega al menos una salsa en frasco.";
+      else if (!shippingQuote && !e.state && !e.zip) e.shipping = "Calcula el costo de envío antes de confirmar.";
+    }
     return e;
   }
 
@@ -138,7 +161,9 @@ export default function CartDrawer() {
     const v = validate();
     setErrors(v);
     if (Object.keys(v).length) {
-      document.getElementById(`checkout-${Object.keys(v)[0]}`)?.focus();
+      const first = Object.keys(v)[0];
+      if (first === "shipping") setFormError(v.shipping ?? "");
+      document.getElementById(focusIdFor(first, mode))?.focus();
       return;
     }
     if (lines.length === 0) return;
@@ -157,7 +182,10 @@ export default function CartDrawer() {
         name: customer.name.trim(),
         phone: customer.phone.trim(),
         email: customer.email.trim(),
-        address: mode === "delivery" ? customer.address.trim() : "",
+        address: mode === "delivery" || mode === "shipping" ? customer.address.trim() : "",
+        city: mode === "shipping" ? customer.city.trim() : "",
+        state: mode === "shipping" ? customer.state : "",
+        zip: mode === "shipping" ? customer.zip.trim() : "",
         notes: customer.notes.trim(),
       },
       lines: lines.map(({ key, itemId, optionIds, quantity, notes }) => ({ key, itemId, optionIds, quantity, notes })),
@@ -194,6 +222,7 @@ export default function CartDrawer() {
       customer: payload.customer,
       lines,
       totals: data?.totals ?? totals,
+      shipping: mode === "shipping" ? (data?.shipping ?? shippingQuote ?? undefined) : undefined,
     };
 
     const waUrl = whatsappOrderUrl(summary);
@@ -255,6 +284,7 @@ export default function CartDrawer() {
             <p className="mt-4 max-w-xs text-sm text-brand-muted">
               Termina de enviar el mensaje en WhatsApp para que el restaurante confirme tu pedido
               {success.summary.mode === "pickup" && success.summary.location ? ` en ${success.summary.location.name}` : ""}.
+              {success.summary.mode === "shipping" && ` ${shippingConfig.paymentNote}`}
             </p>
             <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-white/40">
               <Mail className="h-3.5 w-3.5" aria-hidden="true" />
@@ -318,12 +348,13 @@ export default function CartDrawer() {
                 {/* Modalidad */}
                 <div>
                   <p className="mb-2 text-xs font-bold uppercase tracking-widest text-brand-muted">¿Cómo lo quieres?</p>
-                  <div role="radiogroup" aria-label="Modalidad del pedido" className="grid grid-cols-2 gap-1.5 rounded-full border border-white/10 bg-brand-black p-1.5">
+                  <div role="radiogroup" aria-label="Modalidad del pedido" className={cn("grid gap-1 rounded-full border border-white/10 bg-brand-black p-1.5", shippingConfig.enabled ? "grid-cols-3" : "grid-cols-2")}>
                     {([
                       { id: "pickup", label: "Pickup", Icon: Store },
                       { id: "delivery", label: "Delivery", Icon: Bike },
+                      { id: "shipping", label: "Envío USA", Icon: Truck },
                     ] as const)
-                      .filter((o) => o.id === "pickup" || shop.delivery.enabled)
+                      .filter((o) => o.id === "pickup" || (o.id === "delivery" ? shop.delivery.enabled : shippingConfig.enabled))
                       .map(({ id, label, Icon }) => (
                         <button
                           key={id}
@@ -332,7 +363,7 @@ export default function CartDrawer() {
                           aria-checked={mode === id}
                           onClick={() => setMode(id)}
                           className={cn(
-                            "flex h-11 items-center justify-center gap-2 rounded-full text-sm font-bold uppercase tracking-wide transition-all",
+                            "flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-1 text-xs font-bold uppercase tracking-wide transition-all min-[400px]:text-sm",
                             mode === id ? "bg-brand-orange text-black" : "text-brand-muted hover:text-white",
                           )}
                         >
@@ -387,6 +418,36 @@ export default function CartDrawer() {
                         Esta sede está cerrada ahora. Puedes enviar el pedido y te lo confirmamos por WhatsApp cuando abra.
                       </p>
                     )}
+                  </div>
+                ) : mode === "shipping" ? (
+                  <div className="space-y-3">
+                    <p className="text-xs font-bold uppercase tracking-widest text-brand-muted">Envío nacional de salsas</p>
+                    {nonShippableLines.length > 0 && (
+                      <div className="rounded-xl bg-amber-500/10 px-3 py-3 text-xs text-amber-300">
+                        <p className="flex gap-2">
+                          <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>
+                            {nonShippableLines.map((l) => l.name).join(", ")} {nonShippableLines.length === 1 ? "no se puede" : "no se pueden"} enviar por
+                            paquetería. Solo enviamos salsas en frasco.
+                          </span>
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-2 pl-6">
+                          <button type="button" onClick={removeNonShippable} className="rounded-full bg-amber-400 px-3 py-1.5 font-bold uppercase tracking-wide text-black hover:bg-amber-300">
+                            Quitarlos del carrito
+                          </button>
+                          <button type="button" onClick={() => setMode("pickup")} className="rounded-full border border-amber-400/50 px-3 py-1.5 font-bold uppercase tracking-wide hover:bg-amber-400/10">
+                            Mejor Pickup
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    {shippableLines.length === 0 && (
+                      <a href="#salsas" onClick={closeCart} className="block rounded-xl border border-dashed border-brand-orange/40 px-3 py-3 text-center text-sm font-semibold text-brand-orange hover:bg-brand-orange/5">
+                        Ver salsas en frasco para enviar →
+                      </a>
+                    )}
+                    <ShippingCalculator variant="compact" idPrefix="cart-ship" errors={{ address: errors.address, city: errors.city, state: errors.state, zip: errors.zip }} />
+                    {errors.shipping && <p className="text-sm text-red-400">{errors.shipping}</p>}
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -461,7 +522,7 @@ export default function CartDrawer() {
                       maxLength={500}
                       value={customer.notes}
                       onChange={(e) => updateCustomer({ notes: e.target.value })}
-                      placeholder={mode === "delivery" ? "Ej: portón negro, timbre no funciona" : "Ej: llego en 20 minutos"}
+                      placeholder={mode === "delivery" ? "Ej: portón negro, timbre no funciona" : mode === "shipping" ? "Ej: es un regalo, dejar en recepción" : "Ej: llego en 20 minutos"}
                       className="w-full resize-none rounded-xl border border-white/10 bg-brand-black px-4 py-3 text-base text-white placeholder:text-white/30 focus:border-brand-orange focus:outline-none"
                     />
                   </Field>
@@ -488,9 +549,17 @@ export default function CartDrawer() {
                   <dd className="tabular-nums">{formatPrice(totals.subtotal)}</dd>
                 </div>
                 <div className="flex justify-between text-brand-muted">
-                  <dt>{shop.taxLabel}</dt>
+                  <dt>{totals.taxRate > 0 ? shop.taxLabel : "Impuesto (no aplica fuera de FL)"}</dt>
                   <dd className="tabular-nums">{formatPrice(totals.tax)}</dd>
                 </div>
+                {mode === "shipping" && (
+                  <div className="flex justify-between text-brand-muted">
+                    <dt>Envío</dt>
+                    <dd className="tabular-nums">
+                      {shippingQuote ? (shippingQuote.fee === 0 ? <span className="font-bold text-emerald-400">GRATIS</span> : formatPrice(shippingQuote.fee)) : "Calcula el envío"}
+                    </dd>
+                  </div>
+                )}
                 {mode === "delivery" && (
                   <div className="flex justify-between text-brand-muted">
                     <dt>Domicilio</dt>
@@ -526,7 +595,9 @@ export default function CartDrawer() {
                 )}
               </button>
               <p className="mt-2 text-center text-[11px] leading-snug text-white/40">
-                Se abrirá WhatsApp con tu pedido para el restaurante. Pagas al recoger o al recibir.
+                {mode === "shipping"
+                  ? `Se abrirá WhatsApp con tu pedido. ${shippingConfig.paymentNote}`
+                  : "Se abrirá WhatsApp con tu pedido para el restaurante. Pagas al recoger o al recibir."}
               </p>
             </footer>
           </>
@@ -535,3 +606,4 @@ export default function CartDrawer() {
     </div>
   );
 }
+
