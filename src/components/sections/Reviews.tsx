@@ -1,9 +1,149 @@
-import { ExternalLink, Quote, Star } from "lucide-react";
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, ExternalLink, Quote, Star } from "lucide-react";
+import type { Review } from "@/types";
 import { googleReviews, reviews } from "@/data/restaurant";
 import SectionHeading from "@/components/ui/SectionHeading";
 import ButtonLink from "@/components/ui/Button";
+import { cn } from "@/lib/utils";
 
+/* ------------------------------------------------------------
+ * Estrellas (rating de 0 a 5, admite decimales para el promedio)
+ * ---------------------------------------------------------- */
+function Stars({ rating, size = "h-4 w-4" }: { rating: number; size?: string }) {
+  return (
+    <div className="flex gap-0.5" role="img" aria-label={`${rating} de 5 estrellas`}>
+      {Array.from({ length: 5 }).map((_, i) => (
+        <Star
+          key={i}
+          className={cn(size, i < Math.round(rating) ? "fill-brand-orange text-brand-orange" : "text-white/20")}
+          aria-hidden="true"
+        />
+      ))}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------
+ * Tarjeta de reseña (mismo estilo que antes)
+ * ---------------------------------------------------------- */
+function ReviewCard({ review }: { review: Review }) {
+  return (
+    <figure className="relative flex h-full flex-col rounded-3xl border border-white/10 bg-brand-surface p-7">
+      <Quote className="absolute right-6 top-6 h-10 w-10 text-brand-orange/20" aria-hidden="true" />
+      <Stars rating={review.rating} />
+      <blockquote className="mt-4 flex-1 text-brand-muted">“{review.text}”</blockquote>
+      <figcaption className="mt-6 flex items-center justify-between gap-3 text-sm">
+        <span className="font-bold text-white">{review.author}</span>
+        <span className="flex shrink-0 items-center gap-2 text-xs text-white/40">
+          {review.isPlaceholder && (
+            <span className="rounded bg-white/10 px-1.5 py-0.5 font-bold uppercase tracking-wider text-white/60">Ejemplo</span>
+          )}
+          {review.source}
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+/* ------------------------------------------------------------
+ * Sección con carrusel
+ * - Móvil: deslizar con el dedo (scroll-snap nativo) + botones
+ * - Escritorio: botones, puntos y flechas del teclado
+ * - Muestra 1 tarjeta en móvil, 2 en tablet y 3 en escritorio
+ * ---------------------------------------------------------- */
 export default function Reviews() {
+  const trackRef = useRef<HTMLUListElement>(null);
+  const [first, setFirst] = useState(0); // primera tarjeta visible
+  const [visible, setVisible] = useState(1); // cuántas caben a la vez
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
+  const [scrollable, setScrollable] = useState(false);
+  const total = reviews.length;
+
+  /** Lee la posición del carrusel y actualiza indicador y botones */
+  const update = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const slides = Array.from(track.children) as HTMLElement[];
+    if (slides.length === 0) return;
+
+    const left = track.scrollLeft;
+    const maxLeft = track.scrollWidth - track.clientWidth;
+    const slideW = slides[0].offsetWidth;
+    const gap = slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft - slideW : 0;
+
+    // Tarjeta más cercana al borde izquierdo
+    let idx = 0;
+    let best = Infinity;
+    slides.forEach((s, i) => {
+      const d = Math.abs(s.offsetLeft - slides[0].offsetLeft - left);
+      if (d < best) {
+        best = d;
+        idx = i;
+      }
+    });
+
+    const perView = Math.max(1, Math.floor((track.clientWidth + gap + 2) / (slideW + gap)));
+    // Al final del carrusel, la "primera visible" es la que deja ver la última
+    if (left >= maxLeft - 4) idx = Math.max(0, slides.length - perView);
+
+    setFirst(idx);
+    setVisible(perView);
+    setAtStart(left <= 4);
+    setAtEnd(left >= maxLeft - 4);
+    setScrollable(maxLeft > 4);
+  }, []);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+    update();
+    track.addEventListener("scroll", onScroll, { passive: true });
+    const ro = new ResizeObserver(onScroll);
+    ro.observe(track);
+    return () => {
+      cancelAnimationFrame(frame);
+      track.removeEventListener("scroll", onScroll);
+      ro.disconnect();
+    };
+  }, [update]);
+
+  const goTo = useCallback((index: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const slides = Array.from(track.children) as HTMLElement[];
+    const target = slides[Math.max(0, Math.min(index, slides.length - 1))];
+    if (!target) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    track.scrollTo({ left: target.offsetLeft - slides[0].offsetLeft, behavior: reduceMotion ? "auto" : "smooth" });
+  }, []);
+
+  const prev = () => goTo(first - 1);
+  const next = () => goTo(first + 1);
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      prev();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      next();
+    }
+  };
+
+  const last = Math.min(total, first + visible);
+  const positionLabel = visible > 1 && last > first + 1 ? `${first + 1}–${last} / ${total}` : `${first + 1} / ${total}`;
+
+  const arrowCls =
+    "grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/15 text-white transition-colors hover:border-brand-orange hover:text-brand-orange disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-white/15 disabled:hover:text-white";
+
   return (
     <section id="resenas" className="section">
       <div className="container">
@@ -13,32 +153,90 @@ export default function Reviews() {
           description="Tu opinión nos ayuda a crecer. Si te gustó, cuéntaselo a Google."
         />
 
-        <div className="grid gap-5 md:grid-cols-3">
-          {reviews.map((r) => (
-            <figure key={r.id} className="relative flex flex-col rounded-3xl border border-white/10 bg-brand-surface p-7">
-              <Quote className="absolute right-6 top-6 h-10 w-10 text-brand-orange/20" aria-hidden="true" />
-              <div className="flex gap-0.5" aria-label={`${r.rating} de 5 estrellas`}>
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star
-                    key={i}
-                    className={i < r.rating ? "h-4 w-4 fill-brand-orange text-brand-orange" : "h-4 w-4 text-white/20"}
-                    aria-hidden="true"
-                  />
-                ))}
-              </div>
-              <blockquote className="mt-4 flex-1 text-brand-muted">“{r.text}”</blockquote>
-              <figcaption className="mt-6 flex items-center justify-between text-sm">
-                <span className="font-bold text-white">{r.author}</span>
-                <span className="flex items-center gap-2 text-xs text-white/40">
-                  {r.isPlaceholder && (
-                    <span className="rounded bg-white/10 px-1.5 py-0.5 font-bold uppercase tracking-wider text-white/60">Ejemplo</span>
-                  )}
-                  {r.source}
+        {/* Resumen de Google (solo con datos reales: totalReviews > 0) */}
+        {googleReviews.totalReviews > 0 && (
+          <div className="-mt-4 mb-10 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-brand-muted">
+            <span className="font-display text-4xl leading-none text-white">{googleReviews.rating.toFixed(1)}</span>
+            <Stars rating={googleReviews.rating} size="h-5 w-5" />
+            <span>
+              {googleReviews.totalReviews}+ reseñas en <strong className="text-white">Google</strong>
+            </span>
+          </div>
+        )}
+
+        {total > 0 && (
+          <div
+            role="region"
+            aria-roledescription="carrusel"
+            aria-label="Reseñas de clientes"
+            onKeyDown={onKeyDown}
+          >
+            {/* Pista deslizable */}
+            <ul
+              ref={trackRef}
+              tabIndex={0}
+              aria-label="Usa las flechas del teclado o desliza para ver más reseñas"
+              className="relative -mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 pb-2 outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-brand-orange/60 sm:mx-0 sm:scroll-px-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
+            >
+              {reviews.map((r, i) => (
+                <li
+                  key={r.id}
+                  role="group"
+                  aria-roledescription="reseña"
+                  aria-label={`${i + 1} de ${total}`}
+                  className="w-[85%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]"
+                >
+                  <ReviewCard review={r} />
+                </li>
+              ))}
+            </ul>
+
+            {/* Controles */}
+            <div className="mt-6 flex items-center justify-center gap-4">
+              {scrollable && (
+                <button type="button" onClick={prev} disabled={atStart} aria-label="Reseña anterior" className={arrowCls}>
+                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                </button>
+              )}
+
+              <div className="flex flex-col items-center gap-2">
+                <span className="text-sm font-bold tabular-nums tracking-wider text-white" aria-live="polite">
+                  {positionLabel}
                 </span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
+                {scrollable && (
+                  <div className="flex items-center gap-1.5">
+                    {reviews.map((r, i) => {
+                      const on = i >= first && i < last;
+                      return (
+                        <button
+                          key={r.id}
+                          type="button"
+                          onClick={() => goTo(i)}
+                          aria-label={`Ir a la reseña ${i + 1}`}
+                          aria-current={on ? "true" : undefined}
+                          className="group grid h-6 place-items-center px-0.5"
+                        >
+                          <span
+                            className={cn(
+                              "block h-2 rounded-full transition-all duration-300",
+                              on ? "w-6 bg-brand-orange" : "w-2 bg-white/20 group-hover:bg-white/40",
+                            )}
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {scrollable && (
+                <button type="button" onClick={next} disabled={atEnd} aria-label="Reseña siguiente" className={arrowCls}>
+                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         <div className="mt-10 flex justify-center">
           <ButtonLink href={googleReviews.writeReviewUrl} external size="lg">
