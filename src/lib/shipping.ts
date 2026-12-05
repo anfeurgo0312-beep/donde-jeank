@@ -1,0 +1,123 @@
+/* ============================================================
+ * Envío nacional de salsas (lógica pura, cliente + servidor).
+ * Fórmula: base de la zona + (libras × tarifa por lb) + empaque frío.
+ * Las tarifas se editan en `shippingConfig` (src/data/restaurant.ts).
+ *
+ * ── PUNTO DE EXTENSIÓN: TARIFAS EN VIVO ──────────────────────
+ * Para usar tarifas reales de USPS/UPS/FedEx (Shippo, EasyPost,
+ * ShipStation), reemplaza el cálculo dentro de `quoteShipping`
+ * en /api/shipping/quote y /api/orders. La firma de la cotización
+ * (ShippingQuote) no cambia, así que la UI sigue igual.
+ * ============================================================ */
+
+import type { CartLine, PricedLine, ShippingQuote } from "@/types";
+import { shippingConfig } from "@/data/restaurant";
+import { findItem, round2 } from "@/lib/cart";
+
+export const US_STATES: [code: string, name: string][] = [
+  ["AL", "Alabama"], ["AK", "Alaska"], ["AZ", "Arizona"], ["AR", "Arkansas"], ["CA", "California"],
+  ["CO", "Colorado"], ["CT", "Connecticut"], ["DE", "Delaware"], ["DC", "District of Columbia"], ["FL", "Florida"],
+  ["GA", "Georgia"], ["HI", "Hawaii"], ["ID", "Idaho"], ["IL", "Illinois"], ["IN", "Indiana"],
+  ["IA", "Iowa"], ["KS", "Kansas"], ["KY", "Kentucky"], ["LA", "Louisiana"], ["ME", "Maine"],
+  ["MD", "Maryland"], ["MA", "Massachusetts"], ["MI", "Michigan"], ["MN", "Minnesota"], ["MS", "Mississippi"],
+  ["MO", "Missouri"], ["MT", "Montana"], ["NE", "Nebraska"], ["NV", "Nevada"], ["NH", "New Hampshire"],
+  ["NJ", "New Jersey"], ["NM", "New Mexico"], ["NY", "New York"], ["NC", "North Carolina"], ["ND", "North Dakota"],
+  ["OH", "Ohio"], ["OK", "Oklahoma"], ["OR", "Oregon"], ["PA", "Pennsylvania"], ["RI", "Rhode Island"],
+  ["SC", "South Carolina"], ["SD", "South Dakota"], ["TN", "Tennessee"], ["TX", "Texas"], ["UT", "Utah"],
+  ["VT", "Vermont"], ["VA", "Virginia"], ["WA", "Washington"], ["WV", "West Virginia"], ["WI", "Wisconsin"],
+  ["WY", "Wyoming"],
+];
+
+export const ZIP_RE = /^\d{5}(-\d{4})?$/;
+
+export const isValidState = (code: string) => US_STATES.some(([c]) => c === code.toUpperCase());
+
+export const zoneForState = (state: string) =>
+  shippingConfig.zones.find((z) => z.states.includes(state.toUpperCase()));
+
+/** Peso de envío de una línea en onzas (producto base + presentación elegida) × cantidad */
+export function lineWeightOz(line: Pick<CartLine, "itemId" | "optionIds" | "quantity">) {
+  const item = findItem(line.itemId);
+  if (!item) return 0;
+  let oz = item.weightOz ?? 0;
+  for (const ref of line.optionIds) {
+    const [gId, oId] = ref.split(":");
+    oz += item.optionGroups?.find((g) => g.id === gId)?.options.find((o) => o.id === oId)?.weightOz ?? 0;
+  }
+  return oz * line.quantity;
+}
+
+/** Huella de carrito + destino: si cambia algo, la cotización deja de ser válida. */
+export function quoteKey(lines: Pick<CartLine, "itemId" | "optionIds" | "quantity">[], state: string, zip: string) {
+  const items = lines
+    .map((l) => `${l.itemId}:${[...l.optionIds].sort().join("+")}x${l.quantity}`)
+    .sort()
+    .join(",");
+  return `${state.toUpperCase()}|${zip.slice(0, 5)}|${items}`;
+}
+
+export type QuoteResult = { ok: true; quote: ShippingQuote } | { ok: false; error: string };
+
+/**
+ * Cotiza el envío de las líneas ENVIABLES (las demás se ignoran).
+ * `lines` deben venir ya validadas/preciadas desde el catálogo (priceLines).
+ */
+export function quoteShipping(lines: PricedLine[], dest: { state: string; zip: string }): QuoteResult {
+  if (!shippingConfig.enabled) return { ok: false, error: "El envío nacional no está disponible en este momento." };
+
+  const state = dest.state.trim().toUpperCase();
+  const zip = dest.zip.trim();
+  if (!isValidState(state)) return { ok: false, error: "Elige un estado de EE. UU." };
+  if (!ZIP_RE.test(zip)) return { ok: false, error: "Escribe un ZIP válido de 5 dígitos." };
+
+  const zone = zoneForState(state);
+  if (!zone) return { ok: false, error: "Por ahora no enviamos a ese estado. Escríbenos por WhatsApp." };
+
+  const shippable = lines.filter((l) => findItem(l.itemId)?.shippable);
+  if (shippable.length === 0) return { ok: false, error: "Agrega al menos una salsa en frasco para cotizar el envío." };
+
+  const weightOz = shippable.reduce((sum, l) => sum + lineWeightOz(l), 0);
+  const weightLb = Math.max(1, Math.ceil(weightOz / 16)); // las paqueteras cobran por libra completa
+  if (weightLb > shippingConfig.maxWeightLb) {
+    return { ok: false, error: `Tu pedido pesa más de ${shippingConfig.maxWeightLb} lb. Escríbenos por WhatsApp y te cotizamos un envío especial.` };
+  }
+
+  const needsCold = shippable.some((l) => findItem(l.itemId)?.requiresCold);
+  const coldPackFee = needsCold ? shippingConfig.coldPackFee : 0;
+  const baseFee = round2(zone.base + weightLb * zone.perLb + coldPackFee);
+
+  const sauceSubtotal = shippable.reduce((sum, l) => sum + l.lineTotal, 0);
+  const freeShippingApplied =
+    shippingConfig.freeShippingThreshold !== null && zone.zone < 6 && sauceSubtotal >= shippingConfig.freeShippingThreshold;
+
+  return {
+    ok: true,
+    quote: {
+      fee: freeShippingApplied ? 0 : baseFee,
+      baseFee,
+      coldPackFee,
+      freeShippingApplied,
+      zone: zone.zone,
+      zoneLabel: zone.label,
+      weightLb,
+      etaDays: zone.eta,
+      state,
+      zip,
+      key: quoteKey(shippable, state, zip),
+    },
+  };
+}
+
+/** Cuánto falta para el envío gratis (null si ya aplica o está desactivado) */
+export function amountToFreeShipping(sauceSubtotal: number, state = "") {
+  const t = shippingConfig.freeShippingThreshold;
+  if (t === null) return null;
+  if (state && zoneForState(state)?.zone === 6) return null;
+  const missing = round2(t - sauceSubtotal);
+  return missing > 0 ? missing : null;
+}
+
+export const etaLabel = (eta: [number, number]) => `${eta[0]}–${eta[1]} días hábiles`;
+
+export const shippingAddressLine = (c: { address: string; city: string; state: string; zip: string }) =>
+  [c.address, c.city, [c.state, c.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
