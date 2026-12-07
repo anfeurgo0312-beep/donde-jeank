@@ -27,6 +27,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
 import { SealMark } from "@/components/ui/Logo";
 import ProductModal from "@/components/cart/ProductModal";
+import { focusClass, photoFor } from "@/data/images";
 import { cn, formatPrice } from "@/lib/utils";
 
 const icons: Record<MenuCategory["icon"], typeof Flame> = {
@@ -139,12 +140,12 @@ function ProductCard({ item, onCustomize }: { item: MenuItem; onCustomize: (item
         </div>
       </div>
 
-      {/* Foto: si `item.image` no existe se muestra el placeholder */}
+      {/* Foto desde src/data/images.ts (o item.image); si no hay, se muestra el placeholder */}
       <ImagePlaceholder
-        src={item.image}
+        src={photoFor(item.id)?.src ?? item.image}
         alt={name}
         label={t.common.photo}
-        className="aspect-square w-24 shrink-0 self-start rounded-xl sm:w-28"
+        className={cn("aspect-square w-24 shrink-0 self-start rounded-xl sm:w-28", focusClass[photoFor(item.id)?.focus ?? "center"])}
         sizes="112px"
       />
     </article>

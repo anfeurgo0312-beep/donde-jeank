@@ -11,6 +11,7 @@ import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
 import QuantityStepper from "./QuantityStepper";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { msg } from "@/lib/messages";
+import { photoFor } from "@/data/images";
 
 /**
  * Selector rápido de adiciones / salsas extra / tamaño + nota especial.
@@ -77,7 +78,7 @@ export default function ProductModal({ item, onClose }: { item: MenuItem; onClos
         {/* Encabezado */}
         <div className="flex items-start gap-4 border-b border-white/5 p-5">
           <ImagePlaceholder
-            src={item.image}
+            src={photoFor(item.id)?.src ?? item.image}
             alt={name}
             label={t.common.photo}
             className="aspect-square w-20 shrink-0 rounded-xl"

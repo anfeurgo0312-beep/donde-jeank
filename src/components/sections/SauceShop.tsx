@@ -12,6 +12,7 @@ import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
 import ShippingCalculator from "@/components/cart/ShippingCalculator";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { SealMark } from "@/components/ui/Logo";
+import { focusClass, photoFor, sectionPhotos } from "@/data/images";
 
 const tagStyles: Partial<Record<MenuTag, string>> = {
   Popular: "bg-brand-red text-white",
@@ -27,6 +28,7 @@ function SauceCard({ item }: { item: MenuItem }) {
   const { addItem } = useCart();
   const { t, tr } = useLanguage();
   const name = tr(item.name);
+  const photo = photoFor(item.id);
   const sizeGroup = item.optionGroups?.find((g) => g.id === "size");
   const [optionIds, setOptionIds] = useState<string[]>(() => defaultOptionIds(item));
   const [added, setAdded] = useState(false);
@@ -43,13 +45,14 @@ function SauceCard({ item }: { item: MenuItem }) {
   return (
     <article className="group flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-brand-surface transition-colors hover:border-brand-orange/50">
       <div className="relative">
-        {/* Foto: si `item.image` no existe se muestra el placeholder */}
+        {/* Foto real desde src/data/images.ts (o item.image); si no hay, se muestra el placeholder.
+            Con foto la tarjeta es más alta (4:5) para que se vea el empaque completo. */}
         <ImagePlaceholder
-          src={item.image}
-          alt={`${name} — Donde Jeank`}
+          src={photo?.src ?? item.image}
+          alt={photo?.alt ? tr(photo.alt) : `${name} — Donde Jeank`}
           label={t.sauces.photoProduct(name)}
-          className="aspect-[4/3] rounded-none"
-          sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw"
+          className={cn("rounded-none", photo ? cn("aspect-[4/5]", focusClass[photo.focus ?? "center"]) : "aspect-[4/3]")}
+          sizes="(min-width: 640px) 384px, 100vw"
         />
         {item.tags && item.tags.length > 0 && (
           <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
@@ -150,11 +153,12 @@ export default function SauceShop() {
         {/* Historia */}
         <div className="mb-16 grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
           <div className="relative">
+            {/* Foto conjunta de las dos salsas (src/data/images.ts → sectionPhotos.saucesDuo) */}
             <ImagePlaceholder
-              src={sauceShop.storyImage}
+              src={sectionPhotos.saucesDuo?.src ?? sauceShop.storyImage}
               label={t.sauces.photoStory}
-              alt={t.sauces.photoAlt}
-              className="aspect-[4/3] border border-white/10 lg:aspect-square"
+              alt={sectionPhotos.saucesDuo?.alt ? tr(sectionPhotos.saucesDuo.alt) : t.sauces.photoAlt}
+              className={cn("aspect-[4/3] border border-white/10 lg:aspect-square", focusClass[sectionPhotos.saucesDuo?.focus ?? "center"])}
               sizes="(min-width: 1024px) 40vw, 100vw"
             />
             <div className="absolute -bottom-5 right-4 rotate-[-3deg] rounded-xl bg-white px-4 py-3 text-black shadow-2xl">
