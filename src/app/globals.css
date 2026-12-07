@@ -73,7 +73,7 @@
       #ce1126 37.5% 50%,
       #b22234 50% 62.5%,
       #ffffff 62.5% 75%,
-      #3c3b6e 75% 100%
+      #2563eb 75% 100% /* azul EE. UU. más claro y vivo (antes #3c3b6e, se veía casi negro) */
     );
   }
 }
@@ -85,3 +85,4 @@
     transition-duration: 0.01ms !important;
   }
 }
+
