@@ -167,7 +167,7 @@ export const locations: Location[] = [
       state: "FL",
       zip: "32837",
     },
-    phone: "9085902303" ,
+    phone: contact.phoneDisplay,
     whatsapp: WHATSAPP_NUMBER,
     hours: obtHours,
     image: undefined, // TODO: "/images/sede-obt.jpg"
@@ -693,35 +693,65 @@ export const shippingConfig = {
 };
 
 /* ------------------------------------------------------------
- * 7. RESEÑAS (se muestran tal como las escribió el cliente)
- * ⚠️ Estas son reseñas de EJEMPLO para el diseño. Reemplázalas por
- * reseñas reales (copiadas con permiso de Google) y pon
- * isPlaceholder: false. No publiques reseñas inventadas.
+ * 7. RESEÑAS REALES DE GOOGLE
+ * Se muestran tal como las escribió cada cliente (sin traducir ni corregir).
+ * `lang` = idioma de la reseña · `timeAgo` = antigüedad que mostraba Google
+ * al copiarlas (7 dic 2026): actualízala si vuelves a copiar reseñas.
  * ---------------------------------------------------------- */
 export const reviews: Review[] = [
   {
-    id: "r1",
-    author: "Cliente de ejemplo",
+    id: "jesus-uribe",
+    author: "Jesus Uribe",
     rating: 5,
-    text: "Aquí va una reseña real de Google. Reemplaza este texto con la opinión de un cliente.",
+    timeAgo: t2("Hace 2 meses", "2 months ago"),
+    lang: "en",
+    text: "Honestly, the service was 10/10 and the taste was 10/10. Salchipapas are probably my favorite food in the world, and I’ve tried them in many different places across the U.S. and Colombia. I can honestly say the salchipapas from this restaurant are easily in my top 3 of the best I’ve ever had in my life. Everything was perfect. The sauce tastes homemade, it’s incredibly flavorful, and it’s not greasy at all. There was no weird aftertaste or anything overpowering — just really fresh, balanced, delicious flavors. You can tell they actually care about the quality of the food. This is the kind of place where you finish your meal already thinking about when you’re coming back. Absolutely recommend it! 🔥 👏",
     source: "Google",
-    isPlaceholder: true,
   },
   {
-    id: "r2",
-    author: "Cliente de ejemplo",
+    id: "citlally-rubio",
+    author: "Citlally Rubio",
     rating: 5,
-    text: "Espacio para una segunda reseña destacada. Ideal: menciona un plato y una sede.",
+    timeAgo: t2("Hace 3 meses", "3 months ago"),
+    lang: "es",
+    text: "Este fin de semana vinimos an Orlando desde Houston, y lo primero que hicimos fue parar en este lugar colombiano. ¡Y qué buena decisión! La comida estuvo deliciosa, especialmente la salsa, ¡tenía muchísimo sabor! Las porciones son buenas y definitivamente sientes que recibes lo que pagas; la comida vale totalmente la pena por el precio. El servicio también fue excelente. Damian nos atendió y fue muy amable y atento durante nuestra visita. Sin duda fue una excelente primera parada en Orlando. ¡Todo estuvo riquísimo y definitivamente volveremos! Súper recomendado. co 👏",
     source: "Google",
-    isPlaceholder: true,
   },
   {
-    id: "r3",
-    author: "Cliente de ejemplo",
+    id: "david-carvajal",
+    author: "David Carvajal",
     rating: 5,
-    text: "Espacio para una tercera reseña. También puedes usar comentarios de Instagram o TikTok.",
+    timeAgo: t2("Hace 3 días", "3 days ago"),
+    lang: "en",
+    text: "Great potatoe-sousage. We ate the biggest available and it was deliciuos!!!",
     source: "Google",
-    isPlaceholder: true,
+  },
+  {
+    id: "cristian-mosquera",
+    author: "Cristian Mosquera",
+    rating: 5,
+    timeAgo: t2("Hace 6 días", "6 days ago"),
+    lang: "es",
+    text: "La comida es excelente, si usted es de bukara y quiere comer algo bien poporro aqui es ademas de que le sirvan a uno como pa que le quede pal desayuno",
+    source: "Google",
+  },
+  {
+    id: "francis-armas",
+    author: "Francis Armas",
+    rating: 5,
+    timeAgo: t2("Hace 2 semanas", "2 weeks ago"),
+    lang: "es",
+    text: "Servicio de calidad , la comida de primera y abundante y de los precios no me puedo quejar accesible y abundante comida .... Regresaremos sin dudarlo",
+    source: "Google",
+  },
+  {
+    id: "fernando-rios",
+    author: "Fernando Rios",
+    rating: 5,
+    timeAgo: t2("Hace 2 semanas", "2 weeks ago"),
+    lang: "es",
+    text: "Riquísimo!!! Si algo amo de la comida y las promociones es que se sirva lo que se promociona y así es aquí! Sabor de principio a fin!!!",
+    source: "Google",
   },
 ];
 
@@ -806,3 +836,4 @@ export const story = {
     secondary: undefined as string | undefined, // "/images/food-truck-noche.jpg"
   },
 };
+
