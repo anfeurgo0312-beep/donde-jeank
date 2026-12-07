@@ -1,7 +1,9 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import type { CartLine, CartTotals, CustomerInfo, OrderMode, PricedLine, ShippingQuote, ShippingQuoteResponse } from "@/types";
+import type { CartLine, CartTotals, CustomerInfo, OrderMode, PricedLine, ShippingQuote, ShippingQuoteResponse, Text } from "@/types";
+import { useLanguage } from "@/i18n/LanguageContext";
+import { msg } from "@/lib/messages";
 import { locations, shippingConfig, shop } from "@/data/restaurant";
 import { computeTotals, findItem, isShippableLine, lineKey, priceLines, round2, validateOptions } from "@/lib/cart";
 import { isValidState, quoteKey, ZIP_RE } from "@/lib/shipping";
@@ -31,7 +33,7 @@ interface CartContextValue {
   customer: CustomerInfo;
   updateCustomer: (patch: Partial<CustomerInfo>) => void;
   /** Último producto agregado (para el aviso flotante) */
-  lastAdded: { name: string; at: number } | null;
+  lastAdded: { name: Text; at: number } | null;
   /** ---- Envío nacional de salsas ---- */
   shippableLines: PricedLine[];
   /** Productos del restaurante (no se pueden enviar por paquetería) */
@@ -74,7 +76,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [mode, setMode] = useState<OrderMode>("pickup");
   const [locationId, setLocationId] = useState<string>(locations[0]?.id ?? "");
   const [customer, setCustomer] = useState<CustomerInfo>(emptyCustomer);
-  const [lastAdded, setLastAdded] = useState<{ name: string; at: number } | null>(null);
+  const { lang } = useLanguage();
+  const [lastAdded, setLastAdded] = useState<{ name: Text; at: number } | null>(null);
   const [quote, setQuote] = useState<ShippingQuote | null>(null);
   const [shippingStatus, setShippingStatus] = useState<"idle" | "loading" | "error">("idle");
   const [shippingError, setShippingError] = useState("");
@@ -124,9 +127,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   /* ---------- Acciones ---------- */
   const addItem = useCallback<CartContextValue["addItem"]>((itemId, optionIds = [], quantity = 1, notes = "") => {
     const item = findItem(itemId);
-    if (!item) return { ok: false, error: "Producto no encontrado." };
-    if (item.available === false) return { ok: false, error: "Producto agotado." };
-    const valid = validateOptions(item, optionIds);
+    if (!item) return { ok: false, error: msg(lang).notFound };
+    if (item.available === false) return { ok: false, error: msg(lang).soldOut };
+    const valid = validateOptions(item, optionIds, lang);
     if (!valid.ok) return valid;
 
     const cleanNotes = notes.trim().slice(0, 200);
@@ -145,7 +148,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
     setLastAdded({ name: item.name, at: Date.now() });
     return { ok: true };
-  }, []);
+  }, [lang]);
 
   const removeLine = useCallback((key: string) => setRawLines((prev) => prev.filter((l) => l.key !== key)), []);
 
@@ -212,12 +215,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const requestShippingQuote = useCallback(async () => {
     if (!isValidState(customer.state)) {
       setShippingStatus("error");
-      setShippingError("Elige el estado de envío.");
+      setShippingError(msg(lang).state);
       return false;
     }
     if (!ZIP_RE.test(customer.zip.trim())) {
       setShippingStatus("error");
-      setShippingError("Escribe un ZIP válido de 5 dígitos.");
+      setShippingError(msg(lang).zip);
       return false;
     }
     setShippingStatus("loading");
@@ -227,23 +230,24 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          lang,
           state: customer.state,
           zip: customer.zip.trim(),
           lines: shippableLines.map(({ key, itemId, optionIds, quantity }) => ({ key, itemId, optionIds, quantity })),
         }),
       });
       const data = (await res.json()) as ShippingQuoteResponse;
-      if (!data.ok || !data.quote) throw new Error(data.error || "No pudimos cotizar el envío.");
+      if (!data.ok || !data.quote) throw new Error(data.error || msg(lang).quoteFailed);
       setQuote(data.quote);
       setShippingStatus("idle");
       return true;
     } catch (err) {
       setQuote(null);
       setShippingStatus("error");
-      setShippingError(err instanceof Error && err.message !== "Failed to fetch" ? err.message : "No pudimos cotizar el envío. Intenta de nuevo.");
+      setShippingError(err instanceof Error && err.message !== "Failed to fetch" ? err.message : msg(lang).quoteFailed);
       return false;
     }
-  }, [customer.state, customer.zip, shippableLines]);
+  }, [customer.state, customer.zip, shippableLines, lang]);
 
   // Si ya había cotización para este destino y solo cambió el carrito de salsas, se recotiza solo
   const lastAutoKey = useRef("");

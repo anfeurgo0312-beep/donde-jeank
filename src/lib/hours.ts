@@ -1,4 +1,4 @@
-import type { DayHours, DayIndex, WeeklyHours } from "@/types";
+import type { DayHours, DayIndex, Lang, WeeklyHours } from "@/types";
 
 export const DAY_NAMES = [
   "Domingo",
@@ -9,6 +9,20 @@ export const DAY_NAMES = [
   "Viernes",
   "Sábado",
 ] as const;
+
+const DAY_NAMES_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
+const SHORT = {
+  es: ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"],
+  en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+} as const;
+
+/** Nombre del día en el idioma pedido */
+export const dayName = (d: DayIndex, lang: Lang = "es") => (lang === "en" ? DAY_NAMES_EN[d] : DAY_NAMES[d]);
+
+const L = {
+  es: { closed: "Cerrado", open: "Abierto", closes: "Cierra", soon: "Cierra pronto", opensToday: "Abre hoy", opensTomorrow: "Abre mañana", opensOn: (d: string) => `Abre el ${d.toLowerCase()}` },
+  en: { closed: "Closed", open: "Open", closes: "Closes", soon: "Closing soon", opensToday: "Opens today", opensTomorrow: "Opens tomorrow", opensOn: (d: string) => `Opens ${d}` },
+};
 
 /** Orden de visualización: Lunes → Domingo */
 export const DISPLAY_ORDER: DayIndex[] = [1, 2, 3, 4, 5, 6, 0];
@@ -32,8 +46,8 @@ export function formatTime(time: string): string {
   return `${hour12}:${m.toString().padStart(2, "0")} ${suffix}`;
 }
 
-export function formatRange(h: DayHours | null): string {
-  return h ? `${formatTime(h.open)} – ${formatTime(h.close)}` : "Cerrado";
+export function formatRange(h: DayHours | null, lang: Lang = "es"): string {
+  return h ? `${formatTime(h.open)} – ${formatTime(h.close)}` : L[lang].closed;
 }
 
 /** Hora actual en la zona horaria del restaurante (independiente del visitante). */
@@ -63,8 +77,10 @@ export type OpenStatus = {
 export function getOpenStatus(
   hours: WeeklyHours,
   now: { day: DayIndex; minutes: number },
+  lang: Lang = "es",
 ): OpenStatus {
   const { day, minutes } = now;
+  const t = L[lang];
   const yesterday = ((day + 6) % 7) as DayIndex;
   const prev = hours[yesterday];
   const today = hours[day];
@@ -74,8 +90,8 @@ export function getOpenStatus(
     closingSoon: minutesLeft <= 45,
     label:
       minutesLeft <= 45
-        ? `Cierra pronto · ${formatTime(closeTime)}`
-        : `Abierto · Cierra ${formatTime(closeTime)}`,
+        ? `${t.soon} · ${formatTime(closeTime)}`
+        : `${t.open} · ${t.closes} ${formatTime(closeTime)}`,
   });
 
   // 1) Turno de ayer que se extiende después de medianoche (ej. Vie 12PM → Sáb 1AM)
@@ -93,7 +109,7 @@ export function getOpenStatus(
       return openResult(today.close, close - minutes);
     }
     if (minutes < open) {
-      return { isOpen: false, closingSoon: false, label: `Cerrado · Abre hoy ${formatTime(today.open)}` };
+      return { isOpen: false, closingSoon: false, label: `${t.closed} · ${t.opensToday} ${formatTime(today.open)}` };
     }
   }
 
@@ -102,21 +118,21 @@ export function getOpenStatus(
     const next = ((day + i) % 7) as DayIndex;
     const h = hours[next];
     if (h) {
-      const when = i === 1 ? "mañana" : `el ${DAY_NAMES[next].toLowerCase()}`;
-      return { isOpen: false, closingSoon: false, label: `Cerrado · Abre ${when} ${formatTime(h.open)}` };
+      const when = i === 1 ? t.opensTomorrow : t.opensOn(dayName(next, lang));
+      return { isOpen: false, closingSoon: false, label: `${t.closed} · ${when} ${formatTime(h.open)}` };
     }
   }
 
-  return { isOpen: false, closingSoon: false, label: "Cerrado" };
+  return { isOpen: false, closingSoon: false, label: t.closed };
 }
 
 /** Agrupa días consecutivos con el mismo horario para resúmenes compactos (footer). */
-export function summarizeHours(hours: WeeklyHours): { days: string; range: string }[] {
-  const short = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+export function summarizeHours(hours: WeeklyHours, lang: Lang = "es"): { days: string; range: string; closed: boolean }[] {
+  const short = SHORT[lang];
   const groups: { days: DayIndex[]; range: string }[] = [];
 
   for (const d of DISPLAY_ORDER) {
-    const range = formatRange(hours[d]);
+    const range = formatRange(hours[d], lang);
     const last = groups[groups.length - 1];
     if (last && last.range === range) last.days.push(d);
     else groups.push({ days: [d], range });
@@ -128,5 +144,6 @@ export function summarizeHours(hours: WeeklyHours): { days: string; range: strin
         ? `${short[g.days[0]]}–${short[g.days[g.days.length - 1]]}`
         : g.days.map((d) => short[d]).join(", "),
     range: g.range,
+    closed: g.range === L[lang].closed,
   }));
 }

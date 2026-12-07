@@ -7,6 +7,7 @@ import { computeTotals } from "@/lib/cart";
 import { amountToFreeShipping, etaLabel, US_STATES } from "@/lib/shipping";
 import { cn, formatPrice } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 const inputCls =
   "h-12 w-full rounded-xl border border-white/10 bg-brand-black px-4 text-base text-white placeholder:text-white/30 transition-colors focus:border-brand-orange focus:outline-none";
@@ -25,6 +26,8 @@ export default function ShippingCalculator({ variant = "full", idPrefix, errors 
     customer, updateCustomer, shippableLines, nonShippableLines, sauceSubtotal,
     shippingQuote, shippingStatus, shippingError, requestShippingQuote, setMode, openCart,
   } = useCart();
+  const { t, tr, lang } = useLanguage();
+  const S = t.shipping;
   const [touched, setTouched] = useState(false);
   const compact = variant === "compact";
   const loading = shippingStatus === "loading";
@@ -73,19 +76,19 @@ export default function ShippingCalculator({ variant = "full", idPrefix, errors 
             <Calculator className="h-6 w-6" aria-hidden="true" />
           </span>
           <div>
-            <h3 className="font-display text-3xl uppercase leading-none tracking-wide sm:text-4xl">Cotiza tu envío</h3>
-            <p className="mt-1.5 text-sm text-brand-muted">Escribe a dónde lo enviamos y te mostramos el costo al instante.</p>
+            <h3 className="font-display text-3xl uppercase leading-none tracking-wide sm:text-4xl">{S.title}</h3>
+            <p className="mt-1.5 text-sm text-brand-muted">{S.subtitle}</p>
           </div>
         </div>
       )}
 
       <div className="grid gap-3 sm:grid-cols-2">
-        {field("address", "Dirección", "Calle, número, apto", "street-address")}
-        {field("city", "Ciudad", "Ej: Miami", "address-level2")}
+        {field("address", S.address, S.addressPh, "street-address")}
+        {field("city", S.city, S.cityPh, "address-level2")}
         <div className="grid grid-cols-[1fr_7.5rem] gap-3 sm:col-span-1">
           <div>
             <label htmlFor={`${idPrefix}-state`} className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-brand-muted">
-              Estado
+              {S.state}
             </label>
             <select
               id={`${idPrefix}-state`}
@@ -95,7 +98,7 @@ export default function ShippingCalculator({ variant = "full", idPrefix, errors 
               aria-invalid={!!errors.state}
               className={cn(inputCls, "appearance-none pr-8", !customer.state && "text-white/40", errors.state && "border-brand-red")}
             >
-              <option value="">Elegir…</option>
+              <option value="">{S.choose}</option>
               {US_STATES.map(([code, name]) => (
                 <option key={code} value={code} className="text-black">
                   {code} — {name}
@@ -135,14 +138,14 @@ export default function ShippingCalculator({ variant = "full", idPrefix, errors 
           )}
         >
           {loading ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Truck className="h-5 w-5" aria-hidden="true" />}
-          {loading ? "Calculando…" : shippingQuote ? "Recalcular envío" : "Calcular envío"}
+          {loading ? S.calculating : shippingQuote ? S.recalculate : S.calculate}
         </button>
       )}
 
       <div aria-live="polite">
         {noSauces && (
           <p className="mt-3 text-center text-sm text-brand-muted">
-            Agrega al menos una salsa en frasco al carrito para cotizar el envío.
+            {S.needSauce}
           </p>
         )}
         {touched && shippingStatus === "error" && shippingError && (
@@ -157,13 +160,13 @@ export default function ShippingCalculator({ variant = "full", idPrefix, errors 
             <p className="flex items-center justify-between gap-3 font-bold text-white">
               <span className="flex items-center gap-2">
                 <PackageCheck className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-                Envío a {shippingQuote.state} {shippingQuote.zip}
+                {S.shipTo(`${shippingQuote.state} ${shippingQuote.zip}`)}
               </span>
-              <span className="text-emerald-400">{shippingQuote.fee === 0 ? "GRATIS" : formatPrice(shippingQuote.fee)}</span>
+              <span className="text-emerald-400">{shippingQuote.fee === 0 ? S.free : formatPrice(shippingQuote.fee)}</span>
             </p>
             <p className="mt-1 text-xs text-brand-muted">
-              {shippingQuote.zoneLabel} · {shippingQuote.weightLb} lb · {etaLabel(shippingQuote.etaDays)}
-              {shippingQuote.coldPackFee > 0 && " · incluye empaque frío"}
+              {tr(shippingQuote.zoneLabel)} · {shippingQuote.weightLb} lb · {etaLabel(shippingQuote.etaDays, lang)}
+              {shippingQuote.coldPackFee > 0 && ` · ${S.coldIncluded}`}
             </p>
           </div>
         )}
@@ -173,21 +176,21 @@ export default function ShippingCalculator({ variant = "full", idPrefix, errors 
           <div className="mt-6 rounded-2xl border border-white/10 bg-brand-black/60 p-5">
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between text-brand-muted">
-                <dt>Subtotal salsas ({sauceCount} {sauceCount === 1 ? "producto" : "productos"})</dt>
+                <dt>{S.subtotal(sauceCount)}</dt>
                 <dd className="tabular-nums text-white">{formatPrice(sauceTotals.subtotal)}</dd>
               </div>
               <div className="flex justify-between gap-3 text-brand-muted">
                 <dt>
-                  Envío a {shippingQuote.state} {shippingQuote.zip}
+                  {S.shipTo(`${shippingQuote.state} ${shippingQuote.zip}`)}
                   <span className="block text-xs text-white/40">
-                    {shippingQuote.zoneLabel} · {shippingQuote.weightLb} lb · {etaLabel(shippingQuote.etaDays)}
+                    {tr(shippingQuote.zoneLabel)} · {shippingQuote.weightLb} lb · {etaLabel(shippingQuote.etaDays, lang)}
                   </span>
                 </dt>
                 <dd className="tabular-nums text-white">
                   {shippingQuote.freeShippingApplied ? (
                     <>
                       <s className="mr-1.5 text-white/40">{formatPrice(shippingQuote.baseFee)}</s>
-                      <span className="font-bold text-emerald-400">GRATIS</span>
+                      <span className="font-bold text-emerald-400">{S.free}</span>
                     </>
                   ) : (
                     formatPrice(shippingQuote.fee)
@@ -195,11 +198,11 @@ export default function ShippingCalculator({ variant = "full", idPrefix, errors 
                 </dd>
               </div>
               <div className="flex justify-between text-brand-muted">
-                <dt>{sauceTotals.taxRate > 0 ? `Impuesto FL (${(sauceTotals.taxRate * 100).toFixed(1)}%)` : "Impuesto (no aplica fuera de FL)"}</dt>
+                <dt>{sauceTotals.taxRate > 0 ? S.taxFl((sauceTotals.taxRate * 100).toFixed(1)) : S.taxNone}</dt>
                 <dd className="tabular-nums text-white">{formatPrice(sauceTotals.tax)}</dd>
               </div>
               <div className="flex items-baseline justify-between border-t border-white/10 pt-3">
-                <dt className="font-display text-2xl uppercase tracking-wide text-white">Total a pagar</dt>
+                <dt className="font-display text-2xl uppercase tracking-wide text-white">{S.total}</dt>
                 <dd className="font-display text-3xl tabular-nums text-brand-orange">{formatPrice(sauceTotals.total)}</dd>
               </div>
             </dl>
@@ -207,26 +210,26 @@ export default function ShippingCalculator({ variant = "full", idPrefix, errors 
             {shippingQuote.coldPackFee > 0 && (
               <p className="mt-4 flex items-start gap-2 text-xs text-sky-300">
                 <Snowflake className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                Incluye caja térmica con gel refrigerante ({formatPrice(shippingQuote.coldPackFee)}) para las salsas cremosas.
+                {S.coldNote(formatPrice(shippingQuote.coldPackFee))}
               </p>
             )}
             {missingForFree !== null && (
               <p className="mt-2 text-xs font-semibold text-brand-orange">
-                Te faltan {formatPrice(missingForFree)} en salsas para el envío GRATIS.
+                {S.missingFree(formatPrice(missingForFree))}
               </p>
             )}
             {nonShippableLines.length > 0 && (
               <p className="mt-2 text-xs text-amber-300">
-                Los productos del restaurante de tu carrito no se envían por paquetería y no están incluidos en esta cotización.
+                {S.restaurantExcluded}
               </p>
             )}
 
             <button
               type="button"
               onClick={orderWithShipping}
-              className="mt-5 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-brand-orange font-bold uppercase tracking-wide text-black shadow-[0_8px_30px_-8px_rgba(249,115,22,0.6)] transition-all hover:bg-brand-orange-dark active:scale-[0.98]"
+              className="mt-5 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-brand-orange font-bold uppercase tracking-wide text-black shadow-[0_8px_30px_-8px_rgba(255,140,26,0.55)] transition-all hover:bg-brand-orange-dark active:scale-[0.98]"
             >
-              <Truck className="h-5 w-5" aria-hidden="true" /> Pedir con envío a {shippingQuote.state}
+              <Truck className="h-5 w-5" aria-hidden="true" /> {S.orderWith(shippingQuote.state)}
             </button>
           </div>
         )}
@@ -234,7 +237,7 @@ export default function ShippingCalculator({ variant = "full", idPrefix, errors 
 
       {(!compact || shippingQuote) && (
         <p className="mt-4 text-xs leading-relaxed text-white/40">
-          {shippingConfig.dispatchNote} {shippingConfig.paymentNote}
+          {tr(shippingConfig.dispatchNote)} {tr(shippingConfig.paymentNote)}
         </p>
       )}
     </div>

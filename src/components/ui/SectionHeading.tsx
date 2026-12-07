@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { FaceMark } from "./Logo";
 
 type Props = {
   eyebrow: string;
@@ -6,9 +7,11 @@ type Props = {
   description?: string;
   align?: "left" | "center";
   className?: string;
+  /** Muestra el rostro de Donde Jeank junto al eyebrow (por defecto sí) */
+  face?: boolean;
 };
 
-export default function SectionHeading({ eyebrow, title, description, align = "center", className }: Props) {
+export default function SectionHeading({ eyebrow, title, description, align = "center", className, face = true }: Props) {
   return (
     <div className={cn("mb-12 max-w-2xl", align === "center" && "mx-auto text-center", className)}>
       <p
@@ -18,6 +21,7 @@ export default function SectionHeading({ eyebrow, title, description, align = "c
         )}
       >
         <span className="h-px w-6 bg-brand-orange" aria-hidden="true" />
+        {face && <FaceMark className="h-6 origin-bottom" animate="peek" />}
         {eyebrow}
         <span className="h-px w-6 bg-brand-orange" aria-hidden="true" />
       </p>

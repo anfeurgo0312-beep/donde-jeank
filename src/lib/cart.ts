@@ -4,7 +4,9 @@
  * así los precios SIEMPRE se calculan desde el catálogo oficial.
  * ============================================================ */
 
-import type { CartLine, CartTotals, MenuItem, OrderMode, PricedLine } from "@/types";
+import type { CartLine, CartTotals, Lang, MenuItem, OrderMode, PricedLine } from "@/types";
+import { tx } from "@/lib/i18n";
+import { msg } from "@/lib/messages";
 import { menu, sauceShop, shippingConfig, shop } from "@/data/restaurant";
 
 export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
@@ -28,7 +30,9 @@ export function lineKey(itemId: string, optionIds: string[], notes: string) {
 export function validateOptions(
   item: MenuItem,
   optionIds: string[],
+  lang: Lang = "es",
 ): { ok: true; optionIds: string[] } | { ok: false; error: string } {
+  const m = msg(lang);
   const groups = item.optionGroups ?? [];
   const clean: string[] = [];
 
@@ -43,10 +47,10 @@ export function validateOptions(
     );
 
     if (group.type === "single") {
-      if (chosen.length > 1) return { ok: false, error: `Elige solo una opción en "${group.name}".` };
-      if (group.required && chosen.length === 0) return { ok: false, error: `Elige una opción en "${group.name}".` };
+      if (chosen.length > 1) return { ok: false, error: m.chooseOne(tx(group.name, lang)) };
+      if (group.required && chosen.length === 0) return { ok: false, error: m.chooseRequired(tx(group.name, lang)) };
     } else if (group.max && chosen.length > group.max) {
-      return { ok: false, error: `Máximo ${group.max} opciones en "${group.name}".` };
+      return { ok: false, error: m.maxOptions(group.max, tx(group.name, lang)) };
     }
     clean.push(...chosen.map((o) => `${group.id}:${o}`));
   }
@@ -61,7 +65,11 @@ export function defaultOptionIds(item: MenuItem): string[] {
     .map((g) => `${g.id}:${g.options[0].id}`);
 }
 
-/** Precio unitario y etiquetas de opciones resueltos desde el catálogo. */
+/**
+ * Precio unitario y etiquetas de opciones resueltos desde el catálogo.
+ * `name` y `optionLabels` salen en ESPAÑOL (son los que recibe el restaurante
+ * en WhatsApp y en la factura). Para mostrarlos al cliente usa `lineLabels(line, lang)`.
+ */
 export function priceLine(line: CartLine): PricedLine | null {
   const item = findItem(line.itemId);
   if (!item || item.available === false) return null;
@@ -79,7 +87,7 @@ export function priceLine(line: CartLine): PricedLine | null {
       const opt = group.options.find((o) => o.id === oId);
       if (!opt) continue;
       unitPrice += opt.price;
-      optionLabels.push(opt.price > 0 ? `${opt.name} (+$${opt.price.toFixed(2)})` : opt.name);
+      optionLabels.push(opt.price > 0 ? `${tx(opt.name, "es")} (+$${opt.price.toFixed(2)})` : tx(opt.name, "es"));
     }
   }
 
@@ -90,7 +98,7 @@ export function priceLine(line: CartLine): PricedLine | null {
     ...line,
     optionIds: valid.optionIds,
     quantity,
-    name: item.name,
+    name: tx(item.name, "es"),
     unitPrice,
     lineTotal: round2(unitPrice * quantity),
     optionLabels,
@@ -133,4 +141,17 @@ export function computeTotals(
     total: round2(subtotal + tax + deliveryFee + shippingFee),
     itemCount: lines.reduce((n, l) => n + l.quantity, 0),
   };
+}
+
+/** Nombre y opciones de una línea en el idioma del cliente (para mostrar en el carrito). */
+export function lineLabels(line: Pick<CartLine, "itemId" | "optionIds">, lang: Lang) {
+  const item = findItem(line.itemId);
+  if (!item) return { name: line.itemId, options: [] as string[] };
+  const options: string[] = [];
+  for (const ref of line.optionIds) {
+    const [gId, oId] = ref.split(":");
+    const opt = item.optionGroups?.find((g) => g.id === gId)?.options.find((o) => o.id === oId);
+    if (opt) options.push(opt.price > 0 ? `${tx(opt.name, lang)} (+$${opt.price.toFixed(2)})` : tx(opt.name, lang));
+  }
+  return { name: tx(item.name, lang), options };
 }

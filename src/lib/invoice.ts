@@ -9,19 +9,20 @@ import { brand, contact } from "@/data/restaurant";
 import { fullAddress } from "@/lib/utils";
 import { formatOrderDate, modeLabel, shippingDetail, usd } from "@/lib/order";
 import { shippingAddressLine } from "@/lib/shipping";
+import { tx } from "@/lib/i18n";
 
 /** Escapa texto del cliente para que no pueda inyectar HTML en el correo. */
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
-const ORANGE = "#F97316";
+const ORANGE = "#FF8C1A";
 const BLACK = "#0A0A0A";
 const MUTED = "#6B7280";
 const BORDER = "#E5E7EB";
 
 export function buildInvoiceSubject(o: OrderSummary) {
   const where =
-    o.mode === "pickup" ? `Pickup ${o.location?.name ?? ""}`.trim() : o.mode === "shipping" ? `Envío a ${o.customer.state}` : "Delivery";
+    o.mode === "pickup" ? `Pickup ${tx(o.location?.name, "es")}`.trim() : o.mode === "shipping" ? `Envío a ${o.customer.state}` : "Delivery";
   return `🧾 Pedido ${o.orderNumber} · ${where} · ${usd(o.totals.total)} · ${o.customer.name}`;
 }
 
@@ -78,12 +79,12 @@ export function buildInvoiceHtml(o: OrderSummary) {
             </td>
           </tr></table>
         </td></tr>
-        <tr><td style="height:4px;background:linear-gradient(90deg,#F97316,#DC2626);background-color:${ORANGE};"></td></tr>
+        <tr><td style="height:4px;background:linear-gradient(90deg,#FFB347,#F57C00);background-color:${ORANGE};"></td></tr>
 
         <!-- Modalidad -->
         <tr><td style="padding:24px 28px 8px;">
           <div style="display:inline-block;background:${o.mode === "pickup" ? "#FFF7ED" : o.mode === "shipping" ? "#EFF6FF" : "#FEF2F2"};color:${o.mode === "pickup" ? "#C2410C" : o.mode === "shipping" ? "#1D4ED8" : "#B91C1C"};font-weight:800;font-size:13px;letter-spacing:1px;text-transform:uppercase;padding:6px 12px;border-radius:999px;">
-            ${o.mode === "pickup" ? "🏪" : o.mode === "shipping" ? "📦" : "🛵"} ${modeLabel(o.mode)}${o.mode === "pickup" && o.location ? ` · ${esc(o.location.name)}` : ""}
+            ${o.mode === "pickup" ? "🏪" : o.mode === "shipping" ? "📦" : "🛵"} ${modeLabel(o.mode)}${o.mode === "pickup" && o.location ? ` · ${esc(tx(o.location.name, "es"))}` : ""}
           </div>
           <div style="font-size:13px;color:${MUTED};margin-top:10px;">${esc(formatOrderDate(o.createdAt))} (hora de Orlando)</div>
         </td></tr>
@@ -151,7 +152,7 @@ export function buildInvoiceText(o: OrderSummary) {
   const lines = [
     `PEDIDO ${o.orderNumber} — ${brand.fullName}`,
     formatOrderDate(o.createdAt),
-    `${modeLabel(o.mode)}${o.mode === "pickup" && o.location ? ` · ${o.location.name}` : ""}`,
+    `${modeLabel(o.mode)}${o.mode === "pickup" && o.location ? ` · ${tx(o.location.name, "es")}` : ""}`,
     "",
     `Cliente: ${o.customer.name} · ${o.customer.phone}${o.customer.email ? ` · ${o.customer.email}` : ""}`,
     o.mode === "delivery" ? `Dirección: ${o.customer.address}` : "",
@@ -172,4 +173,3 @@ export function buildInvoiceText(o: OrderSummary) {
   ];
   return lines.filter((l, i, arr) => l !== "" || arr[i - 1] !== "").join("\n");
 }
-

@@ -3,6 +3,7 @@ import type { CartLine, ShippingQuoteResponse } from "@/types";
 import { shop } from "@/data/restaurant";
 import { priceLines } from "@/lib/cart";
 import { quoteShipping } from "@/lib/shipping";
+import { msg, parseLang } from "@/lib/messages";
 
 /**
  * POST /api/shipping/quote — Cotizador de envío nacional de salsas
@@ -20,7 +21,7 @@ export async function POST(request: Request) {
   try {
     body = (await request.json()) as Record<string, unknown>;
   } catch {
-    return NextResponse.json<ShippingQuoteResponse>({ ok: false, error: "Solicitud inválida." }, { status: 400 });
+    return NextResponse.json<ShippingQuoteResponse>({ ok: false, error: msg("es").invalidRequest }, { status: 400 });
   }
 
   const rawLines = Array.isArray(body.lines) ? body.lines.slice(0, shop.maxLines) : [];
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
   const result = quoteShipping(priceLines(lines), {
     state: String(body.state ?? ""),
     zip: String(body.zip ?? ""),
-  });
+  }, parseLang(body.lang));
 
   if (!result.ok) {
     return NextResponse.json<ShippingQuoteResponse>({ ok: false, error: result.error }, { status: 400 });

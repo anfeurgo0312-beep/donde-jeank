@@ -1,13 +1,15 @@
 "use client";
 
 import type { WeeklyHours } from "@/types";
-import { DAY_NAMES, DISPLAY_ORDER, formatRange } from "@/lib/hours";
+import { DISPLAY_ORDER, dayName, formatRange } from "@/lib/hours";
+import { useLanguage } from "@/i18n/LanguageContext";
 import { cn } from "@/lib/utils";
 import { useRestaurantNow } from "./OpenStatusBadge";
 
 /** Tabla de horarios con el día actual resaltado. */
 export default function HoursTable({ hours }: { hours: WeeklyHours }) {
   const now = useRestaurantNow();
+  const { t, lang } = useLanguage();
 
   return (
     <dl className="divide-y divide-white/5 text-sm">
@@ -23,10 +25,10 @@ export default function HoursTable({ hours }: { hours: WeeklyHours }) {
             )}
           >
             <dt className={cn("font-semibold", isToday ? "text-brand-orange" : "text-white")}>
-              {DAY_NAMES[d]}
-              {isToday && <span className="ml-2 text-[10px] uppercase tracking-widest">Hoy</span>}
+              {dayName(d, lang)}
+              {isToday && <span className="ml-2 text-[10px] uppercase tracking-widest">{t.locations.today}</span>}
             </dt>
-            <dd className={cn("tabular-nums", closed ? "text-red-400" : "text-brand-muted")}>{formatRange(hours[d])}</dd>
+            <dd className={cn("tabular-nums", closed ? "text-red-400" : "text-brand-muted")}>{formatRange(hours[d], lang)}</dd>
           </div>
         );
       })}

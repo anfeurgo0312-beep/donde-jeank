@@ -3,17 +3,19 @@
 import { ShoppingBag } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 /** Ícono del carrito con contador (Navbar). */
 export default function CartButton({ className }: { className?: string }) {
   const { totals, openCart, hydrated, lastAdded } = useCart();
+  const { t } = useLanguage();
   const count = hydrated ? totals.itemCount : 0;
 
   return (
     <button
       type="button"
       onClick={openCart}
-      aria-label={count > 0 ? `Abrir carrito, ${count} productos` : "Abrir carrito"}
+      aria-label={count > 0 ? t.cart.openWith(count) : t.cart.open}
       className={cn(
         "relative grid h-10 w-10 place-items-center rounded-full border border-white/10 text-white transition-colors hover:border-brand-orange hover:text-brand-orange",
         className,

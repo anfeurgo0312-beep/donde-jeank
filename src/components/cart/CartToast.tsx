@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, ShoppingBag } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { cn, formatPrice } from "@/lib/utils";
+import { useLanguage } from "@/i18n/LanguageContext";
+import { FaceMark } from "@/components/ui/Logo";
 
 /**
  * 1) Aviso flotante "Agregado al carrito" (arriba a la derecha).
@@ -11,6 +13,7 @@ import { cn, formatPrice } from "@/lib/utils";
  */
 export default function CartToast() {
   const { lastAdded, openCart, isOpen, totals, hydrated } = useCart();
+  const { t, tr } = useLanguage();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -32,12 +35,13 @@ export default function CartToast() {
           visible && !isOpen ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-3 opacity-0",
         )}
       >
+        <FaceMark className={cn("h-7 origin-bottom", visible && "motion-safe:animate-wiggle")} />
         <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" aria-hidden="true" />
         <p className="truncate text-sm font-semibold text-white">
-          {lastAdded?.name} <span className="font-normal text-brand-muted">agregado</span>
+          {tr(lastAdded?.name)} <span className="font-normal text-brand-muted">{t.cart.added}</span>
         </p>
         <button type="button" onClick={openCart} className="shrink-0 rounded-full bg-brand-orange px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-black hover:bg-brand-orange-dark">
-          Ver carrito
+          {t.cart.view}
         </button>
       </div>
 
@@ -54,7 +58,7 @@ export default function CartToast() {
       >
         <span className="flex items-center gap-2 text-sm">
           <ShoppingBag className="h-5 w-5" aria-hidden="true" />
-          Ver carrito
+          {t.cart.view}
           <span className="rounded-full bg-black px-2 py-0.5 text-xs text-brand-orange">{totals.itemCount}</span>
         </span>
         <span className="tabular-nums">{formatPrice(totals.total)}</span>

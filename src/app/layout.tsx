@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, Inter } from "next/font/google";
 import { brand, contact, locations, socials } from "@/data/restaurant";
+import { tx } from "@/lib/i18n";
+import { LanguageProvider } from "@/i18n/LanguageContext";
 import { CartProvider } from "@/context/CartContext";
 import CartDrawer from "@/components/cart/CartDrawer";
 import CartToast from "@/components/cart/CartToast";
@@ -22,7 +24,7 @@ const sans = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(brand.url),
   title: `${brand.fullName} | Comida rápida colombiana en Orlando, FL`,
-  description: brand.description,
+  description: tx(brand.description, "es"),
   keywords: [
     "comida colombiana Orlando",
     "perros calientes colombianos",
@@ -32,10 +34,11 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: brand.fullName,
-    description: `${brand.tagline} · ${brand.badge}`,
+    description: `${tx(brand.tagline, "es")} · ${brand.badge}`,
     type: "website",
     locale: "es_US",
-    // images: ["/images/og.jpg"], // TODO: imagen OG 1200x630
+    alternateLocale: ["en_US"],
+    images: [{ url: "/images/brand/logo-full.png", width: 900, height: 993, alt: brand.fullName }],
   },
 };
 
@@ -48,7 +51,7 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@graph": locations.map((l) => ({
     "@type": "Restaurant",
-    name: `${brand.fullName} — ${l.name}`,
+    name: `${brand.fullName} — ${tx(l.name, "es")}`,
     servesCuisine: ["Colombian", "Fast Food"],
     telephone: contact.phoneHref.replace("tel:", ""),
     address: {
@@ -71,11 +74,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <CartProvider>
-          {children}
-          <CartDrawer />
-          <CartToast />
-        </CartProvider>
+        <LanguageProvider>
+          <CartProvider>
+            {children}
+            <CartDrawer />
+            <CartToast />
+          </CartProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

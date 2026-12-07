@@ -1,15 +1,19 @@
+"use client";
+
 import { ArrowUpRight, Bike, MessageCircle } from "lucide-react";
 import { contact, deliveryPlatforms } from "@/data/restaurant";
 import SectionHeading from "@/components/ui/SectionHeading";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 export default function DeliveryLinks() {
+  const { t, tr } = useLanguage();
   return (
     <section id="delivery" className="section relative">
       <div className="container">
         <SectionHeading
-          eyebrow="Delivery"
-          title={<>El barrio <span className="text-gradient-fire">a tu puerta</span></>}
-          description="Elige tu app favorita y pide en segundos. También puedes escribirnos directo por WhatsApp."
+          eyebrow={t.delivery.eyebrow}
+          title={<>{t.delivery.title} <span className="text-gradient-fire">{t.delivery.titleHighlight}</span></>}
+          description={t.delivery.description}
         />
 
         <div className="mx-auto grid max-w-5xl gap-5 md:grid-cols-3">
@@ -36,10 +40,10 @@ export default function DeliveryLinks() {
                   <Bike className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <h3 className="font-display text-4xl uppercase tracking-wide">{p.name}</h3>
-                <p className="mt-2 text-brand-muted">{p.tagline}</p>
+                <p className="mt-2 text-brand-muted">{tr(p.tagline)}</p>
               </div>
               <span className="mt-8 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-white">
-                Pedir ahora
+                {t.common.orderNow}
                 <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </span>
             </a>
@@ -47,7 +51,7 @@ export default function DeliveryLinks() {
 
           {/* WhatsApp directo */}
           <a
-            href={contact.whatsappUrl()}
+            href={contact.whatsappUrl(t.whatsapp.defaultMsg)}
             target="_blank"
             rel="noopener noreferrer"
             className="group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-fire p-7 text-black transition-all duration-300 hover:-translate-y-1"
@@ -57,7 +61,7 @@ export default function DeliveryLinks() {
                 <MessageCircle className="h-6 w-6" aria-hidden="true" />
               </div>
               <h3 className="font-display text-4xl uppercase tracking-wide">WhatsApp</h3>
-              <p className="mt-2 font-medium text-black/75">Pide directo o pregunta por pedidos grandes y eventos.</p>
+              <p className="mt-2 font-medium text-black/75">{t.delivery.whatsappText}</p>
             </div>
             <span className="mt-8 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider">
               {contact.phoneDisplay}

@@ -8,11 +8,26 @@ import CartButton from "@/components/cart/CartButton";
 import Logo from "@/components/ui/Logo";
 import ButtonLink from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/i18n/LanguageContext";
+import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
 
 /** Ancho desde el que se muestra el menú de escritorio (Tailwind `xl`) */
 const DESKTOP_BREAKPOINT = 1280;
 
+/*
+ * Qué se ve en la barra según el ancho (para que NADA se parta en dos líneas):
+ *   < 640    logo · carrito · ☰
+ *   ≥ 640    + botón "Pedir por Delivery"
+ *   ≥ 768    + YouTube
+ *   ≥ 1024   + teléfono
+ *   ≥ 1280   menú completo + Club Jeank + Delivery + carrito (sin teléfono ni YouTube: no caben)
+ *   ≥ 1536   todo: la barra usa el ancho completo de la pantalla (2xl:max-w-none)
+ * El selector ES | EN y el carrito se ven SIEMPRE.
+ * El `container` del sitio llega máximo a 1280 px, por eso la barra se ensancha solo en 2xl.
+ */
+
 export default function Navbar() {
+  const { t, tr } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string>("");
@@ -97,77 +112,96 @@ export default function Navbar() {
         )}
       >
         <div className="flag-stripe h-1 w-full opacity-80" aria-hidden="true" />
-        <nav className="container flex h-16 items-center justify-between lg:h-20" aria-label="Principal">
-          <a href="#inicio" aria-label="Donde Jeank Fast Food — Inicio" onClick={closeMenu} className="shrink-0 whitespace-nowrap">
+        <nav
+          className="container flex h-16 flex-nowrap items-center justify-between gap-4 lg:h-20 2xl:max-w-none"
+          aria-label={t.nav.main}
+        >
+          {/* Logo */}
+          <a
+            href="#inicio"
+            aria-label={t.nav.home}
+            onClick={closeMenu}
+            className="flex shrink-0 items-center whitespace-nowrap"
+          >
             <Logo />
           </a>
 
-          {/* Desktop */}
-          <ul className="hidden items-center gap-0.5 whitespace-nowrap xl:flex">
+          {/* Menú de escritorio */}
+          <ul className="hidden shrink-0 flex-nowrap items-center gap-0.5 whitespace-nowrap xl:flex">
             {navLinks.map((link) =>
               link.href === "#club" ? (
-                <li key={link.href} className="ml-1">
+                <li key={link.href} className="ml-1 flex shrink-0 items-center">
                   <a
                     href={loyaltyProgram.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-brand-orange/60 px-3 py-1.5 text-sm font-semibold uppercase tracking-wide text-brand-orange transition-colors hover:bg-brand-orange hover:text-black"
+                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-brand-orange/60 px-3 text-sm font-semibold uppercase leading-none tracking-wide text-brand-orange transition-colors hover:bg-brand-orange hover:text-black"
                   >
-                    <Stamp className="h-4 w-4" aria-hidden="true" />
+                    <Stamp className="h-4 w-4 shrink-0" aria-hidden="true" />
                     {loyaltyProgram.name}
-                    <ArrowUpRight className="hidden h-3.5 w-3.5 2xl:block" aria-hidden="true" />
-                    <span className="sr-only">(se abre en una pestaña nueva)</span>
+                    <span className="sr-only">{t.common.newTab}</span>
                   </a>
                 </li>
               ) : (
-                <li key={link.href}>
+                <li key={link.href} className="flex shrink-0 items-center">
                   <a
                     href={link.href}
                     className={cn(
-                      "rounded-full px-2.5 py-2 text-sm font-semibold uppercase tracking-wide transition-colors 2xl:px-3",
+                      "whitespace-nowrap rounded-full px-2 py-2 text-sm font-semibold uppercase leading-none tracking-wide transition-colors 2xl:px-2.5",
                       active === link.href ? "text-brand-orange" : "text-brand-muted hover:text-white",
                     )}
                   >
-                    {link.label}
+                    {tr(link.label)}
                   </a>
                 </li>
               ),
             )}
           </ul>
 
-          <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+          {/* Acciones */}
+          <div className="flex shrink-0 flex-nowrap items-center gap-2 whitespace-nowrap">
             <a
               href={socials.youtube.url}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`YouTube ${socials.youtube.handle}`}
-              className="hidden h-10 w-10 place-items-center rounded-full text-brand-muted transition-colors hover:text-[#FF0000] sm:grid xl:hidden 2xl:grid"
+              className="hidden h-10 w-10 shrink-0 place-items-center rounded-full text-brand-muted transition-colors hover:text-[#FF0000] md:grid xl:hidden 2xl:grid"
             >
               <YouTubeIcon className="h-5 w-5" />
             </a>
+
             <a
               href={contact.phoneHref}
-              className="hidden items-center gap-2 text-sm font-semibold text-brand-muted transition-colors hover:text-white md:flex xl:hidden 2xl:flex"
+              className="hidden h-10 shrink-0 items-center gap-2 whitespace-nowrap text-sm font-semibold leading-none text-brand-muted transition-colors hover:text-white lg:flex xl:hidden 2xl:flex"
             >
-              <Phone className="h-4 w-4 text-brand-orange" aria-hidden="true" />
+              <Phone className="h-4 w-4 shrink-0 text-brand-orange" aria-hidden="true" />
               {contact.phoneDisplay}
             </a>
-            <ButtonLink href="#delivery" size="sm" className="hidden sm:inline-flex">
-              <Bike className="h-4 w-4" aria-hidden="true" />
-              Pedir por Delivery
+
+            <ButtonLink
+              href="#delivery"
+              size="md"
+              className="hidden h-11 shrink-0 whitespace-nowrap px-5 leading-none sm:inline-flex"
+            >
+              <Bike className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {t.nav.orderDelivery}
             </ButtonLink>
+
+            <LanguageSwitcher />
+
             {/* Al abrir el carrito se cierra el menú móvil para no apilar paneles */}
-            <div onClickCapture={closeMenu}>
+            <div onClickCapture={closeMenu} className="flex shrink-0 items-center">
               <CartButton />
             </div>
+
             <button
               ref={toggleRef}
               type="button"
               onClick={() => setOpen((v) => !v)}
-              className="grid h-11 w-11 touch-manipulation place-items-center rounded-full border border-white/10 text-white transition-colors hover:border-brand-orange active:bg-white/10 xl:hidden"
+              className="grid h-11 w-11 shrink-0 touch-manipulation place-items-center rounded-full border border-white/10 text-white transition-colors hover:border-brand-orange active:bg-white/10 xl:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
-              aria-label={open ? "Cerrar menú" : "Abrir menú"}
+              aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
             >
               {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
             </button>
@@ -197,14 +231,14 @@ export default function Navbar() {
           id="mobile-menu"
           role="dialog"
           aria-modal="true"
-          aria-label="Menú de navegación"
+          aria-label={t.nav.menuDialog}
           inert={!open}
           className={cn(
             "fixed inset-x-0 top-[68px] z-[46] max-h-[calc(100dvh-68px)] overflow-y-auto overscroll-contain border-b border-white/10 bg-brand-black/95 pb-8 shadow-2xl shadow-black/50 backdrop-blur-xl transition-all duration-300 ease-out lg:top-[84px] lg:max-h-[calc(100dvh-84px)]",
             open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-3 opacity-0",
           )}
         >
-          <nav aria-label="Secciones">
+          <nav aria-label={t.nav.sections}>
             <ul className="container flex flex-col gap-1 pt-4">
               {navLinks.map((link, i) => (
                 <li
@@ -222,7 +256,7 @@ export default function Navbar() {
                       active === link.href ? "text-brand-orange" : "text-white",
                     )}
                   >
-                    {link.label}
+                    {tr(link.label)}
                   </a>
                 </li>
               ))}
@@ -230,8 +264,8 @@ export default function Navbar() {
           </nav>
 
           <div className="container mt-6 flex flex-col gap-3">
-            <ButtonLink href="#delivery" size="lg" onClick={(e) => goTo(e, "#delivery")}>
-              <Bike className="h-5 w-5" aria-hidden="true" /> Pedir por Delivery
+            <ButtonLink href="#delivery" size="lg" className="whitespace-nowrap" onClick={(e) => goTo(e, "#delivery")}>
+              <Bike className="h-5 w-5 shrink-0" aria-hidden="true" /> {t.nav.orderDelivery}
             </ButtonLink>
             <a
               href={loyaltyProgram.url}
@@ -240,15 +274,15 @@ export default function Navbar() {
               onClick={closeMenu}
               className="inline-flex h-14 items-center justify-center gap-2 whitespace-nowrap rounded-full border-2 border-brand-orange px-5 text-base font-bold uppercase tracking-wide text-brand-orange transition-colors hover:bg-brand-orange hover:text-black active:scale-[0.97]"
             >
-              <Stamp className="h-5 w-5 shrink-0" aria-hidden="true" /> {loyaltyProgram.name} · Inscríbete
+              <Stamp className="h-5 w-5 shrink-0" aria-hidden="true" /> {loyaltyProgram.name} · {tr(loyaltyProgram.ctaShort)}
               <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="sr-only">(se abre en una pestaña nueva)</span>
+              <span className="sr-only">{t.common.newTab}</span>
             </a>
-            <ButtonLink href={contact.phoneHref} variant="outline" size="lg" onClick={closeMenu}>
-              <Phone className="h-5 w-5" aria-hidden="true" /> {contact.phoneDisplay}
+            <ButtonLink href={contact.phoneHref} variant="outline" size="lg" className="whitespace-nowrap" onClick={closeMenu}>
+              <Phone className="h-5 w-5 shrink-0" aria-hidden="true" /> {contact.phoneDisplay}
             </ButtonLink>
-            <ButtonLink href={socials.youtube.url} external variant="outline" size="lg" onClick={closeMenu}>
-              <YouTubeIcon className="h-5 w-5 text-[#FF0000]" /> Ver canal de YouTube
+            <ButtonLink href={socials.youtube.url} external variant="outline" size="lg" className="whitespace-nowrap" onClick={closeMenu}>
+              <YouTubeIcon className="h-5 w-5 shrink-0 text-[#FF0000]" /> {t.nav.youtube}
             </ButtonLink>
           </div>
         </div>
@@ -256,4 +290,3 @@ export default function Navbar() {
     </>
   );
 }
-

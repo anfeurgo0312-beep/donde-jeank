@@ -149,3 +149,26 @@ Sección `#salsas` (`src/components/sections/SauceShop.tsx`), con enlace en la n
 
 ### Tarifas en vivo (siguiente paso)
 Reemplaza `quoteShipping` en `/api/shipping/quote` y `/api/orders` por Shippo, EasyPost o la API de UPS/USPS. El tipo `ShippingQuote` no cambia, así que la UI sigue igual.
+
+---
+
+## Idiomas (ES / EN), menú 1126 y logos oficiales
+
+### Idioma
+- Selector **ES | EN** en el header (siempre visible, también en móvil). Cambia todo al instante y se recuerda en el navegador (`localStorage: dj-lang`). Por defecto: Español.
+- Textos de la interfaz: `src/i18n/dictionary.ts` (`es` y `en` deben tener las mismas llaves; TypeScript avisa si falta una).
+- Textos de datos (menú, sedes, historia, salsas, club…): en `src/data/restaurant.ts` con `t2("español", "english")`.
+- Lo que recibe el restaurante (WhatsApp y factura por correo) **siempre va en español**, aunque el cliente compre en inglés.
+- Las APIs reciben `lang` y responden los errores en el idioma del cliente (`src/lib/messages.ts`).
+
+### Menú (Menu 1126.pdf)
+8 categorías: Hamburguesas · Choriburgers · Hamburguesas Gourmet · Desgranados · Salchipapas · Perros · Papas Locas · Tunea tu Burger.
+- "Tunea tu burger" funciona como categoría y como selector de adiciones dentro de cada hamburguesa.
+- Nota del menú (`menuNote`): todos los productos incluyen salsa de piña y tártara (las únicas salsas).
+- Tienda de salsas: solo Tártara, Piña y el Pack de ambas.
+
+### Logos
+Originales en `public/images/logo1.jpeg … logo4.jpeg`. Versiones recortadas y con fondo transparente en `public/images/brand/` (cara, wordmark, wordmark con bandera, sello, logo completo). Favicon: `src/app/icon.png`.
+
+### Color
+Naranja de marca `#FF8C1A` (tono del menú impreso), hover `#F27B00`, claro `#FFB347`. El gradiente de títulos ya no termina en rojo.

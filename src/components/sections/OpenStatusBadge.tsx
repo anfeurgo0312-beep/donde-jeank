@@ -5,6 +5,7 @@ import type { DayIndex, WeeklyHours } from "@/types";
 import { brand } from "@/data/restaurant";
 import { getNowInTimezone, getOpenStatus, type OpenStatus } from "@/lib/hours";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 /** Hook: hora actual en Orlando, actualizada cada minuto (solo en cliente para evitar hydration mismatch). */
 export function useRestaurantNow() {
@@ -23,7 +24,8 @@ export function useRestaurantNow() {
 
 export default function OpenStatusBadge({ hours }: { hours: WeeklyHours }) {
   const now = useRestaurantNow();
-  const status: OpenStatus | null = now ? getOpenStatus(hours, now) : null;
+  const { lang } = useLanguage();
+  const status: OpenStatus | null = now ? getOpenStatus(hours, now, lang) : null;
 
   if (!status) {
     return <span className="inline-block h-7 w-40 animate-pulse rounded-full bg-white/10" aria-hidden="true" />;

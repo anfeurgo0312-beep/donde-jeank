@@ -7,13 +7,15 @@ import { googleReviews, reviews } from "@/data/restaurant";
 import SectionHeading from "@/components/ui/SectionHeading";
 import ButtonLink from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 /* ------------------------------------------------------------
  * Estrellas (rating de 0 a 5, admite decimales para el promedio)
  * ---------------------------------------------------------- */
 function Stars({ rating, size = "h-4 w-4" }: { rating: number; size?: string }) {
+  const { t } = useLanguage();
   return (
-    <div className="flex gap-0.5" role="img" aria-label={`${rating} de 5 estrellas`}>
+    <div className="flex gap-0.5" role="img" aria-label={t.reviews.starsLabel(rating)}>
       {Array.from({ length: 5 }).map((_, i) => (
         <Star
           key={i}
@@ -29,6 +31,7 @@ function Stars({ rating, size = "h-4 w-4" }: { rating: number; size?: string }) 
  * Tarjeta de reseña (mismo estilo que antes)
  * ---------------------------------------------------------- */
 function ReviewCard({ review }: { review: Review }) {
+  const { t } = useLanguage();
   return (
     <figure className="relative flex h-full flex-col rounded-3xl border border-white/10 bg-brand-surface p-7">
       <Quote className="absolute right-6 top-6 h-10 w-10 text-brand-orange/20" aria-hidden="true" />
@@ -38,7 +41,7 @@ function ReviewCard({ review }: { review: Review }) {
         <span className="font-bold text-white">{review.author}</span>
         <span className="flex shrink-0 items-center gap-2 text-xs text-white/40">
           {review.isPlaceholder && (
-            <span className="rounded bg-white/10 px-1.5 py-0.5 font-bold uppercase tracking-wider text-white/60">Ejemplo</span>
+            <span className="rounded bg-white/10 px-1.5 py-0.5 font-bold uppercase tracking-wider text-white/60">{t.common.example}</span>
           )}
           {review.source}
         </span>
@@ -54,6 +57,8 @@ function ReviewCard({ review }: { review: Review }) {
  * - Muestra 1 tarjeta en móvil, 2 en tablet y 3 en escritorio
  * ---------------------------------------------------------- */
 export default function Reviews() {
+  const { t } = useLanguage();
+  const R = t.reviews;
   const trackRef = useRef<HTMLUListElement>(null);
   const [first, setFirst] = useState(0); // primera tarjeta visible
   const [visible, setVisible] = useState(1); // cuántas caben a la vez
@@ -148,9 +153,9 @@ export default function Reviews() {
     <section id="resenas" className="section">
       <div className="container">
         <SectionHeading
-          eyebrow="Reseñas"
-          title={<>Lo que dice <span className="text-gradient-fire">el barrio</span></>}
-          description="Tu opinión nos ayuda a crecer. Si te gustó, cuéntaselo a Google."
+          eyebrow={R.eyebrow}
+          title={<>{R.title} <span className="text-gradient-fire">{R.titleHighlight}</span></>}
+          description={R.description}
         />
 
         {/* Resumen de Google (solo con datos reales: totalReviews > 0) */}
@@ -159,7 +164,7 @@ export default function Reviews() {
             <span className="font-display text-4xl leading-none text-white">{googleReviews.rating.toFixed(1)}</span>
             <Stars rating={googleReviews.rating} size="h-5 w-5" />
             <span>
-              {googleReviews.totalReviews}+ reseñas en <strong className="text-white">Google</strong>
+              {R.onGoogle(googleReviews.totalReviews)} <strong className="text-white">Google</strong>
             </span>
           </div>
         )}
@@ -167,23 +172,23 @@ export default function Reviews() {
         {total > 0 && (
           <div
             role="region"
-            aria-roledescription="carrusel"
-            aria-label="Reseñas de clientes"
+            aria-roledescription={R.carousel}
+            aria-label={R.region}
             onKeyDown={onKeyDown}
           >
             {/* Pista deslizable */}
             <ul
               ref={trackRef}
               tabIndex={0}
-              aria-label="Usa las flechas del teclado o desliza para ver más reseñas"
+              aria-label={R.track}
               className="relative -mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 pb-2 outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-brand-orange/60 sm:mx-0 sm:scroll-px-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
             >
               {reviews.map((r, i) => (
                 <li
                   key={r.id}
                   role="group"
-                  aria-roledescription="reseña"
-                  aria-label={`${i + 1} de ${total}`}
+                  aria-roledescription={R.slide}
+                  aria-label={R.of(i + 1, total)}
                   className="w-[85%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]"
                 >
                   <ReviewCard review={r} />
@@ -194,7 +199,7 @@ export default function Reviews() {
             {/* Controles */}
             <div className="mt-6 flex items-center justify-center gap-4">
               {scrollable && (
-                <button type="button" onClick={prev} disabled={atStart} aria-label="Reseña anterior" className={arrowCls}>
+                <button type="button" onClick={prev} disabled={atStart} aria-label={R.prev} className={arrowCls}>
                   <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                 </button>
               )}
@@ -212,7 +217,7 @@ export default function Reviews() {
                           key={r.id}
                           type="button"
                           onClick={() => goTo(i)}
-                          aria-label={`Ir a la reseña ${i + 1}`}
+                          aria-label={R.goTo(i + 1)}
                           aria-current={on ? "true" : undefined}
                           className="group grid h-6 place-items-center px-0.5"
                         >
@@ -230,7 +235,7 @@ export default function Reviews() {
               </div>
 
               {scrollable && (
-                <button type="button" onClick={next} disabled={atEnd} aria-label="Reseña siguiente" className={arrowCls}>
+                <button type="button" onClick={next} disabled={atEnd} aria-label={R.next} className={arrowCls}>
                   <ChevronRight className="h-5 w-5" aria-hidden="true" />
                 </button>
               )}
@@ -240,7 +245,7 @@ export default function Reviews() {
 
         <div className="mt-10 flex justify-center">
           <ButtonLink href={googleReviews.writeReviewUrl} external size="lg">
-            <Star className="h-5 w-5" aria-hidden="true" /> Déjanos tu reseña en Google
+            <Star className="h-5 w-5" aria-hidden="true" /> {R.write}
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
           </ButtonLink>
         </div>

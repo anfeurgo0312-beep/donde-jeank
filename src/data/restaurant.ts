@@ -4,6 +4,9 @@
  * Edita SOLO este archivo para cambiar precios, horarios,
  * links de delivery, redes sociales, reseñas o textos clave.
  * Busca "TODO" para ver lo que falta reemplazar con datos reales.
+ *
+ * IDIOMAS: los textos que ve el cliente se escriben con t2("español", "english").
+ * Un string simple se muestra igual en ambos idiomas.
  * ============================================================ */
 
 import type {
@@ -16,6 +19,7 @@ import type {
   Review,
   WeeklyHours,
 } from "@/types";
+import { t2 } from "@/lib/i18n";
 
 /* ------------------------------------------------------------
  * 1. MARCA
@@ -24,14 +28,24 @@ export const brand = {
   name: "Donde Jeank",
   fullName: "Donde Jeank Fast Food",
   since: 1994,
-  tagline: "Nos traemos el barrio a la USA",
+  tagline: t2("Nos traemos el barrio a la USA", "We brought the barrio to the USA"),
   badge: "Since 1994 · Original Recipe",
-  description:
-    "Comida rápida colombiana de barrio, con receta original desde 1994. Perros, salchipapas, hamburguesas y nuestras salsas de la casa, ahora en Orlando, FL.",
-  /** TODO: coloca el logo real en /public/images/logo.png y cambia a "/images/logo.png" */
-  logo: null as string | null,
+  description: t2(
+    "Comida rápida colombiana de barrio, con receta original desde 1994. Hamburguesas, perros, salchipapas, papas locas y nuestras salsas de piña y tártara, ahora en Orlando, FL.",
+    "Colombian street-style fast food, original recipe since 1994. Burgers, hot dogs, salchipapas, loaded fries and our house pineapple & tartara sauces, now in Orlando, FL.",
+  ),
+  /** Logos oficiales (versiones recortadas con fondo transparente en /images/brand) */
+  logos: {
+    face: "/images/brand/face.png", // rostro (de logo1)
+    wordmark: "/images/brand/wordmark.png", // DONDE JEAN'K FAST FOOD (de logo2)
+    wordmarkFlag: "/images/brand/wordmark-flag.png", // wordmark + bandera (logo2)
+    seal: "/images/brand/seal.png", // sello circular (logo3 / logo4)
+    full: "/images/brand/logo-full.png", // rostro + wordmark + bandera (logo1)
+    /** Originales tal como los entregó la marca */
+    originals: ["/images/logo1.jpeg", "/images/logo2.jpeg", "/images/logo3.jpeg", "/images/logo4.jpeg"],
+  },
   timezone: "America/New_York", // Orlando, FL
-  url: "https://dondejeank.com", // TODO: dominio real
+  url: "https://www.donde-jeank.us",
 } as const;
 
 /* ------------------------------------------------------------
@@ -43,9 +57,9 @@ export const contact = {
   phoneDisplay: "551-221-1788",
   phoneHref: "tel:+15512211788",
   whatsappNumber: WHATSAPP_NUMBER,
-  whatsappUrl: (message = "¡Hola Donde Jeank! Quiero hacer un pedido 🌭") =>
+  whatsappUrl: (message = "¡Hola Donde Jeank! Quiero hacer un pedido 🍔") =>
     `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
-  email: "hola@dondejeank.com", // TODO: email real (o elimínalo)
+  email: "djeankusa@gmail.com",
 };
 
 export const socials = {
@@ -66,58 +80,34 @@ export const socials = {
 /* ------------------------------------------------------------
  * 2b. VIDEOS (YouTube, Shorts o archivos propios)
  * El PRIMER video del arreglo es el destacado al cargar la página.
- * Para agregar más, copia un bloque y cambia id, youtubeId y textos.
  * ---------------------------------------------------------- */
 export const youtube = {
   channelUrl: socials.youtube.url,
   channelHandle: socials.youtube.handle,
   channelName: "Tatanfue",
-  title: "El sabor de Bucaramanga",
-  titleHighlight: "en Orlando",
-  description:
+  title: t2("El sabor de Bucaramanga", "The taste of Bucaramanga"),
+  titleHighlight: t2("en Orlando", "in Orlando"),
+  description: t2(
     "Mira cómo se vive Donde Jeank en Orlando: la historia que empezó en Bucaramanga, la tártara y la piña de la receta original, y el salto al food truck. Dale play y visita el canal para ver más.",
+    "See what Donde Jeank is like in Orlando: the story that started in Bucaramanga, the original-recipe tartara and pineapple sauces, and the jump to the food truck. Hit play and visit the channel for more.",
+  ),
 };
 
 export const videos: MediaVideo[] = [
   {
     id: "historia-donde-jeank",
-    title: "De Bucaramanga a Orlando: la historia de Donde Jeank",
-    description:
+    title: t2("De Bucaramanga a Orlando: la historia de Donde Jeank", "From Bucaramanga to Orlando: the Donde Jeank story"),
+    description: t2(
       "Cómo un fast food pionero de Bucaramanga cruzó a Estados Unidos con su receta original, sus salsas de la casa y el sabor de barrio intacto.",
+      "How a pioneering fast food spot from Bucaramanga crossed into the US with its original recipe, its house sauces and that barrio flavor intact.",
+    ),
     kind: "video", // si resulta ser un Short, cámbialo a "short"
     provider: "youtube",
     youtubeId: "ll5gwX_P0ZY",
-    label: "Destacado",
+    label: t2("Destacado", "Featured"),
   },
-
-  /* ---- Reportaje propio (cuando lo tengas listo) ----
-   * Opción A (recomendada): súbelo a YouTube y usa provider "youtube".
-   * Opción B: coloca el archivo en /public/videos (comprimido, < 50 MB)
-   * y descomenta este bloque.
-  {
-    id: "reportaje-orlando",
-    title: "Reportaje: Donde Jeank en Orlando",
-    description:
-      "Del sabor de Bucaramanga y Cañaveral a Orlando: la tártara, la piña y el salto al food truck.",
-    kind: "video",
-    provider: "file",
-    src: "/videos/reportaje-donde-jeank.mp4",
-    poster: "/images/reportaje-poster.jpg",
-    label: "Reportaje",
-  },
-  */
-
-  /* ---- Ejemplo de Short ----
-  {
-    id: "short-salchipapa",
-    title: "Así sale una salchipapa del barrio",
-    description: "Treinta segundos de puro antojo.",
-    kind: "short",
-    provider: "youtube",
-    youtubeId: "PEGA_AQUI_EL_ID",
-    label: "Short",
-  },
-  */
+  /* Para agregar más: copia el bloque de arriba y cambia id, youtubeId y textos.
+   * Shorts: kind: "short". Video propio: provider: "file", src: "/videos/archivo.mp4". */
 ];
 
 /* ------------------------------------------------------------
@@ -128,14 +118,14 @@ export const deliveryPlatforms: DeliveryPlatform[] = [
     id: "doordash",
     name: "DoorDash",
     url: "https://www.doordash.com/", // TODO: link directo a la tienda en DoorDash
-    tagline: "Pide ahora y recíbelo calientico",
+    tagline: t2("Pide ahora y recíbelo calientico", "Order now and get it piping hot"),
     accent: "#FF3008",
   },
   {
     id: "ubereats",
     name: "Uber Eats",
     url: "https://www.ubereats.com/", // TODO: link directo a la tienda en Uber Eats
-    tagline: "Del barrio a tu puerta en minutos",
+    tagline: t2("Del barrio a tu puerta en minutos", "From the barrio to your door in minutes"),
     accent: "#06C167",
   },
 ];
@@ -168,9 +158,9 @@ const goldenrodHours: WeeklyHours = [
 export const locations: Location[] = [
   {
     id: "obt",
-    name: "Sede Local OBT",
+    name: t2("Sede Local OBT", "OBT Restaurant"),
     type: "restaurant",
-    badge: "Restaurante",
+    badge: t2("Restaurante", "Restaurant"),
     address: {
       street: "12531 S Orange Blossom Trail",
       city: "Orlando",
@@ -193,7 +183,7 @@ export const locations: Location[] = [
       state: "FL",
       zip: "32822",
     },
-    phone: "908-590-2303",
+    phone: contact.phoneDisplay,
     whatsapp: WHATSAPP_NUMBER,
     hours: goldenrodHours,
     image: undefined, // TODO: "/images/food-truck.jpg"
@@ -207,7 +197,6 @@ export const shop = {
   currency: "USD",
   /** Florida 6% + Orange County 0.5% = 6.5% (comida preparada). Ajusta si cambia. */
   taxRate: 0.065,
-  taxLabel: "Impuesto estimado FL (6.5%)",
   /** Correo que recibe la factura/comanda de cada pedido */
   orderEmail: "djeankusa@gmail.com",
   /** Prefijo del número de orden → DJ-2026-1203-K7Q4M */
@@ -216,337 +205,427 @@ export const shop = {
     enabled: true,
     /** 0 = el costo se confirma por WhatsApp según la zona */
     fee: 0,
-    note: "El costo del domicilio se confirma por WhatsApp según tu zona en Orlando.",
+    note: t2(
+      "El costo del domicilio se confirma por WhatsApp según tu zona en Orlando.",
+      "The delivery fee is confirmed by WhatsApp based on your area in Orlando.",
+    ),
   },
   maxQuantityPerLine: 20,
   maxLines: 40,
   /** Cambia la versión si cambias la estructura del carrito (vacía carritos viejos) */
-  storageKey: "dj-cart-v2", // v2: los frascos pasaron a la tienda de salsas (vacía carritos viejos)
+  storageKey: "dj-cart-v3", // v3: menú nuevo (Menu 1126)
   customerStorageKey: "dj-customer-v1",
 };
 
 /* ------------------------------------------------------------
- * 6. MENÚ / CATÁLOGO — precios en USD (editar libremente)
+ * 6. MENÚ (Menu 1126) — precios en USD
  * FOTOS: cuando la foto exista en /public/images, agrega
- *   image: "/images/menu/perro-jeank.jpg"
+ *   image: "/images/menu/hamburguesa-4x4.jpg"
  * Si no hay `image`, se muestra el placeholder sin romper el diseño.
  * ---------------------------------------------------------- */
 
-/* Grupos de opciones reutilizables */
-const salsasExtra: MenuOptionGroup = {
-  id: "salsas",
-  name: "Salsas extra de la casa",
-  type: "multiple",
-  max: 4,
-  options: [
-    { id: "tartara", name: "Salsa Tártara", price: 0.75 },
-    { id: "pina", name: "Salsa de Piña", price: 0.75 },
-    { id: "rosada", name: "Salsa Rosada", price: 0.5 },
-    { id: "ajo", name: "Salsa de Ajo", price: 0.5 },
-  ],
-};
+/** Nota del menú impreso: todos los productos llevan piña y tártara */
+export const menuNote = t2(
+  "Todos los productos incluyen salsa de piña y tártara. Son nuestras únicas salsas: la receta original.",
+  "All menu items include pineapple and tartara sauce. They're our only sauces: the original recipe.",
+);
 
-const adicionesHamburguesa: MenuOptionGroup = {
-  id: "adiciones",
-  name: "Adiciones",
-  type: "multiple",
-  max: 5,
-  options: [
-    { id: "doble-carne", name: "Doble carne", price: 3.5 },
-    { id: "tocineta", name: "Tocineta extra", price: 1.5 },
-    { id: "queso", name: "Queso extra", price: 1.0 },
-    { id: "huevo", name: "Huevo frito", price: 1.0 },
-    { id: "maduro", name: "Maduro", price: 1.5 },
-  ],
-};
+/* Ingredientes que se repiten (para escribir menos y traducir igual) */
+const BUN = t2("Pan sellado en mantequilla", "Butter-toasted bun");
+const join = (...parts: { es: string; en: string }[]) =>
+  t2(parts.map((p) => p.es).join(", ") + ".", parts.map((p) => p.en).join(", ") + ".");
+const i = (es: string, en: string) => ({ es, en });
+const bun = BUN as { es: string; en: string };
+const FIXINGS = i("salsa de piña, tomate, lechuga, cebolla", "pineapple sauce, tomato, lettuce, onion");
+const CHIPS = i("papa chips", "potato chips");
+const QUAIL = i("huevo de codorniz", "quail egg");
+const CHICKEN = i("pollo con tártara", "chicken with tartara sauce");
+const cheeseHam = (n = 1) => i(`queso gratinado con jamón${n > 1 ? ` x${n}` : ""}`, `grilled cheese with ham${n > 1 ? ` x${n}` : ""}`);
+const HOTDOG_SIZE = t2("Tamaño 32 cm", 'Size 12"');
 
-const adicionesPerro: MenuOptionGroup = {
-  id: "adiciones",
-  name: "Adiciones",
-  type: "multiple",
-  max: 5,
-  options: [
-    { id: "tocineta", name: "Tocineta", price: 1.5 },
-    { id: "queso", name: "Queso gratinado", price: 1.5 },
-    { id: "codorniz", name: "Huevitos de codorniz", price: 1.5 },
-    { id: "maiz", name: "Maíz tierno", price: 1.0 },
-    { id: "ripio", name: "Papita ripio extra", price: 0.5 },
-  ],
-};
+/** "Tunea tu burger": adiciones que se pueden sumar a cualquier hamburguesa */
+const tuneaOptions = [
+  { id: "tocineta", name: t2("Tocineta", "Bacon"), price: 3.99 },
+  { id: "papa-francesa", name: t2("Papa a la francesa", "French fries"), price: 3.99 },
+  { id: "papas-criollas", name: t2("Papas criollas", "Creole fries"), price: 4.99 },
+  { id: "queso-fundido", name: t2("Queso fundido", "Melted cheese"), price: 2.99 },
+  { id: "salchiqueso", name: t2("Salchiqueso", "Sausage & cheese"), price: 4.99 },
+  { id: "baconqueso", name: t2("Baconqueso", "Bacon & cheese"), price: 5.99 },
+  { id: "choriqueso", name: t2("Choriqueso", "Chorizo & cheese"), price: 6.99 },
+];
 
-const bebidaCombo: MenuOptionGroup = {
-  id: "bebida",
-  name: "Bebida del combo",
-  type: "single",
-  required: true,
-  options: [
-    { id: "colombiana", name: "Colombiana", price: 0 },
-    { id: "manzana", name: "Postobón Manzana", price: 0 },
-    { id: "pony", name: "Pony Malta", price: 0 },
-    { id: "coca", name: "Coca-Cola", price: 0 },
-    { id: "jugo", name: "Jugo natural", price: 2.0 },
-  ],
+const tuneaTuBurger: MenuOptionGroup = {
+  id: "tunea",
+  name: t2("Tunea tu burger", "Tunea tu burger (add-ons)"),
+  type: "multiple",
+  max: tuneaOptions.length,
+  options: tuneaOptions,
 };
 
 export const menu: MenuCategory[] = [
   {
     id: "hamburguesas",
-    name: "Hamburguesas",
-    description: "Carne a la plancha, pan suave y todo el sabor del barrio.",
+    name: t2("Hamburguesas", "Burgers"),
+    description: t2("Pan sellado en mantequilla y todo el sabor del barrio.", "Butter-toasted buns and all the barrio flavor."),
     icon: "beef",
     items: [
       {
-        id: "hamburguesa-callejera",
-        name: "Hamburguesa Callejera",
-        description: "Carne a la plancha, tocineta, queso, huevo, lechuga, tomate, papita ripio y salsa de piña.",
-        price: 13.99,
-        tags: ["Original Recipe"],
-        optionGroups: [adicionesHamburguesa, salsasExtra],
+        id: "hamburguesa-4x4",
+        name: t2("Hamburguesa 4x4", "4x4 Burger"),
+        description: join(bun, i("carne x4", "4 beef patties"), cheeseHam(4), CHICKEN, CHIPS, QUAIL, FIXINGS),
+        price: 24.99,
+        optionGroups: [tuneaTuBurger],
       },
       {
-        id: "hamburguesa-doble",
-        name: "Hamburguesa Jeank Doble",
-        description: "Doble carne, doble queso, tocineta crocante, maduro y nuestras salsas de la casa.",
+        id: "hamburguesa-triple",
+        name: t2("Hamburguesa Triple", "Triple Burger"),
+        description: join(bun, i("carne x3", "3 beef patties"), cheeseHam(3), CHICKEN, CHIPS, QUAIL, FIXINGS),
+        price: 21.99,
+        optionGroups: [tuneaTuBurger],
+      },
+      {
+        id: "hamburguesa-super",
+        name: t2("Hamburguesa Super", "Super Burger"),
+        description: join(bun, i("carne x2", "2 beef patties"), cheeseHam(2), CHICKEN, CHIPS, QUAIL, FIXINGS),
         price: 16.99,
-        tags: ["Popular"],
-        optionGroups: [adicionesHamburguesa, salsasExtra],
+        optionGroups: [tuneaTuBurger],
       },
       {
-        id: "hamburguesa-pollo",
-        name: "Hamburguesa de Pollo",
-        description: "Pechuga apanada, queso, lechuga, tomate y salsa tártara.",
+        id: "hamburguesa-mixta",
+        name: t2("Hamburguesa Mixta", "Mixed Burger"),
+        description: join(bun, i("carne", "beef patty"), cheeseHam(), CHICKEN, CHIPS, QUAIL, FIXINGS),
+        price: 14.99,
+        optionGroups: [tuneaTuBurger],
+      },
+      {
+        id: "hamburguesa-corriente",
+        name: t2("Hamburguesa Corriente", "Classic Burger"),
+        description: join(bun, i("carne", "beef patty"), cheeseHam(), CHIPS, QUAIL, FIXINGS),
         price: 12.99,
-        optionGroups: [adicionesHamburguesa, salsasExtra],
+        optionGroups: [tuneaTuBurger],
+      },
+    ],
+  },
+  {
+    id: "choriburgers",
+    name: "Choriburgers",
+    description: t2("Hamburguesas con carne de chorizo colombiano.", "Burgers made with Colombian chorizo patties."),
+    icon: "flame",
+    items: [
+      {
+        id: "choriburger",
+        name: t2("Choriburger", "Classic Choriburger"),
+        description: join(bun, i("carne de chorizo", "chorizo patty"), cheeseHam(), CHIPS, QUAIL, FIXINGS),
+        price: 13.99,
+        optionGroups: [tuneaTuBurger],
+      },
+      {
+        id: "choriburger-mixta",
+        name: t2("Choriburger Mixta", "Mixed Choriburger"),
+        description: join(bun, i("carne de chorizo", "chorizo patty"), cheeseHam(), CHICKEN, CHIPS, QUAIL, FIXINGS),
+        price: 16.99,
+        optionGroups: [tuneaTuBurger],
+      },
+      {
+        id: "choriburger-doble",
+        name: t2("Choriburger Doble", "Double Choriburger"),
+        description: join(bun, i("carne de chorizo x2", "2 chorizo patties"), cheeseHam(2), CHIPS, QUAIL, FIXINGS),
+        price: 18.99,
+        optionGroups: [tuneaTuBurger],
+      },
+    ],
+  },
+  {
+    id: "gourmet",
+    name: t2("Hamburguesas Gourmet", "Gourmet Burgers"),
+    description: t2("Con tocineta caramelizada con miel.", "With honey-glazed bacon."),
+    icon: "crown",
+    items: [
+      {
+        id: "honey-bacon",
+        name: "Honey Bacon",
+        description: join(bun, i("carne", "beef patty"), i("tocineta caramelizada con miel", "honey-glazed bacon"), CHICKEN, cheeseHam(), QUAIL, FIXINGS),
+        price: 17.99,
+        tags: ["Gourmet"],
+        optionGroups: [tuneaTuBurger],
+      },
+      {
+        id: "doble-honey-bacon",
+        name: t2("Doble Carne · Honey Bacon", "Double Honey Bacon"),
+        description: join(bun, i("carne x2", "2 beef patties"), i("tocineta caramelizada con miel", "honey-glazed bacon"), CHICKEN, cheeseHam(), QUAIL, FIXINGS),
+        price: 19.99,
+        tags: ["Gourmet"],
+        optionGroups: [tuneaTuBurger],
+      },
+    ],
+  },
+  {
+    id: "desgranados",
+    name: t2("Desgranados", "Shredded Bowls"),
+    description: t2("Maíz desgranado, queso rallado y lo mejor del barrio en un bowl.", "Corn kernels, grated cheese and the best of the barrio in a bowl."),
+    icon: "salad",
+    items: [
+      {
+        id: "desgranado-salchipapa",
+        name: t2("Desgranado Pollo Salchipapa", "Chicken Salchipapa Bowl"),
+        description: t2(
+          "Papa a la francesa, maíz, queso rallado, pollo con tártara, salchicha picada.",
+          "French fries, corn kernels, shredded cheese, chicken with tartara sauce, chopped sausage.",
+        ),
+        price: 15.99,
+      },
+      {
+        id: "desgranado-baconpapa",
+        name: t2("Desgranado Pollo Baconpapa", "Chicken Baconpapa Bowl"),
+        description: t2(
+          "Papa a la francesa, maíz, queso rallado, pollo con tártara, tocineta.",
+          "French fries, corn kernels, shredded cheese, chicken with tartara sauce, bacon.",
+        ),
+        price: 15.99,
+      },
+      {
+        id: "desgranado-tradicional",
+        name: t2("Desgranado Tradicional", "Traditional Bowl"),
+        description: t2("Maíz desgranado, queso rallado, salsa de piña y tártara.", "Corn kernels, grated cheese, pineapple and tartara sauce."),
+        price: 10.99,
+      },
+      {
+        id: "desgranado-choripapa",
+        name: t2("Desgranado Pollo Choripapa", "Chicken Choripapa Bowl"),
+        description: t2(
+          "Papa a la francesa, maíz, queso rallado, pollo con tártara, chorizo picado.",
+          "French fries, corn kernels, shredded cheese, chicken with tartara sauce, chopped chorizo.",
+        ),
+        price: 16.99,
+      },
+    ],
+  },
+  {
+    id: "salchipapas",
+    name: "Salchipapas",
+    description: t2("El clásico colombiano: papas, salchicha y nuestras salsas.", "The Colombian classic: fries, sausage and our sauces."),
+    icon: "utensils",
+    items: [
+      {
+        id: "salchipapa",
+        name: "Salchipapa",
+        description: t2(
+          "Salchicha, papa a la francesa, queso rallado, salsa de piña y tártara.",
+          "Sausage, French fries, grated cheese, pineapple and tartara sauce.",
+        ),
+        price: 13.99,
+      },
+      {
+        id: "choripapa",
+        name: "Choripapa",
+        description: t2(
+          "Chorizo, papa a la francesa, queso rallado, salsa de piña y tártara.",
+          "Chorizo, French fries, grated cheese, pineapple and tartara sauce.",
+        ),
+        price: 15.99,
+      },
+      {
+        id: "salchi-choripapa",
+        name: "Salchi-Choripapa",
+        description: t2(
+          "Salchicha, chorizo, pollo con tártara, papa a la francesa, queso rallado y salsa de piña.",
+          "Sausage, chorizo, chicken with tartara sauce, French fries, grated cheese and pineapple sauce.",
+        ),
+        price: 20.99,
+      },
+      {
+        id: "choricriollo",
+        name: "Choricriollo",
+        description: t2(
+          "Papa criolla, chorizo colombiano, queso rallado, salsa de piña y tártara.",
+          "Creole potatoes, Colombian chorizo, grated cheese, pineapple and tartara sauce.",
+        ),
+        price: 16.99,
+      },
+      {
+        id: "salchicriollo",
+        name: "Salchicriollo",
+        description: t2(
+          "Papa criolla, salchicha, queso rallado, salsa de piña y tártara.",
+          "Creole potatoes, sausage, grated cheese, pineapple and tartara sauce.",
+        ),
+        price: 14.99,
+      },
+      {
+        id: "salchilokura",
+        name: "Salchilokura",
+        description: t2(
+          "Papa a la francesa, pollo con tártara, queso rallado, salchicha, chorizo, maíz, pulled pork y salsa de piña.",
+          "French fries, chicken with tartara sauce, grated cheese, sausage, chorizo, corn, pulled pork and pineapple sauce.",
+        ),
+        price: 49.99,
+        size: t2("Para 4 personas", "For 4 people"),
+        tags: ["Para compartir"],
       },
     ],
   },
   {
     id: "perros",
-    name: "Perros y Salchipapas",
-    description: "Los clásicos de la esquina, como en Colombia.",
+    name: t2("Perros", "Hot Dogs"),
+    description: t2("Perros de 32 cm, bien servidos como en Colombia.", '12" hot dogs, loaded the Colombian way.'),
     icon: "sandwich",
     items: [
       {
-        id: "perro-jeank",
-        name: "Perro Jeank",
-        description: "Salchicha en pan suave, papita ripio, queso derretido, piña y nuestras salsas de la casa.",
-        price: 9.99,
-        tags: ["Popular", "Original Recipe"],
-        optionGroups: [adicionesPerro, salsasExtra],
+        id: "super-perro-mixto",
+        name: t2("Super Perro Mixto", "Super Mixed Hot Dog"),
+        description: join(i("Salchicha x2", "2 sausages"), CHIPS, CHICKEN, i("salsa de piña", "pineapple sauce"), cheeseHam(), QUAIL),
+        price: 16.99,
+        size: HOTDOG_SIZE,
       },
       {
-        id: "perro-suizo",
-        name: "Perro Suizo Gratinado",
-        description: "Salchicha suiza gigante, mozzarella gratinada, maíz, tocineta y huevitos de codorniz.",
-        price: 12.99,
-        tags: ["Nuevo"],
-        optionGroups: [adicionesPerro, salsasExtra],
-      },
-      {
-        id: "salchipapa",
-        name: "Salchipapa del Barrio",
-        description: "Papas doradas, salchicha en rodajas, queso costeño y bañada en salsa rosada y tártara.",
-        price: 11.99,
-        tags: ["Popular"],
-        optionGroups: [adicionesPerro, salsasExtra],
-      },
-    ],
-  },
-  {
-    id: "combos",
-    name: "Combos",
-    description: "Plato + papas + bebida. El antojo completo.",
-    icon: "package",
-    items: [
-      {
-        id: "combo-perro",
-        name: "Combo Perro Jeank",
-        description: "Perro Jeank + papas fritas + bebida a elección.",
+        id: "super-perro-corriente",
+        name: t2("Super Perro Corriente", "Super Regular Hot Dog"),
+        description: join(i("Salchicha x2", "2 sausages"), CHIPS, i("salsa de piña", "pineapple sauce"), cheeseHam(), QUAIL),
         price: 14.99,
-        tags: ["Combo", "Popular"],
-        optionGroups: [bebidaCombo, adicionesPerro, salsasExtra],
+        size: HOTDOG_SIZE,
       },
       {
-        id: "combo-callejero",
-        name: "Combo Callejero",
-        description: "Hamburguesa Callejera + papas fritas + bebida a elección.",
-        price: 18.49,
-        tags: ["Combo"],
-        optionGroups: [bebidaCombo, adicionesHamburguesa, salsasExtra],
+        id: "chori-perro-mixto",
+        name: t2("Chori-Perro Mixto", "Mixed Chorizo Hot Dog"),
+        description: join(i("Chorizo colombiano x2", "2 Colombian chorizos"), CHIPS, CHICKEN, i("salsa de piña", "pineapple sauce"), cheeseHam(), QUAIL),
+        price: 17.99,
+        size: HOTDOG_SIZE,
       },
       {
-        id: "picada-familiar",
-        name: "Picada Familiar",
-        description: "Chorizo, chicharrón, res, pollo, papa criolla, arepitas y patacones. Para 3–4 personas.",
-        price: 34.99,
-        tags: ["Para compartir"],
-        optionGroups: [salsasExtra],
+        id: "chori-perro-corriente",
+        name: t2("Chori-Perro Corriente", "Regular Chorizo Hot Dog"),
+        description: join(i("Chorizo colombiano x2", "2 Colombian chorizos"), CHIPS, i("salsa de piña", "pineapple sauce"), cheeseHam(), QUAIL),
+        price: 14.99,
+        size: HOTDOG_SIZE,
+      },
+      {
+        id: "super-perra",
+        name: t2("Super Perra", "Super “Perra”"),
+        description: t2(
+          "Salchicha picada, tocineta picada, papa chips, queso fundido, huevo de codorniz.",
+          "Chopped sausage, chopped bacon, potato chips, melted cheese, quail egg.",
+        ),
+        price: 20.99,
+        size: HOTDOG_SIZE,
+      },
+      {
+        id: "porkdog",
+        name: "Porkdog",
+        description: t2(
+          "Doble salchicha, pulled pork, queso mozzarella fundido, tocineta, huevo de codorniz, salsa tártara y de piña.",
+          "2 sausages, pulled pork, melted mozzarella cheese, bacon, quail egg, tartara and pineapple sauce.",
+        ),
+        price: 19.99,
+        size: HOTDOG_SIZE,
       },
     ],
   },
   {
-    id: "acompanamientos",
-    name: "Acompañamientos y Bebidas",
-    description: "Pa’l lado y pa’ bajar el antojo.",
-    icon: "cup-soda",
+    id: "papas-locas",
+    name: t2("Papas Locas", "Loaded Fries"),
+    description: t2("Papas cargadas hasta el tope.", "Fries loaded to the top."),
+    icon: "sparkles",
     items: [
       {
-        id: "papas",
-        name: "Papas Fritas",
-        description: "Crocantes por fuera, suaves por dentro.",
-        price: 3.99,
-        optionGroups: [
-          {
-            id: "tamano",
-            name: "Tamaño",
-            type: "single",
-            required: true,
-            options: [
-              { id: "regular", name: "Regular", price: 0 },
-              { id: "grande", name: "Grande", price: 2.0 },
-            ],
-          },
-          salsasExtra,
-        ],
+        id: "papas-locas-mini",
+        name: t2("Papas Locas Mini", "Mini Loaded Fries"),
+        description: t2(
+          "Papa a la francesa, pollo con tártara, tocineta, jamón y queso.",
+          "French fries, chicken with tartara sauce, bacon, ham and cheese.",
+        ),
+        price: 13.99,
       },
       {
-        id: "patacones",
-        name: "Patacones con Hogao",
-        description: "Tres patacones crocantes con hogao casero.",
-        price: 5.99,
+        id: "super-papas-locas",
+        name: t2("Super Papas Locas", "Super Loaded Fries"),
+        description: t2(
+          "Papa a la francesa, pollo con tártara, croquetas de carne en trozos, tocineta, jamón, queso, salchicha.",
+          "French fries, chicken with tartara sauce, chopped beef croquettes, bacon, ham, cheese, sausage.",
+        ),
+        price: 24.99,
       },
       {
-        id: "arepa-queso",
-        name: "Arepa con Queso",
-        description: "Arepa asada con mantequilla y queso derretido.",
-        price: 3.99,
-      },
-      {
-        id: "colombiana",
-        name: "Colombiana",
-        description: "La gaseosa de la casa, bien fría.",
-        price: 2.99,
-        tags: ["Popular"],
-      },
-      {
-        id: "manzana",
-        name: "Postobón Manzana",
-        description: "Sabor a infancia en cada sorbo.",
-        price: 2.99,
-      },
-      {
-        id: "pony",
-        name: "Pony Malta",
-        description: "Malta colombiana, la compañera ideal del perro.",
-        price: 2.99,
-      },
-      {
-        id: "jugo",
-        name: "Jugo Natural",
-        description: "Hecho al momento con fruta de verdad.",
-        price: 4.99,
-        optionGroups: [
-          {
-            id: "sabor",
-            name: "Sabor",
-            type: "single",
-            required: true,
-            options: [
-              { id: "mango", name: "Mango", price: 0 },
-              { id: "maracuya", name: "Maracuyá", price: 0 },
-              { id: "lulo", name: "Lulo", price: 0 },
-              { id: "mora", name: "Mora", price: 0 },
-            ],
-          },
-          {
-            id: "base",
-            name: "Preparación",
-            type: "single",
-            required: true,
-            options: [
-              { id: "agua", name: "En agua", price: 0 },
-              { id: "leche", name: "En leche", price: 0.5 },
-            ],
-          },
-        ],
+        id: "papas-locas-criollas",
+        name: t2("Papas Locas Criollas", "Creole Loaded Fries"),
+        description: t2(
+          "Papa a la francesa, papa criolla, pollo con tártara, chorizo, maíz, croquetas de carne en trozos, jamón y queso.",
+          "French fries, creole potatoes, chicken with tartara sauce, chorizo, corn kernels, chopped beef croquettes, ham and cheese.",
+        ),
+        price: 26.99,
       },
     ],
   },
   {
-    id: "salsas",
-    name: "Salsas de la Casa",
-    description: "Porciones de 2 oz para acompañar tu pedido. ¿En frasco o con envío a todo EE. UU.? Mira la tienda de salsas.",
-    icon: "droplets",
-    items: [
-      {
-        id: "salsa-tartara",
-        name: "Salsa Tártara",
-        description: "Cremosa, con pepinillo y hierbas. La que le da el sabor Jeank a todo. Porción 2 oz.",
-        price: 1.5,
-        tags: ["Original Recipe", "Popular"],
-      },
-      {
-        id: "salsa-pina",
-        name: "Salsa de Piña",
-        description: "Dulce, espesa y tropical. El secreto del perro colombiano. Porción 2 oz.",
-        price: 1.5,
-        tags: ["Original Recipe"],
-      },
-      {
-        id: "salsa-rosada",
-        name: "Salsa Rosada",
-        description: "El clásico de clásicos. Perfecta para las papas. Porción 2 oz.",
-        price: 1.25,
-      },
-      {
-        id: "salsa-ajo",
-        name: "Salsa de Ajo",
-        description: "Intensa, cremosa y adictiva. Porción 2 oz.",
-        price: 1.25,
-      },
-    ],
+    id: "tunea",
+    name: t2("Tunea tu Burger", "Tunea tu Burger · Add-ons"),
+    description: t2(
+      "Súmalas a tu hamburguesa desde el botón “Tunea tu burger”, o pídelas aparte.",
+      "Add them to your burger with the “Tunea tu burger” button, or order them on the side.",
+    ),
+    icon: "plus",
+    items: tuneaOptions.map((o) => ({
+      id: `extra-${o.id}`,
+      name: o.name,
+      description: t2("Adición para tu pedido.", "Add-on for your order."),
+      price: o.price,
+    })),
   },
 ];
 
 /* ------------------------------------------------------------
- * 6b. TIENDA DE SALSAS — frascos con envío a todo EE. UU.
- * Estos productos también se pueden pedir para Pickup o Delivery.
- * FOTOS: agrega image: "/images/salsas/tartara.jpg" cuando exista.
+ * 6b. TIENDA DE SALSAS — solo PIÑA y TÁRTARA, con envío a todo EE. UU.
+ * También se pueden pedir para Pickup o Delivery.
  * weightOz = peso de ENVÍO (frasco + vidrio + protección), no el contenido.
  * ---------------------------------------------------------- */
 const presentacionFrasco = (precio16ozExtra: number): MenuOptionGroup => ({
   id: "size",
-  name: "Presentación",
+  name: t2("Presentación", "Size"),
   type: "single",
   required: true,
   options: [
-    { id: "8oz", name: "Frasco 8 oz", price: 0, weightOz: 16 },
-    { id: "16oz", name: "Frasco 16 oz", price: precio16ozExtra, weightOz: 28 },
+    { id: "8oz", name: t2("Frasco 8 oz", "8 oz jar"), price: 0, weightOz: 16 },
+    { id: "16oz", name: t2("Frasco 16 oz", "16 oz jar"), price: precio16ozExtra, weightOz: 28 },
   ],
 });
 
 export const sauceShop = {
-  title: "Más de 32 años de",
-  titleHighlight: "receta original",
+  title: t2("Más de 32 años de", "Over 32 years of"),
+  titleHighlight: t2("receta original", "original recipe"),
+  subtitle: t2(
+    "Solo dos salsas, las de siempre: la tártara y la de piña que nos hicieron famosos, ahora en frasco para tu casa.",
+    "Just two sauces, the same as always: the tartara and pineapple sauces that made us famous, now in jars for your home.",
+  ),
   story: [
-    "Desde 1994, en el carrito de Bucaramanga, la gente no volvía solo por el perro: volvía por las salsas. La tártara cremosa y la de piña dulce y espesa se hacían cada mañana con la misma receta, y nadie más sabía prepararlas igual.",
-    "Más de 32 años después, la receta no ha cambiado ni un gramo. Las seguimos preparando en Orlando en pequeños lotes, como en el barrio.",
-    "Ahora puedes llevarlas a tu casa o pedirlas con envío a cualquier parte de Estados Unidos, para que el sabor Jeank llegue a tu mesa donde estés.",
+    t2(
+      "Desde 1994, en el carrito de Bucaramanga, la gente no volvía solo por el perro: volvía por las salsas. La tártara cremosa y la de piña dulce y espesa se hacían cada mañana con la misma receta, y nadie más sabía prepararlas igual.",
+      "Since 1994, at the cart in Bucaramanga, people didn't come back just for the hot dog: they came back for the sauces. The creamy tartara and the sweet, thick pineapple sauce were made every morning with the same recipe, and nobody else could make them the same way.",
+    ),
+    t2(
+      "Más de 32 años después, la receta no ha cambiado ni un gramo. Las seguimos preparando en Orlando en pequeños lotes, como en el barrio.",
+      "More than 32 years later, the recipe hasn't changed a bit. We still make them in Orlando in small batches, just like in the barrio.",
+    ),
+    t2(
+      "Ahora puedes llevarlas a tu casa o pedirlas con envío a cualquier parte de Estados Unidos, para que el sabor Jeank llegue a tu mesa donde estés.",
+      "Now you can take them home or have them shipped anywhere in the United States, so the Jeank flavor reaches your table wherever you are.",
+    ),
   ],
   highlights: [
-    { value: "1994", label: "Receta original" },
-    { value: "32+", label: "Años de sabor" },
-    { value: "50", label: "Estados con envío" },
+    { value: "1994", label: t2("Receta original", "Original recipe") },
+    { value: "32+", label: t2("Años de sabor", "Years of flavor") },
+    { value: "50", label: t2("Estados con envío", "States we ship to") },
   ],
   /** TODO: foto real de los frascos, ej. "/images/salsas/frascos.jpg" */
   storyImage: undefined as string | undefined,
   products: [
     {
       id: "frasco-tartara",
-      name: "Salsa Tártara",
-      description: "Cremosa, con pepinillo y hierbas. La que le da el sabor Jeank a todo.",
+      name: t2("Salsa Tártara", "Tartara Sauce"),
+      description: t2(
+        "Cremosa y suave. La que le da el sabor Jeank a todo.",
+        "Creamy and smooth. The one that gives everything the Jeank flavor.",
+      ),
       price: 7.99,
-      tags: ["Original Recipe", "Popular"],
+      tags: ["Original Recipe"],
       optionGroups: [presentacionFrasco(5.0)],
       shippable: true,
       requiresCold: true,
@@ -554,8 +633,11 @@ export const sauceShop = {
     },
     {
       id: "frasco-pina",
-      name: "Salsa de Piña",
-      description: "Dulce, espesa y tropical. El secreto mejor guardado del perro colombiano.",
+      name: t2("Salsa de Piña", "Pineapple Sauce"),
+      description: t2(
+        "Dulce, espesa y tropical. El secreto mejor guardado del perro colombiano.",
+        "Sweet, thick and tropical. The best-kept secret of the Colombian hot dog.",
+      ),
       price: 7.99,
       tags: ["Original Recipe"],
       optionGroups: [presentacionFrasco(5.0)],
@@ -565,29 +647,12 @@ export const sauceShop = {
       shopEnabled: true,
     },
     {
-      id: "frasco-rosada",
-      name: "Salsa Rosada",
-      description: "El clásico de clásicos. Suave y perfecta para papas y perros.",
-      price: 6.99,
-      optionGroups: [presentacionFrasco(4.5)],
-      shippable: true,
-      requiresCold: true,
-      shopEnabled: true,
-    },
-    {
-      id: "frasco-ajo",
-      name: "Salsa de Ajo",
-      description: "Intensa, cremosa y adictiva. Para los que no le temen al sabor.",
-      price: 6.99,
-      optionGroups: [presentacionFrasco(4.5)],
-      shippable: true,
-      requiresCold: true,
-      shopEnabled: true,
-    },
-    {
       id: "pack-original",
-      name: "Pack Original",
-      description: "Tártara + Piña en frasco de 16 oz. Las dos de la receta de 1994, juntas.",
+      name: t2("Pack Original", "Original Pack"),
+      description: t2(
+        "Tártara + Piña en frasco de 16 oz. Las dos de la receta de 1994, juntas.",
+        "Tartara + Pineapple in 16 oz jars. Both 1994-recipe sauces, together.",
+      ),
       price: 23.99,
       tags: ["Popular"],
       weightOz: 56,
@@ -615,27 +680,32 @@ export const shippingConfig = {
   maxWeightLb: 20,
   /** Cobrar el impuesto de FL solo si el destino es Florida */
   floridaTaxOnlyInState: true,
-  /** Días de despacho (las salsas con empaque frío no se despachan antes del fin de semana) */
-  dispatchNote: "Despachamos de lunes a miércoles desde Orlando, FL. Las salsas cremosas viajan en caja térmica con gel refrigerante.",
-  paymentNote: "Te enviamos el link de pago por WhatsApp y despachamos cuando se confirme el pago.",
+  dispatchNote: t2(
+    "Despachamos de lunes a miércoles desde Orlando, FL. La tártara viaja en caja térmica con gel refrigerante.",
+    "We ship Monday to Wednesday from Orlando, FL. Tartara sauce travels in an insulated box with ice packs.",
+  ),
+  paymentNote: t2(
+    "Te enviamos el link de pago por WhatsApp y despachamos cuando se confirme el pago.",
+    "We'll send you a payment link by WhatsApp and ship once the payment is confirmed.",
+  ),
   zones: [
     { zone: 1, label: "Florida", base: 7.99, perLb: 1.0, eta: [1, 2] as [number, number], states: ["FL"] },
-    { zone: 2, label: "Sureste cercano", base: 8.99, perLb: 1.25, eta: [2, 3] as [number, number], states: ["GA", "AL", "SC"] },
-    { zone: 3, label: "Sureste", base: 9.99, perLb: 1.5, eta: [2, 4] as [number, number], states: ["NC", "TN", "MS", "LA", "KY", "VA", "WV", "AR"] },
+    { zone: 2, label: t2("Sureste cercano", "Near Southeast"), base: 8.99, perLb: 1.25, eta: [2, 3] as [number, number], states: ["GA", "AL", "SC"] },
+    { zone: 3, label: t2("Sureste", "Southeast"), base: 9.99, perLb: 1.5, eta: [2, 4] as [number, number], states: ["NC", "TN", "MS", "LA", "KY", "VA", "WV", "AR"] },
     {
-      zone: 4, label: "Centro y Noreste", base: 11.99, perLb: 1.75, eta: [3, 5] as [number, number],
+      zone: 4, label: t2("Centro y Noreste", "Central & Northeast"), base: 11.99, perLb: 1.75, eta: [3, 5] as [number, number],
       states: ["TX", "OK", "MO", "IL", "IN", "OH", "PA", "MD", "DE", "DC", "NJ", "NY", "CT", "RI", "MA", "VT", "NH", "ME", "MI", "WI", "IA", "KS", "NE", "MN"],
     },
     {
-      zone: 5, label: "Oeste", base: 13.99, perLb: 2.25, eta: [4, 6] as [number, number],
+      zone: 5, label: t2("Oeste", "West"), base: 13.99, perLb: 2.25, eta: [4, 6] as [number, number],
       states: ["ND", "SD", "CO", "NM", "WY", "MT", "ID", "UT", "AZ", "NV", "CA", "OR", "WA"],
     },
-    { zone: 6, label: "Alaska y Hawái", base: 29.99, perLb: 4.0, eta: [5, 8] as [number, number], states: ["AK", "HI"] },
+    { zone: 6, label: t2("Alaska y Hawái", "Alaska & Hawaii"), base: 29.99, perLb: 4.0, eta: [5, 8] as [number, number], states: ["AK", "HI"] },
   ],
 };
 
 /* ------------------------------------------------------------
- * 7. RESEÑAS
+ * 7. RESEÑAS (se muestran tal como las escribió el cliente)
  * ⚠️ Estas son reseñas de EJEMPLO para el diseño. Reemplázalas por
  * reseñas reales (copiadas con permiso de Google) y pon
  * isPlaceholder: false. No publiques reseñas inventadas.
@@ -643,76 +713,64 @@ export const shippingConfig = {
 export const reviews: Review[] = [
   {
     id: "r1",
-    author: "Citlally Rubio",
+    author: "Cliente de ejemplo",
     rating: 5,
-    text: "Este fin de semana vinimos an Orlando desde Houston, y lo primero que hicimos fue parar en este lugar colombiano. ¡Y qué buena decisión!",
+    text: "Aquí va una reseña real de Google. Reemplaza este texto con la opinión de un cliente.",
     source: "Google",
-    isPlaceholder: false,
+    isPlaceholder: true,
   },
   {
     id: "r2",
-    author: "Arnaldo Rebolledo",
+    author: "Cliente de ejemplo",
     rating: 5,
-    text: "Primera vez visitando este lugar y la verdad que fue muy bueno. Debo destacar la atención de Katiuska la cual fue excelente, nos preguntó si era la primera vez que los visitábamos, que tipo de comida nos gusta y nos hizo recomendaciones",
+    text: "Espacio para una segunda reseña destacada. Ideal: menciona un plato y una sede.",
     source: "Google",
-    isPlaceholder: false,
+    isPlaceholder: true,
   },
   {
     id: "r3",
-    author: "Jeimy Martinez",
+    author: "Cliente de ejemplo",
     rating: 5,
-    text: "En realidad si quieren comer una excelente Hamburguesa, o hot dog lleno de mucho sabor y preparados con mucho amor porque se siente en el primer bocado este es el lugar ideal muchas gracias. Nos sentimos muy felices de su comida.",
+    text: "Espacio para una tercera reseña. También puedes usar comentarios de Instagram o TikTok.",
     source: "Google",
-    isPlaceholder: false,
-  },
-  {
-    id: "r4",
-    author: "Camila Jimenez",
-    rating: 5,
-    text: "Hoy vine a comer por primera vez! La atencion de Justin y de Alejandro fue increible! La comida es deliciosaaaaa y las porciones muy grandes! Espero volver pronto",
-    source: "Google",
-    isPlaceholder: false,
-  },
-  {
-    id: "r5",
-    author: "Fernando Rios",
-    rating: 5,
-    text: "Riquísimo!!! Si algo amo de la comida y las promociones es que se sirva lo que se promociona y así es aquí! Sabor de principio a fin!!!",
-    source: "Google",
-    isPlaceholder: false,
-  },
-  {
-    id: "r6",
-    author: "Edwin Hoyos (edhyos)",
-    rating: 5,
-    text: "Excelente experiencia en Donde Jean'k. La comida estuvo espectacular, con un sabor increíble y porciones generosas. El servicio al cliente fue fenomenal desde el primer momento. Un lugar que definitivamente vale la pena visitar. Volvere pronto.",
-    source: "Google",
-    isPlaceholder: false,
+    isPlaceholder: true,
   },
 ];
 
 export const googleReviews = {
-  /** TODO: link "Escribir reseña" de Google Business Profile o Google Maps */
-  writeReviewUrl: "https://www.google.com/maps/search/?api=1&query=Donde+Jean%27k+Usa+12531+S+Orange+Blossom+Trl+Orlando+FL+32837",
-  rating: 4.8,
-  totalReviews: 413,
+  /** TODO: link "Escribir reseña" de Google Business Profile (g.page/r/XXXX/review) */
+  writeReviewUrl: "https://www.google.com/maps/search/?api=1&query=Donde+Jeank+Fast+Food+Orlando",
+  rating: 4.9, // TODO: rating real
+  totalReviews: 0, // TODO: total real (0 lo oculta)
 };
+
 /* ------------------------------------------------------------
  * 7b. CLUB JEANK — plan de fidelización (Clubify)
- * Tarjeta de sellos: el cliente se inscribe con nombre y WhatsApp
- * y suma sellos desde su primera visita.
  * ---------------------------------------------------------- */
 export const loyaltyProgram = {
   name: "Club Jeank",
   provider: "Clubify",
   /** Enlace oficial de inscripción / acceso */
   url: "https://soyclubify.com/c/d2d89f54-1065-447c-911e-ecd291cf49af",
-  cta: "Inscríbete o entra al Club",
+  cta: t2("Inscríbete o entra al Club", "Join or sign in to the Club"),
+  ctaShort: t2("Inscríbete", "Join"),
   stamps: 10, // solo para el dibujo de la tarjeta; ajústalo a tu programa
   perks: [
-    { icon: "stamp", title: "Suma sellos desde tu primera visita", text: "Cada compra te acerca a tu premio. Tu tarjeta vive en tu celular." },
-    { icon: "cake", title: "Regalo de cumpleaños", text: "Déjanos tu fecha y te enviamos un regalo el día de tu cumple." },
-    { icon: "bell", title: "Promos para miembros", text: "Entérate primero de combos, salsas nuevas y descuentos." },
+    {
+      icon: "stamp",
+      title: t2("Suma sellos desde tu primera visita", "Collect stamps from your first visit"),
+      text: t2("Cada compra te acerca a tu premio. Tu tarjeta vive en tu celular.", "Every purchase gets you closer to your reward. Your card lives on your phone."),
+    },
+    {
+      icon: "cake",
+      title: t2("Regalo de cumpleaños", "Birthday gift"),
+      text: t2("Déjanos tu fecha y te enviamos un regalo el día de tu cumple.", "Tell us your birthday and we'll send you a gift on your special day."),
+    },
+    {
+      icon: "bell",
+      title: t2("Promos para miembros", "Member-only deals"),
+      text: t2("Entérate primero de novedades, salsas y descuentos.", "Be the first to hear about new items, sauces and discounts."),
+    },
   ] as const,
 };
 
@@ -721,10 +779,10 @@ export const loyaltyProgram = {
  * ---------------------------------------------------------- */
 export const navLinks = [
   { label: "Delivery", href: "#delivery" },
-  { label: "Menú", href: "#menu" },
-  { label: "Salsas", href: "#salsas" },
-  { label: "Ubicaciones", href: "#ubicaciones" },
-  { label: "Historia", href: "#historia" },
+  { label: t2("Menú", "Menu"), href: "#menu" },
+  { label: t2("Salsas", "Sauces"), href: "#salsas" },
+  { label: t2("Ubicaciones", "Locations"), href: "#ubicaciones" },
+  { label: t2("Historia", "Our Story"), href: "#historia" },
   { label: "Videos", href: "#videos" },
   { label: "Club Jeank", href: "#club" },
 ];
@@ -733,16 +791,26 @@ export const navLinks = [
  * 9. HISTORIA
  * ---------------------------------------------------------- */
 export const story = {
-  title: "Del barrio a Orlando",
+  title: t2("Del barrio", "From the barrio"),
+  titleHighlight: t2("a Orlando", "to Orlando"),
   paragraphs: [
-    "Todo empezó en 1994, en una esquina de barrio en Colombia, con una plancha, un carrito y una receta que no se negociaba. Los vecinos hacían fila por un perro bien servido y por unas salsas que nadie más sabía hacer.",
-    "Treinta años después, la receta sigue siendo la misma. La trajimos en la maleta a Orlando, FL, para que cada colombiano y cada latino en la USA sienta ese sabor de casa, y para que todos los demás descubran por qué hacíamos fila.",
-    "Hoy nos encuentras en nuestro local de Orange Blossom Trail y en el food truck de Goldenrod. Misma sazón, mismas salsas de la casa, mismo corazón de barrio.",
+    t2(
+      "Todo empezó en 1994, en una esquina de barrio en Colombia, con una plancha, un carrito y una receta que no se negociaba. Los vecinos hacían fila por un perro bien servido y por unas salsas que nadie más sabía hacer.",
+      "It all started in 1994, on a neighborhood corner in Colombia, with a griddle, a cart and a recipe that was never up for negotiation. Neighbors lined up for a loaded hot dog and for sauces nobody else knew how to make.",
+    ),
+    t2(
+      "Treinta años después, la receta sigue siendo la misma. La trajimos en la maleta a Orlando, FL, para que cada colombiano y cada latino en la USA sienta ese sabor de casa, y para que todos los demás descubran por qué hacíamos fila.",
+      "Thirty years later, the recipe is still the same. We packed it in our suitcase and brought it to Orlando, FL, so every Colombian and every Latino in the USA can taste home again, and so everyone else can find out why we used to line up.",
+    ),
+    t2(
+      "Hoy nos encuentras en nuestro local de Orange Blossom Trail y en el food truck de Goldenrod. Misma sazón, mismas salsas de la casa, mismo corazón de barrio.",
+      "Today you'll find us at our Orange Blossom Trail restaurant and at the Goldenrod food truck. Same seasoning, same house sauces, same barrio heart.",
+    ),
   ],
   stats: [
-    { value: "1994", label: "Receta original" },
-    { value: "2", label: "Sedes en Orlando" },
-    { value: "100%", label: "Sabor de barrio" },
+    { value: "1994", label: t2("Receta original", "Original recipe") },
+    { value: "2", label: t2("Sedes en Orlando", "Orlando locations") },
+    { value: "100%", label: t2("Sabor de barrio", "Barrio flavor") },
   ],
   /** TODO: fotos reales en /public/images */
   images: {
@@ -750,4 +818,3 @@ export const story = {
     secondary: undefined as string | undefined, // "/images/food-truck-noche.jpg"
   },
 };
-

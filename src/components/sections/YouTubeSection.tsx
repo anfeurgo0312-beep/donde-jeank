@@ -8,6 +8,7 @@ import { videos, youtube } from "@/data/restaurant";
 import { YouTubeIcon } from "@/components/icons/SocialIcons";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 const embedUrl = (id: string, autoplay: boolean) =>
   `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1${autoplay ? "&autoplay=1" : ""}`;
@@ -19,6 +20,7 @@ const thumbnailUrl = (v: MediaVideo) =>
  * Reproductor: YouTube (iframe lazy) o archivo propio (<video>)
  * ---------------------------------------------------------- */
 function Player({ video, autoplay }: { video: MediaVideo; autoplay: boolean }) {
+  const { t, tr } = useLanguage();
   const isShort = video.kind === "short";
 
   return (
@@ -32,7 +34,7 @@ function Player({ video, autoplay }: { video: MediaVideo; autoplay: boolean }) {
         <iframe
           key={video.id}
           src={embedUrl(video.youtubeId, autoplay)}
-          title={`${video.title} — video de YouTube sobre Donde Jeank Fast Food`}
+          title={t.videos.iframeTitle(tr(video.title))}
           loading="lazy"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           referrerPolicy="strict-origin-when-cross-origin"
@@ -50,10 +52,10 @@ function Player({ video, autoplay }: { video: MediaVideo; autoplay: boolean }) {
           autoPlay={autoplay}
           className="absolute inset-0 h-full w-full object-contain"
         >
-          Tu navegador no puede reproducir este video.
+          {t.videos.unsupported}
         </video>
       ) : (
-        <div className="absolute inset-0 grid place-items-center text-sm text-white/40">Video no disponible</div>
+        <div className="absolute inset-0 grid place-items-center text-sm text-white/40">{t.videos.unavailable}</div>
       )}
     </div>
   );
@@ -63,6 +65,7 @@ function Player({ video, autoplay }: { video: MediaVideo; autoplay: boolean }) {
  * Miniatura para la lista de videos / Shorts
  * ---------------------------------------------------------- */
 function VideoThumb({ video, active, onSelect }: { video: MediaVideo; active: boolean; onSelect: () => void }) {
+  const { t, tr } = useLanguage();
   const thumb = thumbnailUrl(video);
   const isShort = video.kind === "short";
 
@@ -71,7 +74,7 @@ function VideoThumb({ video, active, onSelect }: { video: MediaVideo; active: bo
       type="button"
       onClick={onSelect}
       aria-pressed={active}
-      aria-label={`Reproducir: ${video.title}`}
+      aria-label={t.videos.play(tr(video.title))}
       className={cn(
         "group shrink-0 snap-start text-left",
         isShort ? "w-36 sm:w-40" : "w-64 sm:w-72",
@@ -107,11 +110,11 @@ function VideoThumb({ video, active, onSelect }: { video: MediaVideo; active: bo
         </span>
         {video.label && (
           <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-orange">
-            {active ? "Reproduciendo" : video.label}
+            {active ? t.videos.playing : tr(video.label)}
           </span>
         )}
       </span>
-      <span className="mt-2 line-clamp-2 block text-sm font-semibold text-white">{video.title}</span>
+      <span className="mt-2 line-clamp-2 block text-sm font-semibold text-white">{tr(video.title)}</span>
     </button>
   );
 }
@@ -120,6 +123,7 @@ function VideoThumb({ video, active, onSelect }: { video: MediaVideo; active: bo
  * Sección
  * ---------------------------------------------------------- */
 export default function YouTubeSection() {
+  const { t, tr } = useLanguage();
   const [activeId, setActiveId] = useState(videos[0]?.id);
   const [userSelected, setUserSelected] = useState(false);
   const active = videos.find((v) => v.id === activeId) ?? videos[0];
@@ -135,13 +139,13 @@ export default function YouTubeSection() {
 
   return (
     <section id="videos" className="section relative overflow-hidden">
-      <div className="pointer-events-none absolute -right-32 top-20 h-96 w-96 rounded-full bg-brand-red/15 blur-[120px]" aria-hidden="true" />
+      <div className="pointer-events-none absolute -right-32 top-20 h-96 w-96 rounded-full bg-brand-orange/15 blur-[120px]" aria-hidden="true" />
 
       <div className="container relative">
         <SectionHeading
-          eyebrow="Videos"
-          title={<>{youtube.title} <span className="text-gradient-fire">{youtube.titleHighlight}</span></>}
-          description={youtube.description}
+          eyebrow={t.videos.eyebrow}
+          title={<>{tr(youtube.title)} <span className="text-gradient-fire">{tr(youtube.titleHighlight)}</span></>}
+          description={tr(youtube.description)}
         />
 
         {active ? (
@@ -154,11 +158,11 @@ export default function YouTubeSection() {
               {active.label && (
                 <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-brand-orange/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-brand-orange">
                   <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" aria-hidden="true" />
-                  {active.label}
+                  {tr(active.label)}
                 </span>
               )}
-              <h3 className="font-display text-4xl uppercase leading-none tracking-wide sm:text-5xl">{active.title}</h3>
-              <p className="mt-4 text-lg leading-relaxed text-brand-muted">{active.description}</p>
+              <h3 className="font-display text-4xl uppercase leading-none tracking-wide sm:text-5xl">{tr(active.title)}</h3>
+              <p className="mt-4 text-lg leading-relaxed text-brand-muted">{tr(active.description)}</p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
                 <a
@@ -168,7 +172,7 @@ export default function YouTubeSection() {
                   className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-[#FF0000] px-7 font-bold uppercase tracking-wide text-white transition-all hover:bg-[#CC0000] active:scale-[0.97]"
                 >
                   <YouTubeIcon className="h-5 w-5" />
-                  Ver canal en YouTube
+                  {t.videos.channel}
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>
@@ -195,7 +199,7 @@ export default function YouTubeSection() {
           <div className="mt-14 space-y-10">
             {longVideos.length > 0 && (
               <div>
-                <h3 className="mb-4 font-display text-2xl uppercase tracking-wide text-brand-muted">Más videos</h3>
+                <h3 className="mb-4 font-display text-2xl uppercase tracking-wide text-brand-muted">{t.videos.more}</h3>
                 <div className="-mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-3 [scrollbar-width:thin] sm:mx-0 sm:px-0">
                   {longVideos.map((v) => (
                     <VideoThumb key={v.id} video={v} active={v.id === active?.id} onSelect={() => select(v.id)} />

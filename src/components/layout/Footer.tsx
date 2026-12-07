@@ -1,11 +1,15 @@
+"use client";
+
 import { MapPin, Phone } from "lucide-react";
 import { brand, contact, locations, loyaltyProgram, navLinks, socials } from "@/data/restaurant";
 import { summarizeHours } from "@/lib/hours";
 import { fullAddress, mapsDirectionsUrl } from "@/lib/utils";
 import { InstagramIcon, TikTokIcon, WhatsAppIcon, YouTubeIcon } from "@/components/icons/SocialIcons";
-import Logo from "@/components/ui/Logo";
+import Logo, { SealMark } from "@/components/ui/Logo";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 export default function Footer() {
+  const { t, tr, lang } = useLanguage();
   const year = new Date().getFullYear();
 
   return (
@@ -16,7 +20,7 @@ export default function Footer() {
         {/* Marca */}
         <div>
           <Logo />
-          <p className="mt-5 max-w-xs text-sm text-brand-muted">{brand.tagline}. {brand.badge}.</p>
+          <p className="mt-5 max-w-xs text-sm text-brand-muted">{tr(brand.tagline)}. {brand.badge}.</p>
           <a href={contact.phoneHref} className="mt-6 flex items-center gap-2 font-display text-3xl tracking-wide hover:text-brand-orange">
             <Phone className="h-5 w-5 text-brand-orange" aria-hidden="true" />
             {contact.phoneDisplay}
@@ -26,7 +30,7 @@ export default function Footer() {
               { href: socials.instagram.url, label: `Instagram ${socials.instagram.handle}`, Icon: InstagramIcon },
               { href: socials.tiktok.url, label: `TikTok ${socials.tiktok.handle}`, Icon: TikTokIcon },
               { href: socials.youtube.url, label: `YouTube ${socials.youtube.handle}`, Icon: YouTubeIcon },
-              { href: contact.whatsappUrl(), label: "WhatsApp", Icon: WhatsAppIcon },
+              { href: contact.whatsappUrl(t.whatsapp.defaultMsg), label: "WhatsApp", Icon: WhatsAppIcon },
             ].map(({ href, label, Icon }) => (
               <a
                 key={label}
@@ -55,7 +59,7 @@ export default function Footer() {
         {/* Sedes */}
         {locations.map((l) => (
           <div key={l.id}>
-            <h3 className="font-display text-2xl uppercase tracking-wide text-white">{l.name}</h3>
+            <h3 className="font-display text-2xl uppercase tracking-wide text-white">{tr(l.name)}</h3>
             <a
               href={mapsDirectionsUrl(l)}
               target="_blank"
@@ -66,10 +70,10 @@ export default function Footer() {
               {fullAddress(l)}
             </a>
             <dl className="mt-4 space-y-1.5 text-sm">
-              {summarizeHours(l.hours).map((g) => (
+              {summarizeHours(l.hours, lang).map((g) => (
                 <div key={g.days} className="flex justify-between gap-3">
                   <dt className="font-semibold text-white">{g.days}</dt>
-                  <dd className={g.range === "Cerrado" ? "text-red-400" : "text-brand-muted"}>{g.range}</dd>
+                  <dd className={g.closed ? "text-red-400" : "text-brand-muted"}>{g.range}</dd>
                 </div>
               ))}
             </dl>
@@ -77,13 +81,13 @@ export default function Footer() {
         ))}
 
         {/* Accesos rápidos */}
-        <nav aria-label="Accesos rápidos">
-          <h3 className="font-display text-2xl uppercase tracking-wide text-white">Explora</h3>
+        <nav aria-label={t.footer.quickLinks}>
+          <h3 className="font-display text-2xl uppercase tracking-wide text-white">{t.footer.explore}</h3>
           <ul className="mt-3 space-y-2 text-sm">
-            {[...navLinks, { label: "Reseñas", href: "#resenas" }].map((l) => (
+            {[...navLinks, { label: t.footer.reviews, href: "#resenas" }].map((l) => (
               <li key={l.href}>
                 <a href={l.href} className="text-brand-muted transition-colors hover:text-brand-orange">
-                  {l.label}
+                  {tr(l.label)}
                 </a>
               </li>
             ))}
@@ -94,7 +98,7 @@ export default function Footer() {
                 rel="noopener noreferrer"
                 className="font-semibold text-brand-orange transition-colors hover:text-white"
               >
-                Inscríbete al {loyaltyProgram.name} ↗
+                {t.footer.joinClub(loyaltyProgram.name)}
               </a>
             </li>
           </ul>
@@ -103,11 +107,13 @@ export default function Footer() {
 
       <div className="border-t border-white/5">
         <div className="container flex flex-col items-center justify-between gap-2 py-6 text-xs text-white/40 sm:flex-row">
-          <p>© {year} {brand.fullName}. Todos los derechos reservados.</p>
-          <p>Hecho con sabor de barrio en Orlando, FL 🇨🇴🇺🇸</p>
+          <p>© {year} {brand.fullName}. {t.footer.rights}</p>
+          <p className="flex items-center gap-2">
+            <SealMark className="w-8 motion-safe:animate-spin-slow" sizes="32px" />
+            {t.footer.madeWith} 🇨🇴🇺🇸
+          </p>
         </div>
       </div>
     </footer>
   );
 }
-

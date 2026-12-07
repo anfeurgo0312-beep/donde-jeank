@@ -4,6 +4,8 @@ import { locations, shippingConfig, shop } from "@/data/restaurant";
 import { computeTotals, isShippableLine, priceLines } from "@/lib/cart";
 import { isValidState, quoteShipping, ZIP_RE } from "@/lib/shipping";
 import { generateOrderNumber } from "@/lib/order";
+import { msg, parseLang } from "@/lib/messages";
+import type { Lang } from "@/lib/i18n";
 import { buildInvoiceHtml, buildInvoiceSubject, buildInvoiceText } from "@/lib/invoice";
 
 /**
@@ -59,15 +61,17 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const clip = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
 
 function parseBody(body: unknown):
-  | { ok: true; mode: OrderMode; locationId: string; customer: CustomerInfo; lines: CartLine[]; isBot: boolean }
+  | { ok: true; mode: OrderMode; locationId: string; customer: CustomerInfo; lines: CartLine[]; isBot: boolean; lang: Lang }
   | { ok: false; error: string } {
-  if (!body || typeof body !== "object") return { ok: false, error: "Solicitud inválida." };
+  if (!body || typeof body !== "object") return { ok: false, error: msg("es").invalidRequest };
   const b = body as Record<string, unknown>;
+  const lang = parseLang(b.lang);
+  const m = msg(lang);
   const c = (b.customer ?? {}) as Record<string, unknown>;
 
   const mode: OrderMode = b.mode === "delivery" ? "delivery" : b.mode === "shipping" ? "shipping" : "pickup";
-  if (mode === "delivery" && !shop.delivery.enabled) return { ok: false, error: "El delivery no está disponible en este momento." };
-  if (mode === "shipping" && !shippingConfig.enabled) return { ok: false, error: "El envío nacional no está disponible en este momento." };
+  if (mode === "delivery" && !shop.delivery.enabled) return { ok: false, error: m.deliveryOff };
+  if (mode === "shipping" && !shippingConfig.enabled) return { ok: false, error: m.shippingOff };
 
   const customer: CustomerInfo = {
     name: clip(c.name, 80),
@@ -80,23 +84,23 @@ function parseBody(body: unknown):
     notes: clip(c.notes, 500),
   };
 
-  if (customer.name.length < 2) return { ok: false, error: "Escribe tu nombre." };
-  if (customer.phone.replace(/\D/g, "").length < 10) return { ok: false, error: "Escribe un teléfono válido (10 dígitos)." };
-  if (customer.email && !EMAIL_RE.test(customer.email)) return { ok: false, error: "El correo no es válido." };
-  if ((mode === "delivery" || mode === "shipping") && customer.address.length < 6) return { ok: false, error: "Escribe la dirección de entrega." };
+  if (customer.name.length < 2) return { ok: false, error: m.name };
+  if (customer.phone.replace(/\D/g, "").length < 10) return { ok: false, error: m.phone };
+  if (customer.email && !EMAIL_RE.test(customer.email)) return { ok: false, error: m.email };
+  if ((mode === "delivery" || mode === "shipping") && customer.address.length < 6) return { ok: false, error: m.address };
   if (mode === "shipping") {
-    if (customer.city.length < 2) return { ok: false, error: "Escribe la ciudad de envío." };
-    if (!isValidState(customer.state)) return { ok: false, error: "Elige el estado de envío." };
-    if (!ZIP_RE.test(customer.zip)) return { ok: false, error: "Escribe un ZIP válido de 5 dígitos." };
+    if (customer.city.length < 2) return { ok: false, error: m.city };
+    if (!isValidState(customer.state)) return { ok: false, error: m.state };
+    if (!ZIP_RE.test(customer.zip)) return { ok: false, error: m.zip };
   }
 
   const locationId = clip(b.locationId, 40);
   if (mode === "pickup" && !locations.some((l) => l.id === locationId)) {
-    return { ok: false, error: "Elige la sede donde recogerás tu pedido." };
+    return { ok: false, error: m.location };
   }
 
-  if (!Array.isArray(b.lines) || b.lines.length === 0) return { ok: false, error: "Tu carrito está vacío." };
-  if (b.lines.length > shop.maxLines) return { ok: false, error: "El pedido tiene demasiados productos." };
+  if (!Array.isArray(b.lines) || b.lines.length === 0) return { ok: false, error: m.emptyCart };
+  if (b.lines.length > shop.maxLines) return { ok: false, error: m.tooManyLines };
 
   const lines: CartLine[] = b.lines.map((raw) => {
     const r = (raw ?? {}) as Record<string, unknown>;
@@ -109,7 +113,7 @@ function parseBody(body: unknown):
     };
   });
 
-  return { ok: true, mode, locationId, customer, lines, isBot: Boolean(clip(b.website, 100)) };
+  return { ok: true, mode, locationId, customer, lines, isBot: Boolean(clip(b.website, 100)), lang };
 }
 
 async function sendInvoiceEmail(summary: OrderSummary): Promise<boolean> {
@@ -186,7 +190,7 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json<OrderResponse>({ ok: false, error: "Solicitud inválida." }, { status: 400 });
+    return NextResponse.json<OrderResponse>({ ok: false, error: msg("es").invalidRequest }, { status: 400 });
   }
 
   const parsed = parseBody(body);
@@ -198,7 +202,7 @@ export async function POST(request: Request) {
   if (priced.length !== parsed.lines.length) {
     // Nunca cobramos algo distinto a lo que el cliente vio: si una línea no es válida, se rechaza todo.
     return NextResponse.json<OrderResponse>(
-      { ok: false, error: "Algún producto de tu carrito cambió o le falta una opción. Revisa tu carrito e inténtalo de nuevo." },
+      { ok: false, error: msg(parsed.lang).cartChanged },
       { status: 400 },
     );
   }
@@ -208,11 +212,11 @@ export async function POST(request: Request) {
   if (parsed.mode === "shipping") {
     if (!priced.every(isShippableLine)) {
       return NextResponse.json<OrderResponse>(
-        { ok: false, error: "Los productos del restaurante no se pueden enviar por paquetería. Quítalos o elige Pickup / Delivery." },
+        { ok: false, error: msg(parsed.lang).notShippable },
         { status: 400 },
       );
     }
-    const q = quoteShipping(priced, { state: parsed.customer.state, zip: parsed.customer.zip });
+    const q = quoteShipping(priced, { state: parsed.customer.state, zip: parsed.customer.zip }, parsed.lang);
     if (!q.ok) return NextResponse.json<OrderResponse>({ ok: false, error: q.error }, { status: 400 });
     shipping = q.quote;
   }
@@ -246,4 +250,3 @@ export async function POST(request: Request) {
     shipping: summary.shipping,
   });
 }
-

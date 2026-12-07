@@ -1,3 +1,7 @@
+import type { Lang, Text } from "@/lib/i18n";
+
+export type { Lang, Text } from "@/lib/i18n";
+
 /* ============================================================
  * Tipos globales — Donde Jeank Fast Food
  * Diseñados para escalar a Fase 2 (e-commerce de salsas + Stripe)
@@ -25,9 +29,9 @@ export type WeeklyHours = [
 
 export interface Location {
   id: string;
-  name: string;
+  name: Text;
   type: "restaurant" | "food-truck";
-  badge: string;
+  badge: Text;
   address: {
     street: string;
     city: string;
@@ -47,12 +51,13 @@ export type MenuTag =
   | "Nuevo"
   | "Vegetariano"
   | "Para compartir"
-  | "Combo";
+  | "Combo"
+  | "Gourmet";
 
 /** Una opción seleccionable (adición, salsa extra, tamaño, bebida del combo…) */
 export interface MenuOption {
   id: string;
-  name: string;
+  name: Text;
   /** Precio adicional en USD (0 = incluido) */
   price: number;
   /** Peso de envío en onzas (frasco + empaque). Solo productos con `shippable`. */
@@ -66,7 +71,7 @@ export interface MenuOption {
  */
 export interface MenuOptionGroup {
   id: string;
-  name: string;
+  name: Text;
   type: "single" | "multiple";
   /** Obligatorio elegir al menos una (solo aplica a "single") */
   required?: boolean;
@@ -77,8 +82,8 @@ export interface MenuOptionGroup {
 
 export interface MenuItem {
   id: string;
-  name: string;
-  description: string;
+  name: Text;
+  description: Text;
   price: number; // USD (precio base)
   tags?: MenuTag[];
   /** Ruta de la foto en /public/images. Si no existe, se muestra el placeholder. */
@@ -100,15 +105,15 @@ export interface MenuItem {
   shopEnabled?: boolean;
   /** ID de precio en Stripe (price_xxx). Para Stripe Checkout (fase siguiente). */
   stripePriceId?: string;
-  /** Presentación para venta (ej. "Frasco 12 oz") */
-  size?: string;
+  /** Presentación / tamaño (ej. "Tamaño 32 cm" / "Size 12\"") */
+  size?: Text;
 }
 
 export interface MenuCategory {
   id: string;
-  name: string;
-  description?: string;
-  icon: "sandwich" | "flame" | "droplets" | "cup-soda" | "utensils" | "beef" | "package";
+  name: Text;
+  description?: Text;
+  icon: "sandwich" | "flame" | "droplets" | "cup-soda" | "utensils" | "beef" | "package" | "crown" | "salad" | "sparkles" | "plus";
   items: MenuItem[];
 }
 
@@ -174,7 +179,7 @@ export interface ShippingQuote {
   coldPackFee: number;
   freeShippingApplied: boolean;
   zone: number;
-  zoneLabel: string;
+  zoneLabel: Text;
   weightLb: number;
   etaDays: [number, number];
   state: string;
@@ -197,6 +202,8 @@ export interface OrderRequest {
   lines: CartLine[];
   /** Campo trampa anti-bots: debe llegar vacío */
   website?: string;
+  /** Idioma del cliente (para los mensajes de error) */
+  lang?: Lang;
 }
 
 export interface OrderResponse {
@@ -229,7 +236,7 @@ export interface DeliveryPlatform {
   id: string;
   name: string;
   url: string;
-  tagline: string;
+  tagline: Text;
   /** Color oficial de la marca, usado como acento */
   accent: string;
 }
@@ -242,8 +249,8 @@ export interface DeliveryPlatform {
  */
 export interface MediaVideo {
   id: string;
-  title: string;
-  description: string;
+  title: Text;
+  description: Text;
   kind: "video" | "short";
   provider: "youtube" | "file";
   /** ID de YouTube (lo que va después de watch?v= o /shorts/) */
@@ -253,7 +260,7 @@ export interface MediaVideo {
   /** Imagen de portada para videos propios, ej. "/images/reportaje-poster.jpg" */
   poster?: string;
   /** Etiqueta corta sobre el video, ej. "Reportaje", "Short" */
-  label?: string;
+  label?: Text;
 }
 
 export interface Review {
@@ -265,4 +272,3 @@ export interface Review {
   /** true mientras sea texto de ejemplo; mostrar etiqueta "Ejemplo" */
   isPlaceholder?: boolean;
 }
-

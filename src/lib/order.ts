@@ -6,6 +6,7 @@
 import type { OrderSummary } from "@/types";
 import { brand, contact, shippingConfig, shop } from "@/data/restaurant";
 import { fullAddress } from "@/lib/utils";
+import { tx } from "@/lib/i18n";
 import { etaLabel, shippingAddressLine } from "@/lib/shipping";
 
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sin 0/O/1/I/L para evitar confusiones
@@ -52,7 +53,7 @@ export const modeLabel = (mode: OrderSummary["mode"]) =>
 export function shippingDetail(o: OrderSummary) {
   if (!o.shipping) return "";
   const s = o.shipping;
-  return `Zona ${s.zone} (${s.zoneLabel}) · ${s.weightLb} lb · ${etaLabel(s.etaDays)}${s.coldPackFee > 0 ? " · empaque frío" : ""}`;
+  return `Zona ${s.zone} (${tx(s.zoneLabel, "es")}) · ${s.weightLb} lb · ${etaLabel(s.etaDays)}${s.coldPackFee > 0 ? " · empaque frío" : ""}`;
 }
 
 /** Mensaje de WhatsApp para el restaurante (usa *negrita* de WhatsApp). */
@@ -66,7 +67,7 @@ export function buildWhatsAppMessage(o: OrderSummary) {
   ];
 
   if (o.mode === "pickup" && o.location) {
-    lines.push(`*Sede:* ${o.location.name} — ${fullAddress(o.location)}`);
+    lines.push(`*Sede:* ${tx(o.location.name, "es")} — ${fullAddress(o.location)}`);
   }
 
   lines.push("", "*Cliente*", `• ${o.customer.name}`, `• Tel: ${o.customer.phone}`);
@@ -98,7 +99,7 @@ export function buildWhatsAppMessage(o: OrderSummary) {
   lines.push(`*TOTAL: ${usd(o.totals.total)}*`);
 
   if (o.customer.notes) lines.push("", `*Notas:* ${o.customer.notes}`);
-  if (o.mode === "shipping") lines.push("", `💳 ${shippingConfig.paymentNote}`);
+  if (o.mode === "shipping") lines.push("", `💳 ${tx(shippingConfig.paymentNote, "es")}`);
   lines.push("", "Por favor confírmenme el pedido. ¡Gracias! 🙌");
 
   return lines.join("\n");
@@ -107,4 +108,3 @@ export function buildWhatsAppMessage(o: OrderSummary) {
 export function whatsappOrderUrl(o: OrderSummary) {
   return `https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(buildWhatsAppMessage(o))}`;
 }
-

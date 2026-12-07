@@ -9,6 +9,8 @@ import { cn, formatPrice } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
 import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
 import QuantityStepper from "./QuantityStepper";
+import { useLanguage } from "@/i18n/LanguageContext";
+import { msg } from "@/lib/messages";
 
 /**
  * Selector rápido de adiciones / salsas extra / tamaño + nota especial.
@@ -16,6 +18,8 @@ import QuantityStepper from "./QuantityStepper";
  */
 export default function ProductModal({ item, onClose }: { item: MenuItem; onClose: () => void }) {
   const { addItem } = useCart();
+  const { t, tr, lang } = useLanguage();
+  const name = tr(item.name);
   const [selected, setSelected] = useState<string[]>(() => defaultOptionIds(item));
   const [quantity, setQuantity] = useState(1);
   const [notes, setNotes] = useState("");
@@ -50,7 +54,7 @@ export default function ProductModal({ item, onClose }: { item: MenuItem; onClos
       }
       if (inGroup.includes(ref)) return prev.filter((id) => id !== ref);
       if (group.max && inGroup.length >= group.max) {
-        setError(`Máximo ${group.max} opciones en "${group.name}".`);
+        setError(msg(lang).maxOptions(group.max, tr(group.name)));
         return prev;
       }
       return [...prev, ref];
@@ -58,7 +62,7 @@ export default function ProductModal({ item, onClose }: { item: MenuItem; onClos
   };
 
   const submit = () => {
-    const valid = validateOptions(item, selected);
+    const valid = validateOptions(item, selected, lang);
     if (!valid.ok) return setError(valid.error);
     const res = addItem(item.id, valid.optionIds, quantity, notes);
     if (!res.ok) return setError(res.error);
@@ -67,25 +71,26 @@ export default function ProductModal({ item, onClose }: { item: MenuItem; onClos
 
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
-      <button type="button" aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-black/75 backdrop-blur-sm" />
+      <button type="button" aria-label={t.common.close} onClick={onClose} className="absolute inset-0 bg-black/75 backdrop-blur-sm" />
 
       <div className="relative flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-brand-surface shadow-2xl sm:rounded-3xl">
         {/* Encabezado */}
         <div className="flex items-start gap-4 border-b border-white/5 p-5">
           <ImagePlaceholder
             src={item.image}
-            alt={item.name}
-            label="Foto"
+            alt={name}
+            label={t.common.photo}
             className="aspect-square w-20 shrink-0 rounded-xl"
             sizes="80px"
           />
           <div className="min-w-0 flex-1">
             <h3 id="product-modal-title" className="font-display text-3xl uppercase leading-none tracking-wide">
-              {item.name}
+              {name}
             </h3>
-            <p className="mt-1.5 text-sm text-brand-muted">{item.description}</p>
+            {item.size && <p className="mt-0.5 text-xs font-bold uppercase tracking-widest text-brand-orange">{tr(item.size)}</p>}
+            <p className="mt-1.5 text-sm text-brand-muted">{tr(item.description)}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/5 text-white hover:bg-white/10">
+          <button type="button" onClick={onClose} aria-label={t.common.close} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/5 text-white hover:bg-white/10">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -97,11 +102,11 @@ export default function ProductModal({ item, onClose }: { item: MenuItem; onClos
             return (
               <fieldset key={group.id}>
                 <legend className="mb-3 flex w-full items-center justify-between gap-2">
-                  <span className="font-bold uppercase tracking-wide text-white">{group.name}</span>
+                  <span className="font-bold uppercase tracking-wide text-white">{tr(group.name)}</span>
                   <span className="text-xs font-semibold uppercase tracking-wider text-brand-muted">
                     {group.type === "single"
-                      ? group.required ? "Obligatorio · elige 1" : "Opcional · elige 1"
-                      : `Opcional${group.max ? ` · ${count}/${group.max}` : ""}`}
+                      ? group.required ? t.product.required : t.product.optionalOne
+                      : `${t.product.optional}${group.max ? ` · ${count}/${group.max}` : ""}`}
                   </span>
                 </legend>
                 <div className="grid gap-2">
@@ -131,9 +136,9 @@ export default function ProductModal({ item, onClose }: { item: MenuItem; onClos
                           >
                             {isOn && <Check className="h-3 w-3" strokeWidth={4} />}
                           </span>
-                          <span className="text-sm font-semibold text-white">{opt.name}</span>
+                          <span className="text-sm font-semibold text-white">{tr(opt.name)}</span>
                         </span>
-                        <span className="text-sm font-semibold text-brand-muted">{opt.price > 0 ? `+${formatPrice(opt.price)}` : "Incluido"}</span>
+                        <span className="text-sm font-semibold text-brand-muted">{opt.price > 0 ? `+${formatPrice(opt.price)}` : t.product.included}</span>
                       </button>
                     );
                   })}
@@ -144,7 +149,7 @@ export default function ProductModal({ item, onClose }: { item: MenuItem; onClos
 
           <div>
             <label htmlFor="product-notes" className="mb-2 block font-bold uppercase tracking-wide text-white">
-              Nota especial <span className="text-xs font-semibold normal-case tracking-normal text-brand-muted">(opcional)</span>
+              {t.product.notes} <span className="text-xs font-semibold normal-case tracking-normal text-brand-muted">{t.product.optionalTag}</span>
             </label>
             <textarea
               id="product-notes"
@@ -152,7 +157,7 @@ export default function ProductModal({ item, onClose }: { item: MenuItem; onClos
               maxLength={200}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Ej: sin cebolla, salsas aparte, bien tostado…"
+              placeholder={t.product.notesPlaceholder}
               className="w-full resize-none rounded-xl border border-white/10 bg-brand-black px-4 py-3 text-base text-white placeholder:text-white/30 focus:border-brand-orange focus:outline-none"
             />
           </div>
@@ -171,14 +176,14 @@ export default function ProductModal({ item, onClose }: { item: MenuItem; onClos
               max={shop.maxQuantityPerLine}
               onIncrement={() => setQuantity((q) => Math.min(q + 1, shop.maxQuantityPerLine))}
               onDecrement={() => setQuantity((q) => Math.max(1, q - 1))}
-              label={item.name}
+              label={name}
             />
             <button
               type="button"
               onClick={submit}
               className="inline-flex h-12 flex-1 items-center justify-between gap-2 rounded-full bg-brand-orange px-5 font-bold uppercase tracking-wide text-black transition-all hover:bg-brand-orange-dark active:scale-[0.98]"
             >
-              <span>Agregar</span>
+              <span>{t.product.add}</span>
               <span className="tabular-nums">{formatPrice(unitPrice * quantity)}</span>
             </button>
           </div>

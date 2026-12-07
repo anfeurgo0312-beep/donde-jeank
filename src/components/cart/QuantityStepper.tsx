@@ -1,4 +1,7 @@
+"use client";
+
 import { Minus, Plus, Trash2 } from "lucide-react";
+import { useLanguage } from "@/i18n/LanguageContext";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -12,7 +15,8 @@ type Props = {
   label?: string;
 };
 
-export default function QuantityStepper({ value, onIncrement, onDecrement, max = 99, trashAtOne, size = "md", label = "producto" }: Props) {
+export default function QuantityStepper({ value, onIncrement, onDecrement, max = 99, trashAtOne, size = "md", label = "" }: Props) {
+  const { t } = useLanguage();
   const btn = size === "sm" ? "h-8 w-8" : "h-11 w-11";
   const showTrash = trashAtOne && value <= 1;
 
@@ -22,7 +26,7 @@ export default function QuantityStepper({ value, onIncrement, onDecrement, max =
         type="button"
         onClick={onDecrement}
         disabled={!trashAtOne && value <= 1}
-        aria-label={showTrash ? `Quitar ${label}` : `Restar una unidad de ${label}`}
+        aria-label={showTrash ? t.cart.qty.remove(label) : t.cart.qty.minus(label)}
         className={cn(
           "grid place-items-center rounded-full transition-colors disabled:opacity-30",
           btn,
@@ -38,7 +42,7 @@ export default function QuantityStepper({ value, onIncrement, onDecrement, max =
         type="button"
         onClick={onIncrement}
         disabled={value >= max}
-        aria-label={`Sumar una unidad de ${label}`}
+        aria-label={t.cart.qty.plus(label)}
         className={cn("grid place-items-center rounded-full text-white transition-colors hover:bg-white/10 disabled:opacity-30", btn)}
       >
         <Plus className="h-4 w-4" />

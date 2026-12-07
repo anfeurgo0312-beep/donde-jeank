@@ -10,7 +10,8 @@
  * (ShippingQuote) no cambia, así que la UI sigue igual.
  * ============================================================ */
 
-import type { CartLine, PricedLine, ShippingQuote } from "@/types";
+import type { CartLine, Lang, PricedLine, ShippingQuote } from "@/types";
+import { msg } from "@/lib/messages";
 import { shippingConfig } from "@/data/restaurant";
 import { findItem, round2 } from "@/lib/cart";
 
@@ -62,24 +63,25 @@ export type QuoteResult = { ok: true; quote: ShippingQuote } | { ok: false; erro
  * Cotiza el envío de las líneas ENVIABLES (las demás se ignoran).
  * `lines` deben venir ya validadas/preciadas desde el catálogo (priceLines).
  */
-export function quoteShipping(lines: PricedLine[], dest: { state: string; zip: string }): QuoteResult {
-  if (!shippingConfig.enabled) return { ok: false, error: "El envío nacional no está disponible en este momento." };
+export function quoteShipping(lines: PricedLine[], dest: { state: string; zip: string }, lang: Lang = "es"): QuoteResult {
+  const m = msg(lang);
+  if (!shippingConfig.enabled) return { ok: false, error: m.shippingOff };
 
   const state = dest.state.trim().toUpperCase();
   const zip = dest.zip.trim();
-  if (!isValidState(state)) return { ok: false, error: "Elige un estado de EE. UU." };
-  if (!ZIP_RE.test(zip)) return { ok: false, error: "Escribe un ZIP válido de 5 dígitos." };
+  if (!isValidState(state)) return { ok: false, error: m.state };
+  if (!ZIP_RE.test(zip)) return { ok: false, error: m.zip };
 
   const zone = zoneForState(state);
-  if (!zone) return { ok: false, error: "Por ahora no enviamos a ese estado. Escríbenos por WhatsApp." };
+  if (!zone) return { ok: false, error: m.noZone };
 
   const shippable = lines.filter((l) => findItem(l.itemId)?.shippable);
-  if (shippable.length === 0) return { ok: false, error: "Agrega al menos una salsa en frasco para cotizar el envío." };
+  if (shippable.length === 0) return { ok: false, error: m.noSauces };
 
   const weightOz = shippable.reduce((sum, l) => sum + lineWeightOz(l), 0);
   const weightLb = Math.max(1, Math.ceil(weightOz / 16)); // las paqueteras cobran por libra completa
   if (weightLb > shippingConfig.maxWeightLb) {
-    return { ok: false, error: `Tu pedido pesa más de ${shippingConfig.maxWeightLb} lb. Escríbenos por WhatsApp y te cotizamos un envío especial.` };
+    return { ok: false, error: m.tooHeavy(shippingConfig.maxWeightLb) };
   }
 
   const needsCold = shippable.some((l) => findItem(l.itemId)?.requiresCold);
@@ -117,7 +119,8 @@ export function amountToFreeShipping(sauceSubtotal: number, state = "") {
   return missing > 0 ? missing : null;
 }
 
-export const etaLabel = (eta: [number, number]) => `${eta[0]}–${eta[1]} días hábiles`;
+export const etaLabel = (eta: [number, number], lang: Lang = "es") =>
+  `${eta[0]}–${eta[1]} ${lang === "en" ? "business days" : "días hábiles"}`;
 
 export const shippingAddressLine = (c: { address: string; city: string; state: string; zip: string }) =>
   [c.address, c.city, [c.state, c.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");

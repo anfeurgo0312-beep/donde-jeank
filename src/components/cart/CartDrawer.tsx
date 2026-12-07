@@ -25,6 +25,9 @@ import { WhatsAppIcon } from "@/components/icons/SocialIcons";
 import QuantityStepper from "./QuantityStepper";
 import ShippingCalculator from "./ShippingCalculator";
 import { isValidState, ZIP_RE } from "@/lib/shipping";
+import { lineLabels } from "@/lib/cart";
+import { useLanguage } from "@/i18n/LanguageContext";
+import { FaceMark } from "@/components/ui/Logo";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -40,6 +43,7 @@ type Success = { summary: OrderSummary; emailSent: boolean; waUrl: string };
  * perder el foco mientras se escribe)
  * ---------------------------------------------------------- */
 function LineNote({ lineKey, notes, onSave }: { lineKey: string; notes: string; onSave: (key: string, v: string) => void }) {
+  const { t } = useLanguage();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(notes);
 
@@ -50,7 +54,7 @@ function LineNote({ lineKey, notes, onSave }: { lineKey: string; notes: string; 
       </button>
     ) : (
       <button type="button" onClick={() => setEditing(true)} className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand-muted hover:text-brand-orange">
-        <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden="true" /> Agregar nota
+        <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden="true" /> {t.cart.addNote}
       </button>
     );
   }
@@ -71,8 +75,8 @@ function LineNote({ lineKey, notes, onSave }: { lineKey: string; notes: string; 
         if (e.key === "Enter") save();
         if (e.key === "Escape") setEditing(false);
       }}
-      placeholder="Ej: sin cebolla"
-      aria-label="Nota especial del producto"
+      placeholder={t.cart.notePh}
+      aria-label={t.cart.noteLabel}
       className="mt-1.5 h-9 w-full rounded-lg border border-white/10 bg-brand-black px-3 text-base text-white placeholder:text-white/30 focus:border-brand-orange focus:outline-none sm:text-sm"
     />
   );
@@ -84,10 +88,11 @@ function LineNote({ lineKey, notes, onSave }: { lineKey: string; notes: string; 
 function Field({
   id, label, error, optional, children,
 }: { id: string; label: string; error?: string; optional?: boolean; children: React.ReactNode }) {
+  const { t } = useLanguage();
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-brand-muted">
-        {label} {optional && <span className="normal-case tracking-normal text-white/30">(opcional)</span>}
+        {label} {optional && <span className="normal-case tracking-normal text-white/30">{t.cart.optional}</span>}
       </label>
       {children}
       {error && <p id={`${id}-error`} className="mt-1 text-sm text-red-400">{error}</p>}
@@ -107,6 +112,8 @@ export default function CartDrawer() {
   const cart = useCart();
   const { lines, totals, isOpen, closeCart, mode, setMode, locationId, setLocationId, customer, updateCustomer } = cart;
   const { shippableLines, nonShippableLines, shippingQuote, removeNonShippable } = cart;
+  const { t, tr, lang } = useLanguage();
+  const E = t.cart.errors;
   const now = useRestaurantNow();
 
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -135,23 +142,23 @@ export default function CartDrawer() {
   }, [customer.address, customer.city, customer.state, customer.zip, shippingQuote, mode]);
 
   const selectedLocation = locations.find((l) => l.id === locationId);
-  const locationStatus = selectedLocation && now ? getOpenStatus(selectedLocation.hours, now) : null;
+  const locationStatus = selectedLocation && now ? getOpenStatus(selectedLocation.hours, now, lang) : null;
 
   function validate(): FieldErrors {
     const e: FieldErrors = {};
-    if (customer.name.trim().length < 2) e.name = "Escribe tu nombre.";
-    if (customer.phone.replace(/\D/g, "").length < 10) e.phone = "Escribe un teléfono de 10 dígitos.";
-    if (customer.email.trim() && !EMAIL_RE.test(customer.email.trim())) e.email = "El correo no es válido.";
-    if (mode === "delivery" && customer.address.trim().length < 6) e.address = "Escribe la dirección de entrega.";
-    if (mode === "pickup" && !selectedLocation) e.location = "Elige una sede.";
+    if (customer.name.trim().length < 2) e.name = E.name;
+    if (customer.phone.replace(/\D/g, "").length < 10) e.phone = E.phone;
+    if (customer.email.trim() && !EMAIL_RE.test(customer.email.trim())) e.email = E.email;
+    if (mode === "delivery" && customer.address.trim().length < 6) e.address = E.address;
+    if (mode === "pickup" && !selectedLocation) e.location = t.cart.chooseLocation;
     if (mode === "shipping") {
-      if (customer.address.trim().length < 6) e.address = "Escribe la dirección de envío.";
-      if (customer.city.trim().length < 2) e.city = "Escribe la ciudad.";
-      if (!isValidState(customer.state)) e.state = "Elige el estado.";
-      if (!ZIP_RE.test(customer.zip.trim())) e.zip = "Escribe un ZIP válido de 5 dígitos.";
-      if (nonShippableLines.length > 0) e.shipping = "Quita los productos del restaurante para enviar por paquetería.";
-      else if (shippableLines.length === 0) e.shipping = "Agrega al menos una salsa en frasco.";
-      else if (!shippingQuote && !e.state && !e.zip) e.shipping = "Calcula el costo de envío antes de confirmar.";
+      if (customer.address.trim().length < 6) e.address = E.shipAddress;
+      if (customer.city.trim().length < 2) e.city = E.city;
+      if (!isValidState(customer.state)) e.state = E.state;
+      if (!ZIP_RE.test(customer.zip.trim())) e.zip = E.zip;
+      if (nonShippableLines.length > 0) e.shipping = E.removeRestaurant;
+      else if (shippableLines.length === 0) e.shipping = E.addJar;
+      else if (!shippingQuote && !e.state && !e.zip) e.shipping = E.quoteFirst;
     }
     return e;
   }
@@ -190,6 +197,7 @@ export default function CartDrawer() {
       },
       lines: lines.map(({ key, itemId, optionIds, quantity, notes }) => ({ key, itemId, optionIds, quantity, notes })),
       website: honeypot,
+      lang,
     };
 
     let data: OrderResponse | null = null;
@@ -208,7 +216,7 @@ export default function CartDrawer() {
 
     if (validationError) {
       waWindow?.close();
-      setFormError(data?.error ?? "Revisa los datos del pedido.");
+      setFormError(data?.error ?? E.generic);
       setSubmitting(false);
       return;
     }
@@ -241,7 +249,7 @@ export default function CartDrawer() {
       <button
         type="button"
         tabIndex={-1}
-        aria-label="Cerrar carrito"
+        aria-label={t.cart.close}
         onClick={closeCart}
         className={cn("absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity duration-300", isOpen ? "opacity-100" : "opacity-0")}
       />
@@ -252,7 +260,7 @@ export default function CartDrawer() {
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        aria-label="Carrito de compras"
+        aria-label={t.cart.dialog}
         className={cn(
           "absolute right-0 top-0 flex h-full w-full max-w-md flex-col border-l border-white/10 bg-brand-surface shadow-2xl outline-none transition-transform duration-300 ease-out",
           isOpen ? "translate-x-0" : "translate-x-full",
@@ -262,12 +270,12 @@ export default function CartDrawer() {
         <header className="flex shrink-0 items-center justify-between border-b border-white/5 px-5 py-4">
           <h2 className="flex items-center gap-2 font-display text-3xl uppercase tracking-wide">
             <ShoppingBag className="h-6 w-6 text-brand-orange" aria-hidden="true" />
-            Tu pedido
+            {t.cart.title}
             {totals.itemCount > 0 && !success && (
               <span className="rounded-full bg-brand-orange px-2 py-0.5 font-sans text-xs font-bold text-black">{totals.itemCount}</span>
             )}
           </h2>
-          <button type="button" onClick={closeCart} aria-label="Cerrar carrito" className="grid h-10 w-10 place-items-center rounded-full bg-white/5 hover:bg-white/10">
+          <button type="button" onClick={closeCart} aria-label={t.cart.close} className="grid h-10 w-10 place-items-center rounded-full bg-white/5 hover:bg-white/10">
             <X className="h-5 w-5" />
           </button>
         </header>
@@ -278,17 +286,18 @@ export default function CartDrawer() {
             <span className="grid h-20 w-20 place-items-center rounded-full bg-emerald-500/15">
               <CheckCircle2 className="h-10 w-10 text-emerald-400" aria-hidden="true" />
             </span>
-            <h3 className="mt-6 font-display text-4xl uppercase tracking-wide">¡Pedido enviado!</h3>
-            <p className="mt-2 text-brand-muted">Tu número de orden es</p>
+            <h3 className="mt-6 font-display text-4xl uppercase tracking-wide">{t.cart.successTitle}</h3>
+            <p className="mt-2 text-brand-muted">{t.cart.successNumber}</p>
             <p className="mt-1 font-mono text-2xl font-bold text-brand-orange">{success.summary.orderNumber}</p>
             <p className="mt-4 max-w-xs text-sm text-brand-muted">
-              Termina de enviar el mensaje en WhatsApp para que el restaurante confirme tu pedido
-              {success.summary.mode === "pickup" && success.summary.location ? ` en ${success.summary.location.name}` : ""}.
-              {success.summary.mode === "shipping" && ` ${shippingConfig.paymentNote}`}
+              {t.cart.successText(
+                success.summary.mode === "pickup" && success.summary.location ? t.cart.successAt(tr(success.summary.location.name)) : "",
+              )}
+              {success.summary.mode === "shipping" && ` ${tr(shippingConfig.paymentNote)}`}
             </p>
             <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-white/40">
               <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-              {success.emailSent ? "Factura registrada y enviada al restaurante." : "Pedido registrado. Te confirmamos por WhatsApp."}
+              {success.emailSent ? t.cart.emailSent : t.cart.emailNotSent}
             </p>
             <a
               href={success.waUrl}
@@ -296,20 +305,20 @@ export default function CartDrawer() {
               rel="noopener noreferrer"
               className="mt-8 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 font-bold uppercase tracking-wide text-black transition-all hover:bg-[#1FB855]"
             >
-              <WhatsAppIcon className="h-5 w-5" /> Abrir WhatsApp de nuevo
+              <WhatsAppIcon className="h-5 w-5" /> {t.cart.reopenWhatsapp}
             </a>
             <button type="button" onClick={closeCart} className="mt-3 h-12 w-full rounded-full border border-white/20 font-bold uppercase tracking-wide text-white hover:border-brand-orange hover:text-brand-orange">
-              Seguir viendo el menú
+              {t.cart.keepBrowsing}
             </button>
           </div>
         ) : lines.length === 0 ? (
           /* ---------- Vacío ---------- */
           <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
-            <ShoppingBag className="h-14 w-14 text-white/15" aria-hidden="true" />
-            <p className="mt-4 font-display text-3xl uppercase tracking-wide">Tu carrito está vacío</p>
-            <p className="mt-2 text-sm text-brand-muted">Agrega un Perro Jeank y nuestras salsas de la casa. 🌭</p>
+            <FaceMark className="h-24 origin-bottom opacity-80" animate="peek" />
+            <p className="mt-4 font-display text-3xl uppercase tracking-wide">{t.cart.emptyTitle}</p>
+            <p className="mt-2 text-sm text-brand-muted">{t.cart.emptyText}</p>
             <a href="#menu" onClick={closeCart} className="mt-6 inline-flex h-12 items-center rounded-full bg-brand-orange px-6 font-bold uppercase tracking-wide text-black hover:bg-brand-orange-dark">
-              Ver menú
+              {t.cart.seeMenu}
             </a>
           </div>
         ) : (
@@ -322,8 +331,8 @@ export default function CartDrawer() {
                   <li key={l.key} className="py-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
-                        <p className="font-bold leading-tight text-white">{l.name}</p>
-                        {l.optionLabels.length > 0 && <p className="mt-1 text-xs leading-relaxed text-brand-muted">{l.optionLabels.join(" · ")}</p>}
+                        <p className="font-bold leading-tight text-white">{lineLabels(l, lang).name}</p>
+                        {l.optionIds.length > 0 && <p className="mt-1 text-xs leading-relaxed text-brand-muted">{lineLabels(l, lang).options.join(" · ")}</p>}
                         <LineNote lineKey={l.key} notes={l.notes} onSave={cart.updateNotes} />
                       </div>
                       <p className="shrink-0 font-bold tabular-nums text-white">{formatPrice(l.lineTotal)}</p>
@@ -336,9 +345,9 @@ export default function CartDrawer() {
                         max={shop.maxQuantityPerLine}
                         onIncrement={() => cart.increment(l.key)}
                         onDecrement={() => cart.decrement(l.key)}
-                        label={l.name}
+                        label={lineLabels(l, lang).name}
                       />
-                      <span className="text-xs text-white/40 tabular-nums">{formatPrice(l.unitPrice)} c/u</span>
+                      <span className="text-xs text-white/40 tabular-nums">{formatPrice(l.unitPrice)} {t.common.each}</span>
                     </div>
                   </li>
                 ))}
@@ -347,12 +356,12 @@ export default function CartDrawer() {
               <div className="space-y-6 border-t border-white/5 bg-brand-black/30 px-5 py-6">
                 {/* Modalidad */}
                 <div>
-                  <p className="mb-2 text-xs font-bold uppercase tracking-widest text-brand-muted">¿Cómo lo quieres?</p>
-                  <div role="radiogroup" aria-label="Modalidad del pedido" className={cn("grid gap-1 rounded-full border border-white/10 bg-brand-black p-1.5", shippingConfig.enabled ? "grid-cols-3" : "grid-cols-2")}>
+                  <p className="mb-2 text-xs font-bold uppercase tracking-widest text-brand-muted">{t.cart.howTitle}</p>
+                  <div role="radiogroup" aria-label={t.cart.modeLabel} className={cn("grid gap-1 rounded-full border border-white/10 bg-brand-black p-1.5", shippingConfig.enabled ? "grid-cols-3" : "grid-cols-2")}>
                     {([
-                      { id: "pickup", label: "Pickup", Icon: Store },
-                      { id: "delivery", label: "Delivery", Icon: Bike },
-                      { id: "shipping", label: "Envío USA", Icon: Truck },
+                      { id: "pickup", label: t.cart.modes.pickup, Icon: Store },
+                      { id: "delivery", label: t.cart.modes.delivery, Icon: Bike },
+                      { id: "shipping", label: t.cart.modes.shipping, Icon: Truck },
                     ] as const)
                       .filter((o) => o.id === "pickup" || (o.id === "delivery" ? shop.delivery.enabled : shippingConfig.enabled))
                       .map(({ id, label, Icon }) => (
@@ -376,10 +385,10 @@ export default function CartDrawer() {
                 {/* Pickup: sede */}
                 {mode === "pickup" ? (
                   <div>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-widest text-brand-muted">Sede en Orlando</p>
-                    <div role="radiogroup" aria-label="Sede para recoger" id="checkout-location" tabIndex={-1} className="grid gap-2">
+                    <p className="mb-2 text-xs font-bold uppercase tracking-widest text-brand-muted">{t.cart.pickupTitle}</p>
+                    <div role="radiogroup" aria-label={t.cart.pickupLabel} id="checkout-location" tabIndex={-1} className="grid gap-2">
                       {locations.map((loc) => {
-                        const st = now ? getOpenStatus(loc.hours, now) : null;
+                        const st = now ? getOpenStatus(loc.hours, now, lang) : null;
                         const on = loc.id === locationId;
                         return (
                           <button
@@ -397,7 +406,7 @@ export default function CartDrawer() {
                               {on && <span className="h-2.5 w-2.5 rounded-full bg-brand-orange" />}
                             </span>
                             <span className="min-w-0">
-                              <span className="block font-bold text-white">{loc.name}</span>
+                              <span className="block font-bold text-white">{tr(loc.name)}</span>
                               <span className="mt-0.5 flex gap-1 text-xs text-brand-muted">
                                 <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {fullAddress(loc)}
                               </span>
@@ -415,35 +424,34 @@ export default function CartDrawer() {
                     {locationStatus && !locationStatus.isOpen && (
                       <p className="mt-3 flex gap-2 rounded-xl bg-amber-500/10 px-3 py-2.5 text-xs text-amber-300">
                         <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        Esta sede está cerrada ahora. Puedes enviar el pedido y te lo confirmamos por WhatsApp cuando abra.
+                        {t.cart.closedWarning}
                       </p>
                     )}
                   </div>
                 ) : mode === "shipping" ? (
                   <div className="space-y-3">
-                    <p className="text-xs font-bold uppercase tracking-widest text-brand-muted">Envío nacional de salsas</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-brand-muted">{t.cart.shippingTitle}</p>
                     {nonShippableLines.length > 0 && (
                       <div className="rounded-xl bg-amber-500/10 px-3 py-3 text-xs text-amber-300">
                         <p className="flex gap-2">
                           <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                           <span>
-                            {nonShippableLines.map((l) => l.name).join(", ")} {nonShippableLines.length === 1 ? "no se puede" : "no se pueden"} enviar por
-                            paquetería. Solo enviamos salsas en frasco.
+                            {t.cart.notShippable(nonShippableLines.map((l) => lineLabels(l, lang).name).join(", "), nonShippableLines.length === 1)}
                           </span>
                         </p>
                         <div className="mt-2 flex flex-wrap gap-2 pl-6">
                           <button type="button" onClick={removeNonShippable} className="rounded-full bg-amber-400 px-3 py-1.5 font-bold uppercase tracking-wide text-black hover:bg-amber-300">
-                            Quitarlos del carrito
+                            {t.cart.removeThem}
                           </button>
                           <button type="button" onClick={() => setMode("pickup")} className="rounded-full border border-amber-400/50 px-3 py-1.5 font-bold uppercase tracking-wide hover:bg-amber-400/10">
-                            Mejor Pickup
+                            {t.cart.preferPickup}
                           </button>
                         </div>
                       </div>
                     )}
                     {shippableLines.length === 0 && (
                       <a href="#salsas" onClick={closeCart} className="block rounded-xl border border-dashed border-brand-orange/40 px-3 py-3 text-center text-sm font-semibold text-brand-orange hover:bg-brand-orange/5">
-                        Ver salsas en frasco para enviar →
+                        {t.cart.seeJars}
                       </a>
                     )}
                     <ShippingCalculator variant="compact" idPrefix="cart-ship" errors={{ address: errors.address, city: errors.city, state: errors.state, zip: errors.zip }} />
@@ -451,20 +459,20 @@ export default function CartDrawer() {
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    <Field id="checkout-address" label="Dirección de entrega" error={errors.address}>
+                    <Field id="checkout-address" label={t.cart.deliveryAddress} error={errors.address}>
                       <input
                         id="checkout-address"
                         value={customer.address}
                         onChange={(e) => { updateCustomer({ address: e.target.value }); setErrors((x) => ({ ...x, address: undefined })); }}
                         autoComplete="street-address"
-                        placeholder="Calle, número, apto, ZIP"
+                        placeholder={t.cart.deliveryAddressPh}
                         aria-invalid={!!errors.address}
                         className={inputCls(!!errors.address)}
                       />
                     </Field>
-                    <p className="text-xs text-brand-muted">{shop.delivery.note}</p>
+                    <p className="text-xs text-brand-muted">{tr(shop.delivery.note)}</p>
                     <p className="text-xs text-white/40">
-                      ¿Prefieres una app?{" "}
+                      {t.cart.preferApp}{" "}
                       {deliveryPlatforms.map((p, i) => (
                         <span key={p.id}>
                           {i > 0 && " · "}
@@ -477,19 +485,19 @@ export default function CartDrawer() {
 
                 {/* Datos del cliente */}
                 <div className="space-y-3">
-                  <p className="text-xs font-bold uppercase tracking-widest text-brand-muted">Tus datos</p>
-                  <Field id="checkout-name" label="Nombre" error={errors.name}>
+                  <p className="text-xs font-bold uppercase tracking-widest text-brand-muted">{t.cart.yourData}</p>
+                  <Field id="checkout-name" label={t.cart.name} error={errors.name}>
                     <input
                       id="checkout-name"
                       value={customer.name}
                       onChange={(e) => { updateCustomer({ name: e.target.value }); setErrors((x) => ({ ...x, name: undefined })); }}
                       autoComplete="name"
-                      placeholder="Tu nombre"
+                      placeholder={t.cart.namePh}
                       aria-invalid={!!errors.name}
                       className={inputCls(!!errors.name)}
                     />
                   </Field>
-                  <Field id="checkout-phone" label="Teléfono / WhatsApp" error={errors.phone}>
+                  <Field id="checkout-phone" label={t.cart.phone} error={errors.phone}>
                     <input
                       id="checkout-phone"
                       type="tel"
@@ -502,7 +510,7 @@ export default function CartDrawer() {
                       className={inputCls(!!errors.phone)}
                     />
                   </Field>
-                  <Field id="checkout-email" label="Correo" optional error={errors.email}>
+                  <Field id="checkout-email" label={t.cart.email} optional error={errors.email}>
                     <input
                       id="checkout-email"
                       type="email"
@@ -515,14 +523,14 @@ export default function CartDrawer() {
                       className={inputCls(!!errors.email)}
                     />
                   </Field>
-                  <Field id="checkout-notes" label="Notas del pedido" optional>
+                  <Field id="checkout-notes" label={t.cart.notes} optional>
                     <textarea
                       id="checkout-notes"
                       rows={2}
                       maxLength={500}
                       value={customer.notes}
                       onChange={(e) => updateCustomer({ notes: e.target.value })}
-                      placeholder={mode === "delivery" ? "Ej: portón negro, timbre no funciona" : mode === "shipping" ? "Ej: es un regalo, dejar en recepción" : "Ej: llego en 20 minutos"}
+                      placeholder={t.cart.notesPh[mode]}
                       className="w-full resize-none rounded-xl border border-white/10 bg-brand-black px-4 py-3 text-base text-white placeholder:text-white/30 focus:border-brand-orange focus:outline-none"
                     />
                   </Field>
@@ -545,29 +553,29 @@ export default function CartDrawer() {
             <footer className="shrink-0 border-t border-white/10 bg-brand-black px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
               <dl className="space-y-1 text-sm">
                 <div className="flex justify-between text-brand-muted">
-                  <dt>Subtotal</dt>
+                  <dt>{t.cart.subtotal}</dt>
                   <dd className="tabular-nums">{formatPrice(totals.subtotal)}</dd>
                 </div>
                 <div className="flex justify-between text-brand-muted">
-                  <dt>{totals.taxRate > 0 ? shop.taxLabel : "Impuesto (no aplica fuera de FL)"}</dt>
+                  <dt>{totals.taxRate > 0 ? t.cart.taxFl((totals.taxRate * 100).toFixed(1)) : t.cart.taxNone}</dt>
                   <dd className="tabular-nums">{formatPrice(totals.tax)}</dd>
                 </div>
                 {mode === "shipping" && (
                   <div className="flex justify-between text-brand-muted">
-                    <dt>Envío</dt>
+                    <dt>{t.cart.shippingFee}</dt>
                     <dd className="tabular-nums">
-                      {shippingQuote ? (shippingQuote.fee === 0 ? <span className="font-bold text-emerald-400">GRATIS</span> : formatPrice(shippingQuote.fee)) : "Calcula el envío"}
+                      {shippingQuote ? (shippingQuote.fee === 0 ? <span className="font-bold text-emerald-400">{t.cart.free}</span> : formatPrice(shippingQuote.fee)) : t.cart.calcShipping}
                     </dd>
                   </div>
                 )}
                 {mode === "delivery" && (
                   <div className="flex justify-between text-brand-muted">
-                    <dt>Domicilio</dt>
-                    <dd className="tabular-nums">{totals.deliveryFee > 0 ? formatPrice(totals.deliveryFee) : "Por confirmar"}</dd>
+                    <dt>{t.cart.deliveryFee}</dt>
+                    <dd className="tabular-nums">{totals.deliveryFee > 0 ? formatPrice(totals.deliveryFee) : t.cart.toConfirm}</dd>
                   </div>
                 )}
                 <div className="flex items-baseline justify-between pt-1">
-                  <dt className="font-display text-2xl uppercase tracking-wide text-white">Total</dt>
+                  <dt className="font-display text-2xl uppercase tracking-wide text-white">{t.cart.total}</dt>
                   <dd className="font-display text-3xl tabular-nums text-brand-orange">{formatPrice(totals.total)}</dd>
                 </div>
               </dl>
@@ -582,22 +590,22 @@ export default function CartDrawer() {
                 type="button"
                 onClick={confirmOrder}
                 disabled={submitting}
-                className="mt-4 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-brand-orange font-bold uppercase tracking-wide text-black shadow-[0_8px_30px_-8px_rgba(249,115,22,0.6)] transition-all hover:bg-brand-orange-dark active:scale-[0.98] disabled:opacity-60"
+                className="mt-4 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-brand-orange font-bold uppercase tracking-wide text-black shadow-[0_8px_30px_-8px_rgba(255,140,26,0.55)] transition-all hover:bg-brand-orange-dark active:scale-[0.98] disabled:opacity-60"
               >
                 {submitting ? (
                   <>
-                    <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> Enviando pedido…
+                    <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> {t.cart.sending}
                   </>
                 ) : (
                   <>
-                    <WhatsAppIcon className="h-5 w-5" /> Confirmar pedido
+                    <WhatsAppIcon className="h-5 w-5" /> {t.cart.confirm}
                   </>
                 )}
               </button>
               <p className="mt-2 text-center text-[11px] leading-snug text-white/40">
                 {mode === "shipping"
-                  ? `Se abrirá WhatsApp con tu pedido. ${shippingConfig.paymentNote}`
-                  : "Se abrirá WhatsApp con tu pedido para el restaurante. Pagas al recoger o al recibir."}
+                  ? t.cart.footNoteShipping(tr(shippingConfig.paymentNote))
+                  : t.cart.footNote}
               </p>
             </footer>
           </>
@@ -606,4 +614,3 @@ export default function CartDrawer() {
     </div>
   );
 }
-
