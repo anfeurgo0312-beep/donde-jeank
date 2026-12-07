@@ -168,6 +168,9 @@ const es = {
     next: "Reseña siguiente",
     goTo: (i: number) => `Ir a la reseña ${i}`,
     write: "Déjanos tu reseña en Google",
+    readMore: "Leer más",
+    readLess: "Leer menos",
+    verified: "Reseña de Google",
   },
   club: {
     eyebrow: "Plan de fidelización",
@@ -442,6 +445,9 @@ const en: Dictionary = {
     next: "Next review",
     goTo: (i) => `Go to review ${i}`,
     write: "Leave us a Google review",
+    readMore: "Read more",
+    readLess: "Show less",
+    verified: "Google review",
   },
   club: {
     eyebrow: "Loyalty program",
@@ -553,3 +559,4 @@ const en: Dictionary = {
 };
 
 export const dictionaries: Record<"es" | "en", Dictionary> = { es, en };
+
