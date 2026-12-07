@@ -28,7 +28,7 @@ export default function Logo({
         height={449}
         priority
         className={cn(
-          "w-auto shrink-0 origin-bottom drop-shadow-[0_2px_8px_rgba(255,140,26,0.35)] motion-safe:group-hover/logo:animate-wiggle",
+          "w-auto shrink-0 origin-bottom drop-shadow-glow motion-safe:group-hover/logo:animate-wiggle",
           h,
         )}
       />

@@ -5,7 +5,7 @@ type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-brand-orange text-black hover:bg-brand-orange-dark shadow-[0_8px_30px_-8px_rgba(255,140,26,0.55)]",
+    "bg-brand-orange text-black hover:bg-brand-orange-dark shadow-glow",
   outline: "border border-white/20 text-white hover:border-brand-orange hover:text-brand-orange",
   ghost: "text-brand-muted hover:text-white",
   whatsapp: "bg-[#25D366] text-black hover:bg-[#1FB855]",

@@ -227,7 +227,7 @@ export default function ShippingCalculator({ variant = "full", idPrefix, errors 
             <button
               type="button"
               onClick={orderWithShipping}
-              className="mt-5 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-brand-orange font-bold uppercase tracking-wide text-black shadow-[0_8px_30px_-8px_rgba(255,140,26,0.55)] transition-all hover:bg-brand-orange-dark active:scale-[0.98]"
+              className="mt-5 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-brand-orange font-bold uppercase tracking-wide text-black shadow-glow transition-all hover:bg-brand-orange-dark active:scale-[0.98]"
             >
               <Truck className="h-5 w-5" aria-hidden="true" /> {S.orderWith(shippingQuote.state)}
             </button>

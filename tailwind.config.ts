@@ -16,10 +16,10 @@ const config: Config = {
           elevated: "#1C1C1C",
           border: "#262626",
           muted: "#D4D4D8",
-          // Naranja de marca (tono del menú impreso, sin tendencia a rojo)
-          orange: "#FF8C1A",
-          "orange-dark": "#F27B00",
-          "orange-light": "#FFB347",
+          // Naranja de marca: el de los empaques oficiales (intenso y cálido)
+          orange: "#FF5500",
+          "orange-dark": "#E64A00", // hover / presionado
+          "orange-light": "#FF7A33", // inicio del gradiente
           red: "#DC2626",
           // Guiños de bandera (uso sutil)
           "co-yellow": "#FCD116",
@@ -29,13 +29,23 @@ const config: Config = {
       },
       fontFamily: {
         display: ["var(--font-display)", "Impact", "sans-serif"],
+        // Trazo de pincel "Fast Food": SOLO para acentos (ver .title-accent en globals.css)
+        brush: ["var(--font-brush)", "cursive"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+      },
+      // Brillo naranja de marca (botones, logo) en un solo lugar
+      boxShadow: {
+        glow: "0 8px 30px -8px rgba(255, 85, 0, 0.55)",
+      },
+      dropShadow: {
+        glow: "0 2px 8px rgba(255, 85, 0, 0.35)",
+        "glow-lg": "0 10px 40px rgba(255, 85, 0, 0.25)",
       },
       backgroundImage: {
         "grain":
           "radial-gradient(rgba(255,255,255,0.04) 1px, transparent 1px)",
         "fire":
-          "linear-gradient(135deg, #FFB347 0%, #FF8C1A 50%, #F57C00 100%)",
+          "linear-gradient(135deg, #FF7A33 0%, #FF5500 55%, #E64A00 100%)",
       },
       keyframes: {
         "pulse-dot": {

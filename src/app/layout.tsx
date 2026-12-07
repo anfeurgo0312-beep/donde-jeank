@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bebas_Neue, Inter } from "next/font/google";
+import { Bebas_Neue, Inter, Permanent_Marker } from "next/font/google";
 import { brand, contact, locations, socials } from "@/data/restaurant";
 import { tx } from "@/lib/i18n";
 import { LanguageProvider } from "@/i18n/LanguageContext";
@@ -12,6 +12,14 @@ const display = Bebas_Neue({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-display",
+  display: "swap",
+});
+
+/** Brush / marcador "Fast Food": solo para acentos en títulos (clase .title-accent) */
+const brush = Permanent_Marker({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-brush",
   display: "swap",
 });
 
@@ -68,7 +76,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${display.variable} ${sans.variable}`}>
+    <html lang="es" className={`${display.variable} ${sans.variable} ${brush.variable}`}>
       <body>
         <script
           type="application/ld+json"

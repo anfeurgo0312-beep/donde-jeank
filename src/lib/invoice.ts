@@ -15,7 +15,7 @@ import { tx } from "@/lib/i18n";
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
-const ORANGE = "#FF8C1A";
+const ORANGE = "#FF5500"; // naranja de marca (mismo que tailwind brand.orange)
 const BLACK = "#0A0A0A";
 const MUTED = "#6B7280";
 const BORDER = "#E5E7EB";
@@ -79,7 +79,7 @@ export function buildInvoiceHtml(o: OrderSummary) {
             </td>
           </tr></table>
         </td></tr>
-        <tr><td style="height:4px;background:linear-gradient(90deg,#FFB347,#F57C00);background-color:${ORANGE};"></td></tr>
+        <tr><td style="height:4px;background:linear-gradient(90deg,#FF7A33,#E64A00);background-color:${ORANGE};"></td></tr>
 
         <!-- Modalidad -->
         <tr><td style="padding:24px 28px 8px;">

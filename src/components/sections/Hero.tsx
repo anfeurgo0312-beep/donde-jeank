@@ -40,13 +40,15 @@ export default function Hero() {
               height={558}
               priority
               sizes="(min-width: 1024px) 560px, 90vw"
-              className="h-auto w-full max-w-[34rem] drop-shadow-[0_10px_40px_rgba(255,140,26,0.25)] motion-safe:animate-float"
+              className="h-auto w-full max-w-[34rem] drop-shadow-glow-lg motion-safe:animate-float"
             />
           </h1>
 
-          <p className="mt-8 max-w-lg text-lg text-brand-muted sm:text-xl">
-            <strong className="font-semibold text-white">{tr(brand.tagline)}.</strong> {t.hero.lead}
+          {/* Slogan con trazo de pincel "Fast Food" (acento de marca) */}
+          <p className="mt-8 text-3xl sm:text-4xl">
+            <span className="title-accent">{tr(brand.tagline)}</span>
           </p>
+          <p className="mt-4 max-w-lg text-lg text-brand-muted sm:text-xl">{t.hero.lead}</p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             {deliveryPlatforms.map((p) => (

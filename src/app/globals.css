@@ -29,6 +29,38 @@
   .text-gradient-fire {
     @apply bg-fire bg-clip-text text-transparent;
   }
+
+  /*
+   * Acento "Fast Food" con trazo de pincel.
+   * Se usa SOLO en la palabra destacada de los títulos y en el slogan del Hero
+   * (nunca en párrafos, formularios, botones ni precios).
+   * - .title-accent: úsalo a mano donde quieras el acento.
+   * - Además, la palabra naranja (.text-gradient-fire) de cualquier título h2/h3
+   *   toma este estilo automáticamente.
+   */
+  .title-accent,
+  :is(h2, h3) .text-gradient-fire {
+    @apply bg-fire bg-clip-text text-transparent;
+    display: inline-block;
+    font-family: var(--font-brush), cursive;
+    font-weight: 400;
+    font-size: 0.82em;
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+    /* aire para que el trazo del pincel no se corte con el recorte del gradiente */
+    padding: 0.04em 0.12em 0.1em;
+    margin: -0.04em -0.06em -0.1em;
+    transform: rotate(-2deg);
+    transform-origin: left center;
+    transition: transform 0.25s ease;
+  }
+  /* Detalle al pasar el mouse por el título (solo con mouse real) */
+  @media (hover: hover) {
+    :is(h2, h3):hover .text-gradient-fire,
+    .title-accent:hover {
+      transform: rotate(-4deg) scale(1.04);
+    }
+  }
   .grain {
     background-size: 18px 18px;
   }
