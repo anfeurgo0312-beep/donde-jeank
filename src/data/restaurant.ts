@@ -167,7 +167,7 @@ export const locations: Location[] = [
       state: "FL",
       zip: "32837",
     },
-    phone: contact.phoneDisplay,
+    phone: "9085902303" ,
     whatsapp: WHATSAPP_NUMBER,
     hours: obtHours,
     image: undefined, // TODO: "/images/sede-obt.jpg"
