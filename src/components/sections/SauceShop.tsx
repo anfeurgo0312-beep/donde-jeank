@@ -20,7 +20,8 @@ const tagStyles: Partial<Record<MenuTag, string>> = {
 };
 
 /* ------------------------------------------------------------
- * Tarjeta de salsa: foto, presentación (8 / 16 oz) y agregar
+ * Tarjeta de salsa: foto, presentación (frasco 12 oz) y agregar.
+ * Si algún día hay más de una presentación, aparece el selector automáticamente.
  * ---------------------------------------------------------- */
 function SauceCard({ item }: { item: MenuItem }) {
   const { addItem } = useCart();
@@ -73,7 +74,13 @@ function SauceCard({ item }: { item: MenuItem }) {
         </div>
         <p className="mt-2 flex-1 text-sm leading-relaxed text-brand-muted">{tr(item.description)}</p>
 
-        {sizeGroup && (
+        {sizeGroup && sizeGroup.options.length === 1 && (
+          <p className="mt-4 inline-flex h-11 items-center justify-center rounded-xl border border-brand-orange/40 bg-brand-orange/10 text-sm font-bold text-white">
+            {tr(sizeGroup.options[0].name)}
+          </p>
+        )}
+
+        {sizeGroup && sizeGroup.options.length > 1 && (
           <div role="radiogroup" aria-label={t.sauces.size(name)} className="mt-4 grid grid-cols-2 gap-2">
             {sizeGroup.options.map((opt) => {
               const ref = `${sizeGroup.id}:${opt.id}`;
@@ -181,7 +188,7 @@ export default function SauceShop() {
         </div>
 
         {/* Catálogo */}
-        <div className="mx-auto grid max-w-5xl gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mx-auto grid max-w-3xl gap-5 sm:grid-cols-2">
           {sauceShop.products.map((item) => (
             <SauceCard key={item.id} item={item} />
           ))}

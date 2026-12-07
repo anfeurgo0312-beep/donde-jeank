@@ -575,18 +575,20 @@ export const menu: MenuCategory[] = [
 /* ------------------------------------------------------------
  * 6b. TIENDA DE SALSAS — solo PIÑA y TÁRTARA, con envío a todo EE. UU.
  * También se pueden pedir para Pickup o Delivery.
+ * Presentación ÚNICA: frasco de 12 oz a $11.99.
+ * Es un grupo con una sola opción (se elige sola) para que "Frasco 12 oz"
+ * aparezca en el carrito, el WhatsApp y la factura.
  * weightOz = peso de ENVÍO (frasco + vidrio + protección), no el contenido.
  * ---------------------------------------------------------- */
-const presentacionFrasco = (precio16ozExtra: number): MenuOptionGroup => ({
+export const SAUCE_PRICE = 11.99;
+
+const frasco12oz: MenuOptionGroup = {
   id: "size",
   name: t2("Presentación", "Size"),
   type: "single",
   required: true,
-  options: [
-    { id: "8oz", name: t2("Frasco 8 oz", "8 oz jar"), price: 0, weightOz: 16 },
-    { id: "16oz", name: t2("Frasco 16 oz", "16 oz jar"), price: precio16ozExtra, weightOz: 28 },
-  ],
-});
+  options: [{ id: "12oz", name: t2("Frasco 12 oz", "12 oz jar"), price: 0, weightOz: 22 }],
+};
 
 export const sauceShop = {
   title: t2("Más de 32 años de", "Over 32 years of"),
@@ -624,9 +626,9 @@ export const sauceShop = {
         "Cremosa y suave. La que le da el sabor Jeank a todo.",
         "Creamy and smooth. The one that gives everything the Jeank flavor.",
       ),
-      price: 7.99,
+      price: SAUCE_PRICE,
       tags: ["Original Recipe"],
-      optionGroups: [presentacionFrasco(5.0)],
+      optionGroups: [frasco12oz],
       shippable: true,
       requiresCold: true,
       shopEnabled: true,
@@ -638,26 +640,12 @@ export const sauceShop = {
         "Dulce, espesa y tropical. El secreto mejor guardado del perro colombiano.",
         "Sweet, thick and tropical. The best-kept secret of the Colombian hot dog.",
       ),
-      price: 7.99,
+      price: SAUCE_PRICE,
       tags: ["Original Recipe"],
-      optionGroups: [presentacionFrasco(5.0)],
+      optionGroups: [frasco12oz],
       shippable: true,
       // Si la receta necesita refrigeración, cambia a true para cobrar empaque frío
       requiresCold: false,
-      shopEnabled: true,
-    },
-    {
-      id: "pack-original",
-      name: t2("Pack Original", "Original Pack"),
-      description: t2(
-        "Tártara + Piña en frasco de 16 oz. Las dos de la receta de 1994, juntas.",
-        "Tartara + Pineapple in 16 oz jars. Both 1994-recipe sauces, together.",
-      ),
-      price: 23.99,
-      tags: ["Popular"],
-      weightOz: 56,
-      shippable: true,
-      requiresCold: true,
       shopEnabled: true,
     },
   ] satisfies MenuItem[] as MenuItem[],

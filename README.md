@@ -128,7 +128,7 @@ Instrucciones paso a paso en el comentario **"PUNTO DE EXTENSIÓN: STRIPE CHECKO
 Sección `#salsas` (`src/components/sections/SauceShop.tsx`), con enlace en la navegación:
 
 1. **Historia**: textos en `sauceShop.story` (`src/data/restaurant.ts`).
-2. **Catálogo**: `sauceShop.products`, frascos de 8 y 16 oz y el Pack Original. Se pueden pedir con **Envío USA**, Pickup o Delivery.
+2. **Catálogo**: `sauceShop.products`, Salsa Tártara y Salsa de Piña, solo en frasco de **12 oz a $11.99** (`SAUCE_PRICE`). Se pueden pedir con **Envío USA**, Pickup o Delivery.
 3. **Cotizador**: dirección, ciudad, estado y ZIP → `POST /api/shipping/quote`. Muestra subtotal de salsas + envío + impuesto + total, y el botón *Pedir con envío* abre el carrito en el modo **Envío USA**.
 
 ### Reglas de envío (`shippingConfig`)
@@ -165,7 +165,7 @@ Reemplaza `quoteShipping` en `/api/shipping/quote` y `/api/orders` por Shippo, E
 8 categorías: Hamburguesas · Choriburgers · Hamburguesas Gourmet · Desgranados · Salchipapas · Perros · Papas Locas · Tunea tu Burger.
 - "Tunea tu burger" funciona como categoría y como selector de adiciones dentro de cada hamburguesa.
 - Nota del menú (`menuNote`): todos los productos incluyen salsa de piña y tártara (las únicas salsas).
-- Tienda de salsas: solo Tártara, Piña y el Pack de ambas.
+- Tienda de salsas: solo Tártara y Piña, frasco de 12 oz a $11.99.
 
 ### Logos
 Originales en `public/images/logo1.jpeg … logo4.jpeg`. Versiones recortadas y con fondo transparente en `public/images/brand/` (cara, wordmark, wordmark con bandera, sello, logo completo). Favicon: `src/app/icon.png`.
