@@ -269,6 +269,11 @@ export interface Review {
   rating: 1 | 2 | 3 | 4 | 5;
   text: string;
   source: "Google" | "Instagram" | "TikTok" | "Yelp";
+  /** Antigüedad tal como la muestra Google (ej. t2("Hace 2 meses", "2 months ago")) */
+  timeAgo?: Text;
+  /** Idioma en que el cliente escribió la reseña (se muestra sin traducir) */
+  lang?: Lang;
   /** true mientras sea texto de ejemplo; mostrar etiqueta "Ejemplo" */
   isPlaceholder?: boolean;
 }
+
