@@ -30,16 +30,46 @@ function Stars({ rating, size = "h-4 w-4" }: { rating: number; size?: string }) 
 /* ------------------------------------------------------------
  * Tarjeta de reseña (mismo estilo que antes)
  * ---------------------------------------------------------- */
+/** Reseñas más largas que esto se recortan a 6 líneas con "Leer más" */
+const LONG_REVIEW = 260;
+
 function ReviewCard({ review }: { review: Review }) {
-  const { t } = useLanguage();
+  const { t, tr } = useLanguage();
+  const [expanded, setExpanded] = useState(false);
+  const isLong = review.text.length > LONG_REVIEW;
+  const initial = review.author.trim().charAt(0).toUpperCase();
+
   return (
     <figure className="relative flex h-full flex-col rounded-3xl border border-white/10 bg-brand-surface p-7">
       <Quote className="absolute right-6 top-6 h-10 w-10 text-brand-orange/20" aria-hidden="true" />
       <Stars rating={review.rating} />
-      <blockquote className="mt-4 flex-1 text-brand-muted">“{review.text}”</blockquote>
+
+      {/* Texto original del cliente, en su idioma (lang ayuda a los lectores de pantalla) */}
+      <blockquote lang={review.lang} className="mt-4 flex-1 text-brand-muted">
+        <p className={cn("whitespace-pre-line", isLong && !expanded && "line-clamp-6")}>“{review.text}”</p>
+        {isLong && (
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            className="mt-2 text-sm font-bold text-brand-orange hover:underline"
+          >
+            {expanded ? t.reviews.readLess : t.reviews.readMore}
+          </button>
+        )}
+      </blockquote>
+
       <figcaption className="mt-6 flex items-center justify-between gap-3 text-sm">
-        <span className="font-bold text-white">{review.author}</span>
-        <span className="flex shrink-0 items-center gap-2 text-xs text-white/40">
+        <span className="flex min-w-0 items-center gap-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-orange/15 font-display text-xl text-brand-orange" aria-hidden="true">
+            {initial}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate font-bold text-white">{review.author}</span>
+            {review.timeAgo && <span className="block text-xs text-white/40">{tr(review.timeAgo)}</span>}
+          </span>
+        </span>
+        <span className="flex shrink-0 items-center gap-2 text-xs text-white/40" title={t.reviews.verified}>
           {review.isPlaceholder && (
             <span className="rounded bg-white/10 px-1.5 py-0.5 font-bold uppercase tracking-wider text-white/60">{t.common.example}</span>
           )}
@@ -253,3 +283,4 @@ export default function Reviews() {
     </section>
   );
 }
+
