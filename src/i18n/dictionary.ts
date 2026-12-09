@@ -134,6 +134,9 @@ const es = {
     whatsappMsg: (name: string) => `¡Hola! Quiero hacer un pedido en ${name} 🍔`,
     directions: "Cómo llegar",
     today: "Hoy",
+    photos: "Fotos",
+    mapTab: "Mapa",
+    viewPhoto: (n: number, total: number) => `Ver foto ${n} de ${total}`,
   },
   story: {
     eyebrow: "Nuestra historia",
@@ -452,6 +455,9 @@ const en: Dictionary = {
     whatsappMsg: (name) => `Hi! I'd like to place an order at ${name} 🍔`,
     directions: "Get directions",
     today: "Today",
+    photos: "Photos",
+    mapTab: "Map",
+    viewPhoto: (n, total) => `View photo ${n} of ${total}`,
   },
   story: {
     eyebrow: "Our story",

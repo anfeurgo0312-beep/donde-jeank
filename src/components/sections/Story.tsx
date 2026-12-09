@@ -5,6 +5,8 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
 import { SealMark } from "@/components/ui/Logo";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { focusClass, sectionPhotos } from "@/data/images";
+import { cn } from "@/lib/utils";
 
 export default function Story() {
   const { t, tr } = useLanguage();
@@ -16,19 +18,22 @@ export default function Story() {
         {/* Collage de fotos */}
         <div className="relative order-2 lg:order-1">
           <ImagePlaceholder
-            src={story.images.main}
+            src={sectionPhotos.storyMain?.src ?? story.images.main}
             label={t.story.photoTeam}
-            alt={t.story.photoTeamAlt}
-            className="aspect-[4/5] w-[85%] border border-white/10"
+            alt={sectionPhotos.storyMain?.alt ? tr(sectionPhotos.storyMain.alt) : t.story.photoTeamAlt}
+            className={cn("aspect-[4/5] w-[85%] border border-white/10", focusClass[sectionPhotos.storyMain?.focus ?? "center"])}
             sizes="(min-width: 1024px) 40vw, 85vw"
           />
-          <ImagePlaceholder
-            src={story.images.secondary}
-            label={t.story.photoTruck}
-            alt={t.story.photoTruckAlt}
-            className="absolute -bottom-8 right-0 aspect-square w-[50%] border-4 border-brand-black shadow-2xl"
-            sizes="(min-width: 1024px) 20vw, 50vw"
-          />
+          {/* Foto secundaria superpuesta (el contenedor absoluto evita choque con el "relative" interno) */}
+          <div className="absolute -bottom-8 right-0 aspect-square w-[50%]">
+            <ImagePlaceholder
+              src={sectionPhotos.storySecondary?.src ?? story.images.secondary}
+              label={t.story.photoTruck}
+              alt={sectionPhotos.storySecondary?.alt ? tr(sectionPhotos.storySecondary.alt) : t.story.photoTruckAlt}
+              className={cn("h-full w-full border-4 border-brand-black shadow-2xl", focusClass[sectionPhotos.storySecondary?.focus ?? "center"])}
+              sizes="(min-width: 1024px) 20vw, 50vw"
+            />
+          </div>
           {/* Sello oficial: entra "estampado" y se balancea suave */}
           <div className="absolute -top-8 right-0 w-32 rounded-full bg-brand-black/90 p-1.5 shadow-2xl ring-2 ring-brand-orange/70 motion-safe:animate-stamp-in sm:right-6 sm:w-40">
             <SealMark animate="sway" className="w-full" sizes="160px" />
