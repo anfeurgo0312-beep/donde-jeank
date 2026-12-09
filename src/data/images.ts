@@ -150,6 +150,13 @@ export const sectionPhotos = {
   } as Photo,
 };
 
+/**
+ * Foto principal del Hero (en orden de preferencia).
+ * Cuando subas public/images/hero.jpg se usa sola; mientras no exista,
+ * se muestra automáticamente la siguiente de la lista.
+ */
+export const heroPhotos: string[] = ["/images/hero.jpg", IMG.salchipapaBarrio, IMG.hamburguesa4x4];
+
 /** Fotos de cada sede (id de la sede → galería; la primera es la principal) */
 export const locationPhotos: Record<string, Photo[]> = {
   obt: [

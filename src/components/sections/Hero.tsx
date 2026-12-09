@@ -5,7 +5,8 @@ import { MapPin, Star } from "lucide-react";
 import { brand, deliveryPlatforms, googleReviews } from "@/data/restaurant";
 import { useLanguage } from "@/i18n/LanguageContext";
 import ButtonLink from "@/components/ui/Button";
-import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
+import FallbackImage from "@/components/ui/FallbackImage";
+import { heroPhotos } from "@/data/images";
 import { FaceMark, SealMark } from "@/components/ui/Logo";
 
 export default function Hero() {
@@ -78,14 +79,10 @@ export default function Hero() {
         {/* Imagen hero + sello */}
         <div className="relative">
           <div className="absolute -inset-3 rotate-2 rounded-[2rem] bg-fire opacity-80" aria-hidden="true" />
-          <ImagePlaceholder
-            label={t.hero.photoLabel}
-            alt={t.hero.photoAlt}
-            className="relative aspect-[4/5] -rotate-1 rounded-[1.75rem] border border-white/10 sm:aspect-square lg:aspect-[4/5]"
-            priority
-            sizes="(min-width: 1024px) 40vw, 100vw"
-            // src="/images/hero.jpg"
-          />
+          {/* Foto real: /images/hero.jpg con respaldo automático (src/data/images.ts → heroPhotos) */}
+          <div className="relative aspect-[4/5] -rotate-1 overflow-hidden rounded-[1.75rem] border border-white/10 bg-brand-surface sm:aspect-square lg:aspect-[4/5]">
+            <FallbackImage sources={heroPhotos} alt={t.hero.photoAlt} priority sizes="(min-width: 1024px) 40vw, 100vw" />
+          </div>
           {/* Sello oficial que se balancea */}
           <div className="absolute -right-3 -top-6 w-28 rounded-full bg-brand-black/85 p-1.5 shadow-2xl ring-2 ring-brand-orange/60 backdrop-blur sm:-right-6 sm:w-36">
             <SealMark animate="sway" className="w-full" sizes="144px" />
