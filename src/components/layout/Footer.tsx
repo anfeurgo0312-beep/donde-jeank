@@ -2,6 +2,7 @@
 
 import { MapPin, Phone } from "lucide-react";
 import { brand, contact, locations, loyaltyProgram, navLinks, socials } from "@/data/restaurant";
+import { phoneForLocation } from "@/data/phones";
 import { summarizeHours } from "@/lib/hours";
 import { fullAddress, mapsDirectionsUrl } from "@/lib/utils";
 import { InstagramIcon, TikTokIcon, WhatsAppIcon, YouTubeIcon } from "@/components/icons/SocialIcons";
@@ -68,6 +69,10 @@ export default function Footer() {
             >
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-orange" aria-hidden="true" />
               {fullAddress(l)}
+            </a>
+            <a href={phoneForLocation(l.id, l.phone).href} className="mt-2 flex items-center gap-2 text-sm text-brand-muted hover:text-white">
+              <Phone className="h-4 w-4 shrink-0 text-brand-orange" aria-hidden="true" />
+              {phoneForLocation(l.id, l.phone).display}
             </a>
             <dl className="mt-4 space-y-1.5 text-sm">
               {summarizeHours(l.hours, lang).map((g) => (

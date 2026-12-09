@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, Inter, Permanent_Marker } from "next/font/google";
-import { brand, contact, locations, socials } from "@/data/restaurant";
+import { brand, locations, socials } from "@/data/restaurant";
+import { phoneForLocation } from "@/data/phones";
 import { tx } from "@/lib/i18n";
 import { LanguageProvider } from "@/i18n/LanguageContext";
 import { CartProvider } from "@/context/CartContext";
@@ -61,7 +62,7 @@ const jsonLd = {
     "@type": "Restaurant",
     name: `${brand.fullName} — ${tx(l.name, "es")}`,
     servesCuisine: ["Colombian", "Fast Food"],
-    telephone: contact.phoneHref.replace("tel:", ""),
+    telephone: phoneForLocation(l.id, l.phone).href.replace("tel:", ""),
     address: {
       "@type": "PostalAddress",
       streetAddress: l.address.street,

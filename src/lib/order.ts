@@ -97,10 +97,11 @@ export function buildWhatsAppMessage(o: OrderSummary) {
     if (o.shipping) lines.push(`   ↳ ${shippingDetail(o)}`);
   }
   lines.push(`*TOTAL: ${usd(o.totals.total)}*`);
+  if (o.payment) lines.push(`✅ *PAGADO CON TARJETA (Stripe): ${usd(o.payment.amount)}*`);
 
   if (o.customer.notes) lines.push("", `*Notas:* ${o.customer.notes}`);
-  if (o.mode === "shipping") lines.push("", `💳 ${tx(shippingConfig.paymentNote, "es")}`);
-  lines.push("", "Por favor confírmenme el pedido. ¡Gracias! 🙌");
+  if (o.mode === "shipping" && !o.payment) lines.push("", `💳 ${tx(shippingConfig.paymentNote, "es")}`);
+  lines.push("", o.payment ? "Ya pagué en línea. ¡Gracias! 🙌" : "Por favor confírmenme el pedido. ¡Gracias! 🙌");
 
   return lines.join("\n");
 }

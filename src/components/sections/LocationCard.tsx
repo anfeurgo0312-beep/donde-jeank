@@ -2,7 +2,7 @@
 
 import { MapPin, Navigation, Phone, Store, Truck } from "lucide-react";
 import type { Location } from "@/types";
-import { contact } from "@/data/restaurant";
+import { phoneForLocation } from "@/data/phones";
 import { fullAddress, mapsDirectionsUrl, mapsEmbedUrl } from "@/lib/utils";
 import { WhatsAppIcon } from "@/components/icons/SocialIcons";
 import ButtonLink from "@/components/ui/Button";
@@ -14,6 +14,8 @@ export default function LocationCard({ location }: { location: Location }) {
   const { t, tr } = useLanguage();
   const name = tr(location.name);
   const TypeIcon = location.type === "food-truck" ? Truck : Store;
+  // Teléfono propio de cada sede (src/data/phones.ts)
+  const phone = phoneForLocation(location.id, location.phone);
 
   return (
     <article className="flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-brand-surface">
@@ -45,8 +47,8 @@ export default function LocationCard({ location }: { location: Location }) {
           </li>
           <li className="flex gap-3">
             <Phone className="mt-0.5 h-5 w-5 shrink-0 text-brand-orange" aria-hidden="true" />
-            <a href={contact.phoneHref} className="hover:text-white">
-              {location.phone}
+            <a href={phone.href} className="hover:text-white">
+              {phone.display}
             </a>
           </li>
         </ul>

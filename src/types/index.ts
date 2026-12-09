@@ -230,6 +230,35 @@ export interface OrderSummary {
   totals: CartTotals;
   /** Solo en envío nacional */
   shipping?: ShippingQuote;
+  /** Pago en línea confirmado por Stripe */
+  payment?: OrderPayment;
+}
+
+/** Pago con tarjeta confirmado por Stripe Checkout */
+export interface OrderPayment {
+  provider: "stripe";
+  status: "paid";
+  /** Monto cobrado en USD (lo que Stripe confirmó) */
+  amount: number;
+  sessionId: string;
+}
+
+/** Respuesta de POST /api/checkout */
+export interface CheckoutResponse {
+  ok: boolean;
+  /** URL de Stripe Checkout a la que se redirige al cliente */
+  url?: string;
+  orderNumber?: string;
+  error?: string;
+}
+
+/** Respuesta de GET /api/checkout/confirm */
+export interface CheckoutConfirmResponse {
+  ok: boolean;
+  status?: "paid" | "unpaid" | "expired";
+  summary?: OrderSummary;
+  emailSent?: boolean;
+  error?: string;
 }
 
 export interface DeliveryPlatform {
@@ -276,4 +305,3 @@ export interface Review {
   /** true mientras sea texto de ejemplo; mostrar etiqueta "Ejemplo" */
   isPlaceholder?: boolean;
 }
-

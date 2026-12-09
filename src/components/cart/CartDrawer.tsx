@@ -5,7 +5,9 @@ import {
   AlertTriangle,
   Bike,
   CheckCircle2,
+  CreditCard,
   Loader2,
+  Lock,
   Mail,
   MapPin,
   MessageSquarePlus,
@@ -14,7 +16,7 @@ import {
   Truck,
   X,
 } from "lucide-react";
-import type { OrderRequest, OrderResponse, OrderSummary } from "@/types";
+import type { CheckoutResponse, OrderRequest, OrderResponse, OrderSummary } from "@/types";
 import { deliveryPlatforms, locations, shippingConfig, shop } from "@/data/restaurant";
 import { getOpenStatus } from "@/lib/hours";
 import { generateOrderNumber, whatsappOrderUrl } from "@/lib/order";
@@ -121,6 +123,10 @@ export default function CartDrawer() {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState<Success | null>(null);
   const [honeypot, setHoneypot] = useState("");
+  /** Pago: "card" = Stripe Checkout · "later" = paga al recoger / al recibir (pedido por WhatsApp) */
+  const [payMethod, setPayMethod] = useState<"card" | "later">("card");
+  // Los envíos a otros estados siempre se pagan con tarjeta
+  const payment = mode === "shipping" ? "card" : payMethod;
   const panelRef = useRef<HTMLElement>(null);
 
   // Al cerrar después de un pedido exitoso, vuelve al estado normal
@@ -177,6 +183,41 @@ export default function CartDrawer() {
 
     setSubmitting(true);
 
+    const customerData = {
+      name: customer.name.trim(),
+      phone: customer.phone.trim(),
+      email: customer.email.trim(),
+      address: mode === "delivery" || mode === "shipping" ? customer.address.trim() : "",
+      city: mode === "shipping" ? customer.city.trim() : "",
+      state: mode === "shipping" ? customer.state : "",
+      zip: mode === "shipping" ? customer.zip.trim() : "",
+      notes: customer.notes.trim(),
+    };
+    const cartLines = lines.map(({ key, itemId, optionIds, quantity, notes }) => ({ key, itemId, optionIds, quantity, notes }));
+
+    // ---------- Pago con tarjeta: Stripe Checkout ----------
+    if (payment === "card") {
+      const checkoutPayload: OrderRequest = { mode, locationId, customer: customerData, lines: cartLines, website: honeypot, lang };
+      try {
+        const res = await fetch("/api/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(checkoutPayload),
+        });
+        const data = (await res.json().catch(() => null)) as CheckoutResponse | null;
+        if (res.ok && data?.ok && data.url) {
+          // El carrito se vacía en /checkout/success cuando Stripe confirma el pago
+          window.location.assign(data.url);
+          return;
+        }
+        setFormError(data?.error ?? E.generic);
+      } catch {
+        setFormError(E.generic);
+      }
+      setSubmitting(false);
+      return;
+    }
+
     // Se abre la pestaña de WhatsApp YA (en el clic) para que el navegador
     // no la bloquee como popup; luego se le asigna la URL final.
     const waWindow = window.open("", "_blank");
@@ -185,17 +226,8 @@ export default function CartDrawer() {
     const payload: OrderRequest = {
       mode,
       locationId,
-      customer: {
-        name: customer.name.trim(),
-        phone: customer.phone.trim(),
-        email: customer.email.trim(),
-        address: mode === "delivery" || mode === "shipping" ? customer.address.trim() : "",
-        city: mode === "shipping" ? customer.city.trim() : "",
-        state: mode === "shipping" ? customer.state : "",
-        zip: mode === "shipping" ? customer.zip.trim() : "",
-        notes: customer.notes.trim(),
-      },
-      lines: lines.map(({ key, itemId, optionIds, quantity, notes }) => ({ key, itemId, optionIds, quantity, notes })),
+      customer: customerData,
+      lines: cartLines,
       website: honeypot,
       lang,
     };
@@ -546,6 +578,44 @@ export default function CartDrawer() {
                     aria-hidden="true"
                   />
                 </div>
+
+                {/* Método de pago */}
+                <div>
+                  <p className="mb-2 text-xs font-bold uppercase tracking-widest text-brand-muted">{t.cart.payTitle}</p>
+                  {mode === "shipping" ? (
+                    <p className="flex items-center gap-2 rounded-2xl border border-brand-orange bg-brand-orange/10 p-4 text-sm text-white">
+                      <CreditCard className="h-5 w-5 shrink-0 text-brand-orange" aria-hidden="true" />
+                      {t.cart.payShippingCardOnly}
+                    </p>
+                  ) : (
+                    <div role="radiogroup" aria-label={t.cart.payLabel} className="grid grid-cols-2 gap-2">
+                      {([
+                        { id: "card", label: t.cart.payCard, hint: t.cart.payCardHint, Icon: CreditCard },
+                        { id: "later", label: t.cart.payLater, hint: t.cart.payLaterHint, Icon: Store },
+                      ] as const).map(({ id, label, hint, Icon }) => {
+                        const on = payment === id;
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            role="radio"
+                            aria-checked={on}
+                            onClick={() => { setPayMethod(id); setFormError(""); }}
+                            className={cn(
+                              "flex flex-col items-start gap-1 rounded-2xl border p-3 text-left transition-colors",
+                              on ? "border-brand-orange bg-brand-orange/10" : "border-white/10 bg-brand-black hover:border-white/25",
+                            )}
+                          >
+                            <span className="flex items-center gap-1.5 text-sm font-bold text-white">
+                              <Icon className={cn("h-4 w-4 shrink-0", on ? "text-brand-orange" : "text-brand-muted")} aria-hidden="true" /> {label}
+                            </span>
+                            <span className="text-[11px] leading-snug text-brand-muted">{hint}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -594,7 +664,11 @@ export default function CartDrawer() {
               >
                 {submitting ? (
                   <>
-                    <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> {t.cart.sending}
+                    <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> {payment === "card" ? t.cart.redirecting : t.cart.sending}
+                  </>
+                ) : payment === "card" ? (
+                  <>
+                    <Lock className="h-5 w-5" aria-hidden="true" /> {t.cart.payCta(formatPrice(totals.total))}
                   </>
                 ) : (
                   <>
@@ -603,9 +677,11 @@ export default function CartDrawer() {
                 )}
               </button>
               <p className="mt-2 text-center text-[11px] leading-snug text-white/40">
-                {mode === "shipping"
-                  ? t.cart.footNoteShipping(tr(shippingConfig.paymentNote))
-                  : t.cart.footNote}
+                {payment === "card"
+                  ? `${t.cart.footNoteCard}${mode === "delivery" && totals.deliveryFee === 0 ? ` ${t.cart.footNoteCardDelivery}` : ""}`
+                  : mode === "shipping"
+                    ? t.cart.footNoteShipping(tr(shippingConfig.paymentNote))
+                    : t.cart.footNote}
               </p>
             </footer>
           </>

@@ -23,7 +23,7 @@ const BORDER = "#E5E7EB";
 export function buildInvoiceSubject(o: OrderSummary) {
   const where =
     o.mode === "pickup" ? `Pickup ${tx(o.location?.name, "es")}`.trim() : o.mode === "shipping" ? `Envío a ${o.customer.state}` : "Delivery";
-  return `🧾 Pedido ${o.orderNumber} · ${where} · ${usd(o.totals.total)} · ${o.customer.name}`;
+  return `${o.payment ? "✅ PAGADO · " : ""}🧾 Pedido ${o.orderNumber} · ${where} · ${usd(o.totals.total)} · ${o.customer.name}`;
 }
 
 export function buildInvoiceHtml(o: OrderSummary) {
@@ -86,6 +86,7 @@ export function buildInvoiceHtml(o: OrderSummary) {
           <div style="display:inline-block;background:${o.mode === "pickup" ? "#FFF7ED" : o.mode === "shipping" ? "#EFF6FF" : "#FEF2F2"};color:${o.mode === "pickup" ? "#C2410C" : o.mode === "shipping" ? "#1D4ED8" : "#B91C1C"};font-weight:800;font-size:13px;letter-spacing:1px;text-transform:uppercase;padding:6px 12px;border-radius:999px;">
             ${o.mode === "pickup" ? "🏪" : o.mode === "shipping" ? "📦" : "🛵"} ${modeLabel(o.mode)}${o.mode === "pickup" && o.location ? ` · ${esc(tx(o.location.name, "es"))}` : ""}
           </div>
+          ${o.payment ? `<div style="display:inline-block;margin-left:6px;background:#ECFDF5;color:#047857;font-weight:800;font-size:13px;letter-spacing:1px;text-transform:uppercase;padding:6px 12px;border-radius:999px;">✅ Pagado con tarjeta · ${usd(o.payment.amount)}</div>` : ""}
           <div style="font-size:13px;color:${MUTED};margin-top:10px;">${esc(formatOrderDate(o.createdAt))} (hora de Orlando)</div>
         </td></tr>
 
@@ -139,7 +140,9 @@ export function buildInvoiceHtml(o: OrderSummary) {
         <!-- Pie -->
         <tr><td style="background:#F9FAFB;padding:18px 28px;border-top:1px solid ${BORDER};font-size:12px;color:${MUTED};">
           ${brand.fullName} · ${contact.phoneDisplay} · Orlando, FL<br>
-          ${o.mode === "shipping" ? "Pago pendiente: enviar link de pago al cliente por WhatsApp y despachar al confirmar el pago." : "Pago pendiente: se cobra en la sede o al entregar."} Impuesto estimado; el valor final lo define el punto de venta.
+          ${o.payment
+            ? `PAGADO EN LÍNEA con tarjeta (Stripe) · ${usd(o.payment.amount)} · Sesión ${esc(o.payment.sessionId)}.${o.mode === "delivery" && o.totals.deliveryFee === 0 ? " El costo del domicilio se cobra aparte al confirmar la zona." : ""}`
+            : `${o.mode === "shipping" ? "Pago pendiente: enviar link de pago al cliente por WhatsApp y despachar al confirmar el pago." : "Pago pendiente: se cobra en la sede o al entregar."} Impuesto estimado; el valor final lo define el punto de venta.`}
         </td></tr>
       </table>
     </td></tr>
@@ -169,6 +172,7 @@ export function buildInvoiceText(o: OrderSummary) {
     o.mode === "delivery" ? `Domicilio: ${o.totals.deliveryFee > 0 ? usd(o.totals.deliveryFee) : "por confirmar"}` : "",
     o.mode === "shipping" ? `Envío: ${o.totals.shippingFee > 0 ? usd(o.totals.shippingFee) : "GRATIS"} (${shippingDetail(o)})` : "",
     `TOTAL: ${usd(o.totals.total)}`,
+    o.payment ? `PAGADO EN LÍNEA (Stripe): ${usd(o.payment.amount)}` : "PAGO PENDIENTE (en sede / al recibir)",
     o.customer.notes ? `\nNotas: ${o.customer.notes}` : "",
   ];
   return lines.filter((l, i, arr) => l !== "" || arr[i - 1] !== "").join("\n");
