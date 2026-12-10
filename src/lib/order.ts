@@ -18,21 +18,17 @@ function randomCode(length: number) {
 }
 
 /**
- * Número de orden único y fácil de dictar por teléfono.
- * Formato: DJ-2026-1203-K7Q4M  (prefijo-año-mesdía-código de 5 caracteres;
- * ~28 millones de combinaciones por día, prácticamente sin repetidos)
- * Usa la fecha de Orlando para que coincida con el día de trabajo del local.
+ * Número de orden CORTO y fácil de dictar por teléfono: DJ-8A4F2C
+ * (prefijo + 6 caracteres sin 0/O/1/I/L → ~890 millones de combinaciones).
+ * Es el mismo número en la pantalla de confirmación, el correo, WhatsApp y Stripe.
  */
-export function generateOrderNumber(date = new Date()) {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: brand.timezone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
-  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
-  return `${shop.orderPrefix}-${get("year")}-${get("month")}${get("day")}-${randomCode(5)}`;
+export function generateOrderNumber() {
+  return `${shop.orderPrefix}-${randomCode(6)}`;
 }
+
+/** Número corto a partir de un id de Stripe (cs_live_… / pi_…), por si falta el pedido */
+export const shortOrderFromStripeId = (id: string) =>
+  `${shop.orderPrefix}-${id.replace(/[^A-Za-z0-9]/g, "").slice(-6).toUpperCase()}`;
 
 /** "jueves, 3 de diciembre de 2026, 11:50 a. m." en hora de Orlando */
 export function formatOrderDate(iso: string) {
@@ -53,7 +49,7 @@ export const modeLabel = (mode: OrderSummary["mode"]) =>
 export function shippingDetail(o: OrderSummary) {
   if (!o.shipping) return "";
   const s = o.shipping;
-  return `Zona ${s.zone} (${tx(s.zoneLabel, "es")}) · ${s.weightLb} lb · ${etaLabel(s.etaDays)}${s.coldPackFee > 0 ? " · empaque frío" : ""}`;
+  return `${tx(s.zoneLabel, "es")} · tarifa fija ${usd(s.fee)} · ${etaLabel(s.etaDays)}`;
 }
 
 /** Mensaje de WhatsApp para el restaurante (usa *negrita* de WhatsApp). */

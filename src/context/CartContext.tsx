@@ -86,7 +86,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const saved = readStorage<{ lines?: CartLine[]; mode?: OrderMode; locationId?: string }>(shop.storageKey, {});
     // Re-precia contra el catálogo actual: descarta productos eliminados u opciones inválidas
-    const valid = priceLines(Array.isArray(saved.lines) ? saved.lines : []).map(
+    // Ids anteriores de las salsas (…-tartara / …-pina) → ids actuales (salsa-tartara / salsa-pina)
+    const migrated = (Array.isArray(saved.lines) ? saved.lines : []).map((l) => {
+      const legacy = typeof l?.itemId === "string" && /^[a-z]+-(tartara|pina)$/.exec(l.itemId);
+      return legacy && !findItem(l.itemId) ? { ...l, itemId: `salsa-${legacy[1]}`, key: String(l.key ?? "").replace(l.itemId, `salsa-${legacy[1]}`) } : l;
+    });
+    const valid = priceLines(migrated).map(
       ({ key, itemId, optionIds, quantity, notes }) => ({ key, itemId, optionIds, quantity, notes }),
     );
     setRawLines(valid);

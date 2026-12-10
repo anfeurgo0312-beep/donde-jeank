@@ -4,11 +4,11 @@ import { msg } from "@/lib/messages";
 import { buildOrderSummary, parseOrderBody, sendInvoiceEmail } from "@/lib/orderServer";
 
 /**
- * POST /api/orders — pedido SIN pago en línea (paga al recoger / al recibir)
+ * POST /api/orders — pedido SIN pago en línea (pago en persona)
  * ------------------------------------------------------------
  * 1. Valida los datos del cliente y del carrito (src/lib/orderServer.ts).
  * 2. RECALCULA precios, impuesto, envío y total desde el catálogo oficial.
- * 3. Genera el número de orden (DJ-2026-1203-K7Q4M).
+ * 3. Genera el número de orden corto (DJ-8A4F2C).
  * 4. Envía la factura/comanda a djeankusa@gmail.com vía Resend.
  *    → Si RESEND_API_KEY no existe o Resend falla, el pedido IGUAL se
  *      confirma (emailSent: false) y el cliente sigue a WhatsApp.

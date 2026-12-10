@@ -27,7 +27,7 @@ const es = {
   shippingOff: "El envío nacional no está disponible en este momento.",
   notShippable: "Los productos del restaurante no se pueden enviar por paquetería. Quítalos o elige Pickup / Delivery.",
   noZone: "Por ahora no enviamos a ese estado. Escríbenos por WhatsApp.",
-  noSauces: "Agrega al menos una salsa en frasco para cotizar el envío.",
+  noSauces: "Agrega al menos una salsa para cotizar el envío.",
   tooHeavy: (lb: number) => `Tu pedido pesa más de ${lb} lb. Escríbenos por WhatsApp y te cotizamos un envío especial.`,
   quoteFailed: "No pudimos cotizar el envío. Intenta de nuevo.",
 };
@@ -54,7 +54,7 @@ const en: typeof es = {
   shippingOff: "Nationwide shipping isn't available right now.",
   notShippable: "Restaurant items can't be shipped. Remove them or choose Pickup / Delivery.",
   noZone: "We don't ship to that state yet. Message us on WhatsApp.",
-  noSauces: "Add at least one sauce jar to get a shipping quote.",
+  noSauces: "Add at least one sauce to get a shipping quote.",
   tooHeavy: (lb) => `Your order weighs more than ${lb} lb. Message us on WhatsApp for a special shipping quote.`,
   quoteFailed: "We couldn't get a shipping quote. Please try again.",
 };

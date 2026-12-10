@@ -5,10 +5,10 @@
  * ubicación, footer y datos para Google). NO usar números de
  * ejemplo. Si algún día cambian, se editan SOLO aquí.
  *
- *   Sede Local OBT · 12531 S Orange Blossom Trail, Orlando, FL 32837
- *     → se muestra 9085902303 · enlace tel:+19085902303
+ *   Sede Local OBT (local, fast food, deliveries y WhatsApp) · 12531 S Orange Blossom Trail, Orlando, FL 32837
+ *     → se muestra 908-590-2303 · enlace tel:+19085902303 · WhatsApp wa.me/19085902303
  *   Food Truck Goldenrod · 4725 Old Goldenrod Rd, Orlando, FL 32822
- *     → se muestra 551-221-1788 · enlace tel:+15512211788
+ *     → se muestra 551-221-1788 · enlace tel:+15512211788 (SOLO food truck)
  * ============================================================ */
 
 export interface SitePhone {
@@ -19,7 +19,7 @@ export interface SitePhone {
 }
 
 export const locationPhones = {
-  obt: { display: "9085902303", href: "tel:+19085902303" },
+  obt: { display: "908-590-2303", href: "tel:+19085902303" },
   goldenrod: { display: "551-221-1788", href: "tel:+15512211788" },
 } as const satisfies Record<string, SitePhone>;
 

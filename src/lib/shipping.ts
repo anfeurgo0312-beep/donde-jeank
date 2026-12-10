@@ -1,6 +1,6 @@
 /* ============================================================
  * Envío nacional de salsas (lógica pura, cliente + servidor).
- * Fórmula: base de la zona + (libras × tarifa por lb) + empaque frío.
+ * Tarifa FIJA por pedido: Florida $10.99 · resto de EE. UU. $16.99.
  * Las tarifas se editan en `shippingConfig` (src/data/restaurant.ts).
  *
  * ── PUNTO DE EXTENSIÓN: TARIFAS EN VIVO ──────────────────────
@@ -34,7 +34,9 @@ export const ZIP_RE = /^\d{5}(-\d{4})?$/;
 export const isValidState = (code: string) => US_STATES.some(([c]) => c === code.toUpperCase());
 
 export const zoneForState = (state: string) =>
-  shippingConfig.zones.find((z) => z.states.includes(state.toUpperCase()));
+  isValidState(state)
+    ? shippingConfig.zones.find((z) => z.states.includes(state.toUpperCase())) ?? shippingConfig.zones.find((z) => z.states.includes("*"))
+    : undefined;
 
 /** Peso de envío de una línea en onzas (producto base + presentación elegida) × cantidad */
 export function lineWeightOz(line: Pick<CartLine, "itemId" | "optionIds" | "quantity">) {
@@ -84,20 +86,18 @@ export function quoteShipping(lines: PricedLine[], dest: { state: string; zip: s
     return { ok: false, error: m.tooHeavy(shippingConfig.maxWeightLb) };
   }
 
-  const needsCold = shippable.some((l) => findItem(l.itemId)?.requiresCold);
-  const coldPackFee = needsCold ? shippingConfig.coldPackFee : 0;
-  const baseFee = round2(zone.base + weightLb * zone.perLb + coldPackFee);
+  // Tarifa fija por pedido según el estado (no depende del peso)
+  const baseFee = round2(zone.fee);
 
   const sauceSubtotal = shippable.reduce((sum, l) => sum + l.lineTotal, 0);
   const freeShippingApplied =
-    shippingConfig.freeShippingThreshold !== null && zone.zone < 6 && sauceSubtotal >= shippingConfig.freeShippingThreshold;
+    shippingConfig.freeShippingThreshold !== null && sauceSubtotal >= shippingConfig.freeShippingThreshold;
 
   return {
     ok: true,
     quote: {
       fee: freeShippingApplied ? 0 : baseFee,
       baseFee,
-      coldPackFee,
       freeShippingApplied,
       zone: zone.zone,
       zoneLabel: zone.label,
@@ -111,10 +111,9 @@ export function quoteShipping(lines: PricedLine[], dest: { state: string; zip: s
 }
 
 /** Cuánto falta para el envío gratis (null si ya aplica o está desactivado) */
-export function amountToFreeShipping(sauceSubtotal: number, state = "") {
+export function amountToFreeShipping(sauceSubtotal: number) {
   const t = shippingConfig.freeShippingThreshold;
   if (t === null) return null;
-  if (state && zoneForState(state)?.zone === 6) return null;
   const missing = round2(t - sauceSubtotal);
   return missing > 0 ? missing : null;
 }

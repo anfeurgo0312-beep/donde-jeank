@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Bike, Menu, Phone, Stamp, X } from "lucide-react";
-import { contact, loyaltyProgram, navLinks, socials } from "@/data/restaurant";
-import { YouTubeIcon } from "@/components/icons/SocialIcons";
+import { contact, loyaltyProgram, navLinks } from "@/data/restaurant";
 import CartButton from "@/components/cart/CartButton";
 import Logo from "@/components/ui/Logo";
 import ButtonLink from "@/components/ui/Button";
@@ -18,9 +17,8 @@ const DESKTOP_BREAKPOINT = 1280;
  * Qué se ve en la barra según el ancho (para que NADA se parta en dos líneas):
  *   < 640    logo · carrito · ☰
  *   ≥ 640    + botón "Pedir por Delivery"
- *   ≥ 768    + YouTube
  *   ≥ 1024   + teléfono
- *   ≥ 1280   menú completo + Club Jeank + Delivery + carrito (sin teléfono ni YouTube: no caben)
+ *   ≥ 1280   menú completo + Club Jeank + Delivery + carrito (sin teléfono: no cabe)
  *   ≥ 1536   todo: la barra usa el ancho completo de la pantalla (2xl:max-w-none)
  * El selector ES | EN y el carrito se ven SIEMPRE.
  * El `container` del sitio llega máximo a 1280 px, por eso la barra se ensancha solo en 2xl.
@@ -161,16 +159,6 @@ export default function Navbar() {
           {/* Acciones */}
           <div className="flex shrink-0 flex-nowrap items-center gap-2 whitespace-nowrap">
             <a
-              href={socials.youtube.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`YouTube ${socials.youtube.handle}`}
-              className="hidden h-10 w-10 shrink-0 place-items-center rounded-full text-brand-muted transition-colors hover:text-[#FF0000] md:grid xl:hidden 2xl:grid"
-            >
-              <YouTubeIcon className="h-5 w-5" />
-            </a>
-
-            <a
               href={contact.phoneHref}
               className="hidden h-10 shrink-0 items-center gap-2 whitespace-nowrap text-sm font-semibold leading-none text-brand-muted transition-colors hover:text-white lg:flex xl:hidden 2xl:flex"
             >
@@ -280,9 +268,6 @@ export default function Navbar() {
             </a>
             <ButtonLink href={contact.phoneHref} variant="outline" size="lg" className="whitespace-nowrap" onClick={closeMenu}>
               <Phone className="h-5 w-5 shrink-0" aria-hidden="true" /> {contact.phoneDisplay}
-            </ButtonLink>
-            <ButtonLink href={socials.youtube.url} external variant="outline" size="lg" className="whitespace-nowrap" onClick={closeMenu}>
-              <YouTubeIcon className="h-5 w-5 shrink-0 text-[#FF0000]" /> {t.nav.youtube}
             </ButtonLink>
           </div>
         </div>

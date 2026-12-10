@@ -17,7 +17,7 @@ export const mapsDirectionsUrl = (l: Location) =>
 export const mapsEmbedUrl = (l: Location) =>
   `https://maps.google.com/maps?q=${encodeURIComponent(fullAddress(l))}&z=15&output=embed`;
 
-/** Formatea mientras se escribe: 5512211788 → (551) 221-1788 */
+/** Formatea mientras se escribe: 4075550123 → (407) 555-0123 */
 export function formatPhone(value: string) {
   const d = value.replace(/\D/g, "").slice(0, 11);
   const n = d.length === 11 && d.startsWith("1") ? d.slice(1) : d.slice(0, 10);

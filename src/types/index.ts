@@ -39,7 +39,7 @@ export interface Location {
     zip: string;
   };
   phone: string;
-  whatsapp: string; // número en formato internacional sin "+" (ej. 15512211788)
+  whatsapp: string; // número en formato internacional sin "+" (ej. 19085902303)
   hours: WeeklyHours;
   image?: string; // ruta en /public/images
 }
@@ -60,7 +60,7 @@ export interface MenuOption {
   name: Text;
   /** Precio adicional en USD (0 = incluido) */
   price: number;
-  /** Peso de envío en onzas (frasco + empaque). Solo productos con `shippable`. */
+  /** Peso de envío en onzas (envase + empaque). Solo productos con `shippable`. */
   weightOz?: number;
 }
 
@@ -92,12 +92,10 @@ export interface MenuItem {
   optionGroups?: MenuOptionGroup[];
   /** false = se muestra en el menú pero no se puede agregar (agotado) */
   available?: boolean;
-  /** true = se puede enviar por paquetería a todo EE. UU. (salsas en frasco) */
+  /** true = se puede enviar por paquetería a todo EE. UU. (salsas de la casa) */
   shippable?: boolean;
   /** Peso de envío base en onzas (se suma al `weightOz` de la opción elegida) */
   weightOz?: number;
-  /** true = necesita empaque frío para el envío (salsas a base de mayonesa) */
-  requiresCold?: boolean;
   /** true = no se le cobra impuesto de ventas (decídelo con tu contador) */
   taxExempt?: boolean;
   /** ---- E-commerce ---- */
@@ -176,7 +174,6 @@ export interface ShippingQuote {
   fee: number;
   /** Tarifa antes de descuentos */
   baseFee: number;
-  coldPackFee: number;
   freeShippingApplied: boolean;
   zone: number;
   zoneLabel: Text;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Plus, Snowflake, Truck } from "lucide-react";
+import { Check, Plus, Truck } from "lucide-react";
 import type { MenuItem, MenuTag } from "@/types";
 import { sauceShop, shippingConfig } from "@/data/restaurant";
 import { defaultOptionIds, priceLine } from "@/lib/cart";
@@ -21,7 +21,7 @@ const tagStyles: Partial<Record<MenuTag, string>> = {
 };
 
 /* ------------------------------------------------------------
- * Tarjeta de salsa: foto, presentación (frasco 12 oz) y agregar.
+ * Tarjeta de salsa: foto, presentación (12 oz) y agregar.
  * Si algún día hay más de una presentación, aparece el selector automáticamente.
  * ---------------------------------------------------------- */
 function SauceCard({ item }: { item: MenuItem }) {
@@ -63,11 +63,6 @@ function SauceCard({ item }: { item: MenuItem }) {
             ))}
           </div>
         )}
-        {item.requiresCold && (
-          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-sky-300 backdrop-blur">
-            <Snowflake className="h-3 w-3" aria-hidden="true" /> {t.sauces.cold}
-          </span>
-        )}
       </div>
 
       <div className="flex flex-1 flex-col p-5">
@@ -100,7 +95,7 @@ function SauceCard({ item }: { item: MenuItem }) {
                     on ? "border-brand-orange bg-brand-orange/10 text-white" : "border-white/10 text-brand-muted hover:border-white/30",
                   )}
                 >
-                  {tr(opt.name).replace(/^Frasco |jar$/g, "").trim()}
+                  {tr(opt.name)}
                 </button>
               );
             })}
@@ -165,7 +160,7 @@ export default function SauceShop() {
               <p className="font-display text-3xl leading-none">{t.sauces.stickerTitle}</p>
               <p className="text-[10px] font-bold uppercase tracking-widest text-brand-orange-dark">{t.sauces.stickerSub}</p>
             </div>
-            {/* Sello oficial como "estampilla" del frasco */}
+            {/* Sello oficial como "estampilla" de las salsas */}
             <div className="absolute -left-3 -top-5 w-24 rounded-full bg-brand-black/85 p-1 shadow-2xl ring-2 ring-brand-orange/60 sm:w-28">
               <SealMark animate="sway" className="w-full" sizes="112px" />
             </div>
@@ -210,8 +205,8 @@ export default function SauceShop() {
                 <span>{t.sauces.ship50}</span>
               </li>
               <li className="flex gap-3">
-                <Snowflake className="mt-0.5 h-5 w-5 shrink-0 text-sky-300" aria-hidden="true" />
-                <span>{t.sauces.shipCold}</span>
+                <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" aria-hidden="true" />
+                <span>{t.sauces.shipRates(formatPrice(shippingConfig.zones[0].fee), formatPrice(shippingConfig.zones[1].fee))}</span>
               </li>
               {shippingConfig.freeShippingThreshold !== null && (
                 <li className="flex gap-3">

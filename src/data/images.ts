@@ -65,12 +65,12 @@ const borrowed = (src: string, focus?: PhotoFocus): Photo => ({ src, focus, borr
 /** Fotos de productos (id del producto → foto) */
 export const productPhotos: Record<string, Photo> = {
   // ---------- Tienda de salsas ----------
-  "frasco-pina": {
+  "salsa-pina": {
     src: IMG.salsaPina,
     alt: { es: "Salsa de Piña Donde Jeank, empaque de 12 oz", en: "Donde Jeank Pineapple Sauce, 12 oz pouch" },
     focus: "label",
   },
-  "frasco-tartara": {
+  "salsa-tartara": {
     src: IMG.salsaTartara,
     alt: { es: "Salsa Tártara Donde Jeank, empaque", en: "Donde Jeank Tartar Sauce pouch" },
     focus: "label",

@@ -10,6 +10,8 @@ import { getStripe, siteUrl, toCents } from "@/lib/stripe";
  * ------------------------------------------------------------
  * 1. Valida cliente + carrito y RECALCULA todo desde el catálogo
  *    (salsas 12 oz a $11.99, platos del menú, impuesto FL, envío).
+ *    Envío nacional = tarifa fija en `shipping_options`:
+ *    Florida $10.99 · resto de EE. UU. $16.99 (src/data/restaurant.ts).
  * 2. Crea la Checkout Session con esos montos (nunca los del navegador).
  * 3. Comprueba que el total de Stripe = total calculado; si no, la cancela.
  * 4. Devuelve { url } → el carrito redirige al cliente a Stripe.
@@ -42,8 +44,8 @@ export async function POST(request: Request) {
     console.error("[checkout] Falta STRIPE_SECRET_KEY en las variables de entorno.");
     return fail(
       en
-        ? "Card payments are temporarily unavailable. Please choose “Pay at pickup / on delivery” or order by WhatsApp."
-        : "El pago con tarjeta no está disponible en este momento. Elige “Pagar al recoger / al recibir” o pide por WhatsApp.",
+        ? "Card payments are temporarily unavailable. Please choose “Pay in person” or order by WhatsApp."
+        : "El pago con tarjeta no está disponible en este momento. Elige “Pago en persona” o pide por WhatsApp.",
       503,
     );
   }
@@ -78,11 +80,33 @@ export async function POST(request: Request) {
     lineItems.push(extra(en ? `Florida sales tax (${(totals.taxRate * 100).toFixed(1)}%)` : `Impuesto Florida (${(totals.taxRate * 100).toFixed(1)}%)`, totals.tax));
   }
   if (totals.deliveryFee > 0) lineItems.push(extra(en ? "Delivery fee" : "Domicilio", totals.deliveryFee));
-  if (totals.shippingFee > 0) lineItems.push(extra(en ? "Shipping (USA)" : "Envío nacional (USA)", totals.shippingFee));
 
-  // Verificación: lo que cobrará Stripe debe ser exactamente el total calculado
+  // Envío nacional: UNA sola tarifa (la del estado que cotizó el cliente) en shipping_options
+  const ship = summary.shipping;
+  const shippingCents = summary.mode === "shipping" ? toCents(totals.shippingFee) : 0;
+  const shippingOptions =
+    summary.mode === "shipping" && ship
+      ? [
+          {
+            shipping_rate_data: {
+              type: "fixed_amount" as const,
+              fixed_amount: { amount: shippingCents, currency: "usd" },
+              display_name:
+                ship.state === "FL"
+                  ? en ? "Shipping · Florida" : "Envío · Florida"
+                  : en ? "Shipping · Rest of US" : "Envío · Resto de EE. UU.",
+              delivery_estimate: {
+                minimum: { unit: "business_day" as const, value: ship.etaDays[0] },
+                maximum: { unit: "business_day" as const, value: ship.etaDays[1] },
+              },
+            },
+          },
+        ]
+      : undefined;
+
+  // Verificación: lo que cobrará Stripe (productos + impuesto + envío) debe ser exactamente el total calculado
   const expected = toCents(totals.total);
-  const sum = lineItems.reduce((n, li) => n + li.price_data.unit_amount * li.quantity, 0);
+  const sum = lineItems.reduce((n, li) => n + li.price_data.unit_amount * li.quantity, 0) + shippingCents;
   if (sum !== expected) {
     console.error(`[checkout] Descuadre ${summary.orderNumber}: líneas ${sum} vs total ${expected}`);
     return fail(msg(lang).cartChanged);
@@ -98,6 +122,9 @@ export async function POST(request: Request) {
         client_reference_id: summary.orderNumber,
         ...(summary.customer.email ? { customer_email: summary.customer.email } : {}),
         metadata,
+        ...(shippingOptions
+          ? { shipping_options: shippingOptions, shipping_address_collection: { allowed_countries: ["US" as const] } }
+          : {}),
         payment_intent_data: {
           description: `Donde Jeank · Pedido ${summary.orderNumber}`,
           metadata: { orderNumber: summary.orderNumber },

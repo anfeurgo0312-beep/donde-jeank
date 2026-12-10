@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Calculator, Loader2, PackageCheck, Snowflake, Truck } from "lucide-react";
+import { Calculator, Loader2, PackageCheck, Truck } from "lucide-react";
 import { shippingConfig } from "@/data/restaurant";
 import { computeTotals } from "@/lib/cart";
 import { amountToFreeShipping, etaLabel, US_STATES } from "@/lib/shipping";
@@ -37,7 +37,7 @@ export default function ShippingCalculator({ variant = "full", idPrefix, errors 
   useEffect(() => setTouched(false), [customer.state, customer.zip]);
 
   const sauceTotals = computeTotals(shippableLines, "shipping", { shippingFee: shippingQuote?.fee, shipToState: customer.state });
-  const missingForFree = amountToFreeShipping(sauceSubtotal, customer.state);
+  const missingForFree = amountToFreeShipping(sauceSubtotal);
   const sauceCount = shippableLines.reduce((n, l) => n + l.quantity, 0);
 
   const calculate = async () => {
@@ -165,8 +165,7 @@ export default function ShippingCalculator({ variant = "full", idPrefix, errors 
               <span className="text-emerald-400">{shippingQuote.fee === 0 ? S.free : formatPrice(shippingQuote.fee)}</span>
             </p>
             <p className="mt-1 text-xs text-brand-muted">
-              {tr(shippingQuote.zoneLabel)} · {shippingQuote.weightLb} lb · {etaLabel(shippingQuote.etaDays, lang)}
-              {shippingQuote.coldPackFee > 0 && ` · ${S.coldIncluded}`}
+              {tr(shippingQuote.zoneLabel)} · {S.flatRate} · {etaLabel(shippingQuote.etaDays, lang)}
             </p>
           </div>
         )}
@@ -183,7 +182,7 @@ export default function ShippingCalculator({ variant = "full", idPrefix, errors 
                 <dt>
                   {S.shipTo(`${shippingQuote.state} ${shippingQuote.zip}`)}
                   <span className="block text-xs text-white/40">
-                    {tr(shippingQuote.zoneLabel)} · {shippingQuote.weightLb} lb · {etaLabel(shippingQuote.etaDays, lang)}
+                    {tr(shippingQuote.zoneLabel)} · {S.flatRate} · {etaLabel(shippingQuote.etaDays, lang)}
                   </span>
                 </dt>
                 <dd className="tabular-nums text-white">
@@ -207,12 +206,6 @@ export default function ShippingCalculator({ variant = "full", idPrefix, errors 
               </div>
             </dl>
 
-            {shippingQuote.coldPackFee > 0 && (
-              <p className="mt-4 flex items-start gap-2 text-xs text-sky-300">
-                <Snowflake className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                {S.coldNote(formatPrice(shippingQuote.coldPackFee))}
-              </p>
-            )}
             {missingForFree !== null && (
               <p className="mt-2 text-xs font-semibold text-brand-orange">
                 {S.missingFree(formatPrice(missingForFree))}

@@ -123,7 +123,7 @@ export default function CartDrawer() {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState<Success | null>(null);
   const [honeypot, setHoneypot] = useState("");
-  /** Pago: "card" = Stripe Checkout · "later" = paga al recoger / al recibir (pedido por WhatsApp) */
+  /** Pago: "card" = Stripe Checkout · "later" = pago en persona (pedido por WhatsApp) */
   const [payMethod, setPayMethod] = useState<"card" | "later">("card");
   // Los envíos a otros estados siempre se pagan con tarjeta
   const payment = mode === "shipping" ? "card" : payMethod;
@@ -163,7 +163,7 @@ export default function CartDrawer() {
       if (!isValidState(customer.state)) e.state = E.state;
       if (!ZIP_RE.test(customer.zip.trim())) e.zip = E.zip;
       if (nonShippableLines.length > 0) e.shipping = E.removeRestaurant;
-      else if (shippableLines.length === 0) e.shipping = E.addJar;
+      else if (shippableLines.length === 0) e.shipping = E.addSauce;
       else if (!shippingQuote && !e.state && !e.zip) e.shipping = E.quoteFirst;
     }
     return e;
@@ -483,7 +483,7 @@ export default function CartDrawer() {
                     )}
                     {shippableLines.length === 0 && (
                       <a href="#salsas" onClick={closeCart} className="block rounded-xl border border-dashed border-brand-orange/40 px-3 py-3 text-center text-sm font-semibold text-brand-orange hover:bg-brand-orange/5">
-                        {t.cart.seeJars}
+                        {t.cart.seeSaucesToShip}
                       </a>
                     )}
                     <ShippingCalculator variant="compact" idPrefix="cart-ship" errors={{ address: errors.address, city: errors.city, state: errors.state, zip: errors.zip }} />

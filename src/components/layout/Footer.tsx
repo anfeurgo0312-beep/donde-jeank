@@ -5,7 +5,7 @@ import { brand, contact, locations, loyaltyProgram, navLinks, socials } from "@/
 import { phoneForLocation } from "@/data/phones";
 import { summarizeHours } from "@/lib/hours";
 import { fullAddress, mapsDirectionsUrl } from "@/lib/utils";
-import { InstagramIcon, TikTokIcon, WhatsAppIcon, YouTubeIcon } from "@/components/icons/SocialIcons";
+import { InstagramIcon, TikTokIcon, WhatsAppIcon } from "@/components/icons/SocialIcons";
 import Logo, { SealMark } from "@/components/ui/Logo";
 import { useLanguage } from "@/i18n/LanguageContext";
 
@@ -30,7 +30,6 @@ export default function Footer() {
             {[
               { href: socials.instagram.url, label: `Instagram ${socials.instagram.handle}`, Icon: InstagramIcon },
               { href: socials.tiktok.url, label: `TikTok ${socials.tiktok.handle}`, Icon: TikTokIcon },
-              { href: socials.youtube.url, label: `YouTube ${socials.youtube.handle}`, Icon: YouTubeIcon },
               { href: contact.whatsappUrl(t.whatsapp.defaultMsg), label: "WhatsApp", Icon: WhatsAppIcon },
             ].map(({ href, label, Icon }) => (
               <a
@@ -48,12 +47,6 @@ export default function Footer() {
           <div className="mt-4 space-y-1 text-sm text-brand-muted">
             <p>IG: {socials.instagram.handle}</p>
             <p>TikTok: {socials.tiktok.handle}</p>
-            <p>
-              YouTube:{" "}
-              <a href={socials.youtube.url} target="_blank" rel="noopener noreferrer" className="hover:text-brand-orange">
-                {socials.youtube.handle}
-              </a>
-            </p>
           </div>
         </div>
 

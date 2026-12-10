@@ -51,11 +51,15 @@ export const brand = {
 /* ------------------------------------------------------------
  * 2. CONTACTO Y REDES
  * ---------------------------------------------------------- */
-const WHATSAPP_NUMBER = "15512211788";
+/** WhatsApp del LOCAL (fast food, deliveries y pedidos por WhatsApp) */
+const WHATSAPP_NUMBER = "19085902303";
+/** WhatsApp del FOOD TRUCK de Goldenrod (solo para su tarjeta de ubicación) */
+const FOOD_TRUCK_WHATSAPP = "15512211788";
 
+/** Contacto principal = el LOCAL (Sede OBT). El food truck tiene su propio número en src/data/phones.ts */
 export const contact = {
-  phoneDisplay: "551-221-1788",
-  phoneHref: "tel:+15512211788",
+  phoneDisplay: "908-590-2303",
+  phoneHref: "tel:+19085902303",
   whatsappNumber: WHATSAPP_NUMBER,
   whatsappUrl: (message = "¡Hola Donde Jeank! Quiero hacer un pedido 🍔") =>
     `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
@@ -71,19 +75,16 @@ export const socials = {
     handle: "@donde.jeank.usa",
     url: "https://www.tiktok.com/@donde.jeank.usa",
   },
-  youtube: {
-    handle: "@tatanfue",
-    url: "https://www.youtube.com/@tatanfue",
-  },
 };
 
 /* ------------------------------------------------------------
  * 2b. VIDEOS (YouTube, Shorts o archivos propios)
  * El PRIMER video del arreglo es el destacado al cargar la página.
  * ---------------------------------------------------------- */
+/** Solo para la sección de video "Conoce nuestra historia" (no es una red social de Donde Jeank) */
 export const youtube = {
-  channelUrl: socials.youtube.url,
-  channelHandle: socials.youtube.handle,
+  channelUrl: "https://www.youtube.com/@tatanfue",
+  channelHandle: "@tatanfue",
   channelName: "Tatanfue",
   title: t2("El sabor de Bucaramanga", "The taste of Bucaramanga"),
   titleHighlight: t2("en Orlando", "in Orlando"),
@@ -167,7 +168,7 @@ export const locations: Location[] = [
       state: "FL",
       zip: "32837",
     },
-    phone: "9085902303" ,
+    phone: "908-590-2303", // enlace: tel:+19085902303 (ver src/data/phones.ts)
     whatsapp: WHATSAPP_NUMBER,
     hours: obtHours,
     image: undefined, // TODO: "/images/sede-obt.jpg"
@@ -183,8 +184,8 @@ export const locations: Location[] = [
       state: "FL",
       zip: "32822",
     },
-    phone: contact.phoneDisplay,
-    whatsapp: WHATSAPP_NUMBER,
+    phone: "551-221-1788", // FOOD TRUCK · enlace: tel:+15512211788 (ver src/data/phones.ts)
+    whatsapp: FOOD_TRUCK_WHATSAPP,
     hours: goldenrodHours,
     image: undefined, // TODO: "/images/food-truck.jpg"
   },
@@ -199,7 +200,7 @@ export const shop = {
   taxRate: 0.065,
   /** Correo que recibe la factura/comanda de cada pedido */
   orderEmail: "djeankusa@gmail.com",
-  /** Prefijo del número de orden → DJ-2026-1203-K7Q4M */
+  /** Prefijo del número de orden → DJ-8A4F2C */
   orderPrefix: "DJ",
   delivery: {
     enabled: true,
@@ -575,27 +576,27 @@ export const menu: MenuCategory[] = [
 /* ------------------------------------------------------------
  * 6b. TIENDA DE SALSAS — solo PIÑA y TÁRTARA, con envío a todo EE. UU.
  * También se pueden pedir para Pickup o Delivery.
- * Presentación ÚNICA: frasco de 12 oz a $11.99.
- * Es un grupo con una sola opción (se elige sola) para que "Frasco 12 oz"
+ * Presentación ÚNICA: 12 oz a $11.99.
+ * Es un grupo con una sola opción (se elige sola) para que "12 oz"
  * aparezca en el carrito, el WhatsApp y la factura.
- * weightOz = peso de ENVÍO (frasco + vidrio + protección), no el contenido.
+ * weightOz = peso de ENVÍO (envase + protección), no el contenido.
  * ---------------------------------------------------------- */
 export const SAUCE_PRICE = 11.99;
 
-const frasco12oz: MenuOptionGroup = {
+const sauce12oz: MenuOptionGroup = {
   id: "size",
   name: t2("Presentación", "Size"),
   type: "single",
   required: true,
-  options: [{ id: "12oz", name: t2("Frasco 12 oz", "12 oz jar"), price: 0, weightOz: 22 }],
+  options: [{ id: "12oz", name: t2("12 oz", "12 oz"), price: 0, weightOz: 22 }],
 };
 
 export const sauceShop = {
   title: t2("Más de 32 años de", "Over 32 years of"),
   titleHighlight: t2("receta original", "original recipe"),
   subtitle: t2(
-    "Solo dos salsas, las de siempre: la tártara y la de piña que nos hicieron famosos, ahora en frasco para tu casa.",
-    "Just two sauces, the same as always: the tartara and pineapple sauces that made us famous, now in jars for your home.",
+    "Solo dos salsas, las de siempre: la tártara y la de piña que nos hicieron famosos, ahora listas para llevar a tu casa.",
+    "Just two sauces, the same as always: the tartara and pineapple sauces that made us famous, now ready to take home.",
   ),
   story: [
     t2(
@@ -616,11 +617,11 @@ export const sauceShop = {
     { value: "32+", label: t2("Años de sabor", "Years of flavor") },
     { value: "50", label: t2("Estados con envío", "States we ship to") },
   ],
-  /** TODO: foto real de los frascos, ej. "/images/salsas/frascos.jpg" */
+  /** Foto de respaldo de la historia (la real está en src/data/images.ts → sectionPhotos.saucesDuo) */
   storyImage: undefined as string | undefined,
   products: [
     {
-      id: "frasco-tartara",
+      id: "salsa-tartara",
       name: t2("Salsa Tártara", "Tartara Sauce"),
       description: t2(
         "Cremosa y suave. La que le da el sabor Jeank a todo.",
@@ -628,13 +629,12 @@ export const sauceShop = {
       ),
       price: SAUCE_PRICE,
       tags: ["Original Recipe"],
-      optionGroups: [frasco12oz],
+      optionGroups: [sauce12oz],
       shippable: true,
-      requiresCold: true,
       shopEnabled: true,
     },
     {
-      id: "frasco-pina",
+      id: "salsa-pina",
       name: t2("Salsa de Piña", "Pineapple Sauce"),
       description: t2(
         "Dulce, espesa y tropical. El secreto mejor guardado del perro colombiano.",
@@ -642,10 +642,8 @@ export const sauceShop = {
       ),
       price: SAUCE_PRICE,
       tags: ["Original Recipe"],
-      optionGroups: [frasco12oz],
+      optionGroups: [sauce12oz],
       shippable: true,
-      // Si la receta necesita refrigeración, cambia a true para cobrar empaque frío
-      requiresCold: false,
       shopEnabled: true,
     },
   ] satisfies MenuItem[] as MenuItem[],
@@ -653,42 +651,32 @@ export const sauceShop = {
 
 /* ------------------------------------------------------------
  * 6c. ENVÍO NACIONAL (paquetería desde Orlando, FL)
- * ⚠️ Tarifas de REFERENCIA: ajústalas con tus tarifas reales de
- * USPS / UPS / FedEx. Costo = base de la zona + (libras × tarifa por lb)
- * + empaque frío si alguna salsa lo necesita.
+ * Tarifa FIJA por pedido según el estado de destino:
+ *   Florida (FL) ............ $10.99
+ *   Resto de EE. UU. ........ $16.99
+ * La misma tarifa se usa en el carrito y en Stripe Checkout (shipping_options).
  * ---------------------------------------------------------- */
 export const shippingConfig = {
   enabled: true,
   originZip: "32837",
-  /** Envío gratis desde este subtotal de salsas (null = desactivado). No aplica a la zona 6. */
-  freeShippingThreshold: 75 as number | null,
-  /** Caja térmica + gel refrigerante, por envío */
-  coldPackFee: 6.0,
+  /** Envío gratis desde este subtotal de salsas (null = desactivado) */
+  freeShippingThreshold: null as number | null,
   /** Peso máximo por pedido; más pesado → cotizar por WhatsApp */
   maxWeightLb: 20,
   /** Cobrar el impuesto de FL solo si el destino es Florida */
   floridaTaxOnlyInState: true,
   dispatchNote: t2(
-    "Despachamos de lunes a miércoles desde Orlando, FL. La tártara viaja en caja térmica con gel refrigerante.",
-    "We ship Monday to Wednesday from Orlando, FL. Tartara sauce travels in an insulated box with ice packs.",
+    "Despachamos de lunes a miércoles desde Orlando, FL.",
+    "We ship Monday to Wednesday from Orlando, FL.",
   ),
   paymentNote: t2(
-    "Te enviamos el link de pago por WhatsApp y despachamos cuando se confirme el pago.",
-    "We'll send you a payment link by WhatsApp and ship once the payment is confirmed.",
+    "El envío se paga con tarjeta en línea al confirmar tu pedido.",
+    "Shipping is paid by card online when you place your order.",
   ),
+  /** Tarifas fijas: la primera zona cuyo `states` incluya el estado; "*" = todos los demás */
   zones: [
-    { zone: 1, label: "Florida", base: 7.99, perLb: 1.0, eta: [1, 2] as [number, number], states: ["FL"] },
-    { zone: 2, label: t2("Sureste cercano", "Near Southeast"), base: 8.99, perLb: 1.25, eta: [2, 3] as [number, number], states: ["GA", "AL", "SC"] },
-    { zone: 3, label: t2("Sureste", "Southeast"), base: 9.99, perLb: 1.5, eta: [2, 4] as [number, number], states: ["NC", "TN", "MS", "LA", "KY", "VA", "WV", "AR"] },
-    {
-      zone: 4, label: t2("Centro y Noreste", "Central & Northeast"), base: 11.99, perLb: 1.75, eta: [3, 5] as [number, number],
-      states: ["TX", "OK", "MO", "IL", "IN", "OH", "PA", "MD", "DE", "DC", "NJ", "NY", "CT", "RI", "MA", "VT", "NH", "ME", "MI", "WI", "IA", "KS", "NE", "MN"],
-    },
-    {
-      zone: 5, label: t2("Oeste", "West"), base: 13.99, perLb: 2.25, eta: [4, 6] as [number, number],
-      states: ["ND", "SD", "CO", "NM", "WY", "MT", "ID", "UT", "AZ", "NV", "CA", "OR", "WA"],
-    },
-    { zone: 6, label: t2("Alaska y Hawái", "Alaska & Hawaii"), base: 29.99, perLb: 4.0, eta: [5, 8] as [number, number], states: ["AK", "HI"] },
+    { zone: 1, label: t2("Florida", "Florida"), fee: 10.99, eta: [1, 3] as [number, number], states: ["FL"] },
+    { zone: 2, label: t2("Resto de EE. UU.", "Rest of US"), fee: 16.99, eta: [2, 6] as [number, number], states: ["*"] },
   ],
 };
 
@@ -836,4 +824,3 @@ export const story = {
     secondary: undefined as string | undefined, // "/images/food-truck-noche.jpg"
   },
 };
-

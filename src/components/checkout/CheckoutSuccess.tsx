@@ -6,7 +6,7 @@ import { AlertTriangle, CheckCircle2, Clock, Loader2, Mail, RotateCcw, UtensilsC
 import type { CheckoutConfirmResponse, OrderSummary } from "@/types";
 import { contact, shippingConfig } from "@/data/restaurant";
 import { lineLabels } from "@/lib/cart";
-import { whatsappOrderUrl } from "@/lib/order";
+import { shortOrderFromStripeId, whatsappOrderUrl } from "@/lib/order";
 import { formatPrice } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -124,10 +124,11 @@ export default function CheckoutSuccess() {
         <h1 className="mt-6 font-display text-5xl uppercase tracking-wide">
           <span className="title-accent text-gradient-fire">{C.successTitle}</span>
         </h1>
+        {/* Número de orden CORTO (DJ-8A4F2C); nunca se muestra el id largo de Stripe */}
+        <p className="mt-4 text-brand-muted">{C.successNumber}</p>
+        <p className="mt-1 font-mono text-3xl font-bold tracking-wider text-brand-orange">{s?.orderNumber ?? shortOrderFromStripeId(sessionId)}</p>
         {s && (
           <>
-            <p className="mt-4 text-brand-muted">{C.successNumber}</p>
-            <p className="mt-1 font-mono text-2xl font-bold text-brand-orange">{s.orderNumber}</p>
             {s.payment && <p className="mt-3 font-semibold text-white">{C.successPaid(formatPrice(s.payment.amount))}</p>}
             <p className="mx-auto mt-2 max-w-sm text-sm text-brand-muted">{nextStep}</p>
           </>
