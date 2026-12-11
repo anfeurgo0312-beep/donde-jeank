@@ -188,6 +188,8 @@ export default function CartDrawer() {
       phone: customer.phone.trim(),
       email: customer.email.trim(),
       address: mode === "delivery" || mode === "shipping" ? customer.address.trim() : "",
+      // OPCIONAL: Apto / Casa / Suite / Unidad — vacío no bloquea el pedido
+      apt: mode === "delivery" || mode === "shipping" ? (customer.apt ?? "").trim().slice(0, 80) : "",
       city: mode === "shipping" ? customer.city.trim() : "",
       state: mode === "shipping" ? customer.state : "",
       zip: mode === "shipping" ? customer.zip.trim() : "",
@@ -496,10 +498,22 @@ export default function CartDrawer() {
                         id="checkout-address"
                         value={customer.address}
                         onChange={(e) => { updateCustomer({ address: e.target.value }); setErrors((x) => ({ ...x, address: undefined })); }}
-                        autoComplete="street-address"
+                        autoComplete="address-line1"
                         placeholder={t.cart.deliveryAddressPh}
                         aria-invalid={!!errors.address}
                         className={inputCls(!!errors.address)}
+                      />
+                    </Field>
+                    {/* OPCIONAL: Apto / Casa / Suite / Unidad (sin validación) */}
+                    <Field id="checkout-apt" label={t.cart.deliveryApt}>
+                      <input
+                        id="checkout-apt"
+                        value={customer.apt ?? ""}
+                        onChange={(e) => updateCustomer({ apt: e.target.value })}
+                        autoComplete="address-line2"
+                        maxLength={80}
+                        placeholder={t.cart.deliveryAptPh}
+                        className={inputCls()}
                       />
                     </Field>
                     <p className="text-xs text-brand-muted">{tr(shop.delivery.note)}</p>

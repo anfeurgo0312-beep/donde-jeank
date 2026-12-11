@@ -121,5 +121,10 @@ export function amountToFreeShipping(sauceSubtotal: number) {
 export const etaLabel = (eta: [number, number], lang: Lang = "es") =>
   `${eta[0]}–${eta[1]} ${lang === "en" ? "business days" : "días hábiles"}`;
 
-export const shippingAddressLine = (c: { address: string; city: string; state: string; zip: string }) =>
-  [c.address, c.city, [c.state, c.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+/** Calle + Apto/Casa/Suite/Unidad (si existe): "123 Main St, Apt 302" */
+export const streetLine = (c: { address: string; apt?: string }) =>
+  [c.address.trim(), (c.apt ?? "").trim()].filter(Boolean).join(", ");
+
+/** Dirección completa en una línea: "123 Main St, Apt 302, Miami, FL 33101" */
+export const shippingAddressLine = (c: { address: string; apt?: string; city: string; state: string; zip: string }) =>
+  [streetLine(c), c.city, [c.state, c.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");

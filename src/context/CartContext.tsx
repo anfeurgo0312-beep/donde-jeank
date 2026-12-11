@@ -50,7 +50,7 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-const emptyCustomer: CustomerInfo = { name: "", phone: "", email: "", address: "", city: "", state: "", zip: "", notes: "" };
+const emptyCustomer: CustomerInfo = { name: "", phone: "", email: "", address: "", apt: "", city: "", state: "", zip: "", notes: "" };
 
 function readStorage<T>(key: string, fallback: T): T {
   try {
@@ -111,8 +111,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // Guarda datos de contacto para el próximo pedido (sin las notas del pedido)
     if (hydrated) {
-      const { name, phone, email, address, city, state, zip } = customer;
-      writeStorage(shop.customerStorageKey, { name, phone, email, address, city, state, zip });
+      const { name, phone, email, address, apt, city, state, zip } = customer;
+      writeStorage(shop.customerStorageKey, { name, phone, email, address, apt, city, state, zip });
     }
   }, [customer, hydrated]);
 

@@ -157,8 +157,14 @@ export interface CustomerInfo {
   name: string;
   phone: string;
   email: string;
-  /** Dirección (delivery local o envío nacional) */
+  /** Dirección (delivery local o envío nacional) — línea 1: calle y número */
   address: string;
+  /**
+   * OPCIONAL — Apto / Casa / Suite / Unidad (línea 2 de la dirección).
+   * Mismo concepto que "Apt / Unit / Suite / etc. (optional)" de Pirate Ship.
+   * Si viene vacío, el pedido avanza igual.
+   */
+  apt?: string;
   /** Solo envío nacional */
   city: string;
   /** Código de 2 letras (FL, NY, CA…) — solo envío nacional */

@@ -8,7 +8,7 @@ import type { OrderSummary } from "@/types";
 import { brand, contact } from "@/data/restaurant";
 import { fullAddress } from "@/lib/utils";
 import { formatOrderDate, modeLabel, shippingDetail, usd } from "@/lib/order";
-import { shippingAddressLine } from "@/lib/shipping";
+import { shippingAddressLine, streetLine } from "@/lib/shipping";
 import { tx } from "@/lib/i18n";
 
 /** Escapa texto del cliente para que no pueda inyectar HTML en el correo. */
@@ -56,6 +56,30 @@ export function buildInvoiceHtml(o: OrderSummary) {
       ? `<tr><td style="padding:4px 0;color:${MUTED};font-size:13px;width:110px;vertical-align:top;">${label}</td><td style="padding:4px 0;font-size:14px;color:${BLACK};font-weight:600;">${value}</td></tr>`
       : "";
 
+  const apt = (o.customer.apt ?? "").trim();
+
+  /* Bloque "Copiar a Pirate Ship": un dato por fila, en el mismo orden que el
+     formulario de Pirate Ship (Address → Apt / Unit / Suite → City → State → Zipcode). */
+  const copyRow = (label: string, value: string) =>
+    `<tr><td style="padding:3px 0;color:${MUTED};font-size:12px;width:130px;vertical-align:top;">${label}</td><td style="padding:3px 0;font-size:14px;color:${BLACK};font-family:Menlo,Consolas,monospace;">${value ? esc(value) : `<span style="color:${MUTED};">—</span>`}</td></tr>`;
+  const pirateShipBlock =
+    o.mode === "shipping"
+      ? `
+        <tr><td style="padding:0 28px 12px;">
+          <table role="presentation" width="100%" style="background:#FFF7ED;border:1px dashed ${ORANGE};border-radius:12px;padding:12px 16px;">
+            <tr><td colspan="2" style="padding:0 0 6px;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#C2410C;">📋 Copiar a Pirate Ship</td></tr>
+            ${copyRow("Name", o.customer.name)}
+            ${copyRow("Address", o.customer.address)}
+            ${copyRow("Apt / Unit / Suite", apt)}
+            ${copyRow("City", o.customer.city)}
+            ${copyRow("State", o.customer.state)}
+            ${copyRow("Zipcode", o.customer.zip)}
+            ${copyRow("Phone", o.customer.phone)}
+            ${copyRow("Email", o.customer.email)}
+          </table>
+        </td></tr>`
+      : "";
+
   const phoneDigits = o.customer.phone.replace(/\D/g, "");
   const waCustomer = phoneDigits.length === 10 ? `1${phoneDigits}` : phoneDigits;
 
@@ -96,12 +120,13 @@ export function buildInvoiceHtml(o: OrderSummary) {
             ${info("Cliente", esc(o.customer.name))}
             ${info("Teléfono", `<a href="tel:${esc(o.customer.phone)}" style="color:${BLACK};">${esc(o.customer.phone)}</a> · <a href="https://wa.me/${waCustomer}" style="color:#16A34A;">WhatsApp</a>`)}
             ${info("Email", o.customer.email ? `<a href="mailto:${esc(o.customer.email)}" style="color:${BLACK};">${esc(o.customer.email)}</a>` : "")}
-            ${o.mode === "delivery" ? info("Dirección", esc(o.customer.address)) : ""}
+            ${o.mode === "delivery" ? info("Dirección", esc(streetLine(o.customer))) : ""}
             ${o.mode === "shipping" ? info("Enviar a", esc(shippingAddressLine(o.customer))) : ""}
             ${o.mode === "shipping" && o.shipping ? info("Envío", esc(shippingDetail(o))) : ""}
             ${o.mode === "pickup" && o.location ? info("Sede", esc(fullAddress(o.location))) : ""}
           </table>
         </td></tr>
+        ${pirateShipBlock}
 
         <!-- Productos -->
         <tr><td style="padding:12px 20px;">
@@ -158,8 +183,22 @@ export function buildInvoiceText(o: OrderSummary) {
     `${modeLabel(o.mode)}${o.mode === "pickup" && o.location ? ` · ${tx(o.location.name, "es")}` : ""}`,
     "",
     `Cliente: ${o.customer.name} · ${o.customer.phone}${o.customer.email ? ` · ${o.customer.email}` : ""}`,
-    o.mode === "delivery" ? `Dirección: ${o.customer.address}` : "",
+    o.mode === "delivery" ? `Dirección: ${streetLine(o.customer)}` : "",
     o.mode === "shipping" ? `Enviar a: ${shippingAddressLine(o.customer)}` : "",
+    ...(o.mode === "shipping"
+      ? [
+          "",
+          "COPIAR A PIRATE SHIP",
+          `Name: ${o.customer.name}`,
+          `Address: ${o.customer.address}`,
+          `Apt / Unit / Suite: ${(o.customer.apt ?? "").trim() || "—"}`,
+          `City: ${o.customer.city}`,
+          `State: ${o.customer.state}`,
+          `Zipcode: ${o.customer.zip}`,
+          `Phone: ${o.customer.phone}`,
+          ...(o.customer.email ? [`Email: ${o.customer.email}`] : []),
+        ]
+      : []),
     "",
     ...o.lines.flatMap((l) => [
       `${l.quantity}x ${l.name} — ${usd(l.lineTotal)}`,

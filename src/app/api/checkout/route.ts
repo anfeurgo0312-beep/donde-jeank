@@ -3,6 +3,7 @@ import type { CheckoutResponse } from "@/types";
 import { lineLabels } from "@/lib/cart";
 import { msg } from "@/lib/messages";
 import { buildOrderSummary, encodeOrderMetadata, parseOrderBody } from "@/lib/orderServer";
+import { shippingAddressLine, streetLine } from "@/lib/shipping";
 import { getStripe, siteUrl, toCents } from "@/lib/stripe";
 
 /**
@@ -15,6 +16,10 @@ import { getStripe, siteUrl, toCents } from "@/lib/stripe";
  * 2. Crea la Checkout Session con esos montos (nunca los del navegador).
  * 3. Comprueba que el total de Stripe = total calculado; si no, la cancela.
  * 4. Devuelve { url } → el carrito redirige al cliente a Stripe.
+ * La dirección (incluido el campo OPCIONAL Apto / Casa / Suite / Unidad)
+ * queda en la metadata (`address`, `apt`, `shipTo`) de la sesión y del
+ * PaymentIntent, y en envío nacional se le muestra al cliente junto al
+ * formulario de dirección de Stripe para que la confirme igual.
  * El correo-factura se envía cuando el pago se confirma
  * (página /checkout/success y/o webhook /api/stripe/webhook).
  */
@@ -104,6 +109,22 @@ export async function POST(request: Request) {
         ]
       : undefined;
 
+  // Dirección completa en una línea (con Apto/Casa/Suite/Unidad si el cliente lo escribió)
+  const shipTo =
+    summary.mode === "shipping"
+      ? shippingAddressLine(summary.customer)
+      : summary.mode === "delivery"
+        ? streetLine(summary.customer)
+        : "";
+  // Texto junto al formulario de dirección de Stripe (máx. 1200 caracteres)
+  const shippingAddressText =
+    summary.mode === "shipping" && shipTo
+      ? (en
+          ? `Address you entered: ${shipTo}. Please use the same address here (put Apt / House / Suite / Unit on "Address line 2").`
+          : `Dirección que escribiste: ${shipTo}. Usa la misma dirección aquí (el Apto / Casa / Suite / Unidad va en "Dirección línea 2").`
+        ).slice(0, 1200)
+      : "";
+
   // Verificación: lo que cobrará Stripe (productos + impuesto + envío) debe ser exactamente el total calculado
   const expected = toCents(totals.total);
   const sum = lineItems.reduce((n, li) => n + li.price_data.unit_amount * li.quantity, 0) + shippingCents;
@@ -125,9 +146,14 @@ export async function POST(request: Request) {
         ...(shippingOptions
           ? { shipping_options: shippingOptions, shipping_address_collection: { allowed_countries: ["US" as const] } }
           : {}),
+        ...(shippingAddressText ? { custom_text: { shipping_address: { message: shippingAddressText } } } : {}),
         payment_intent_data: {
           description: `Donde Jeank · Pedido ${summary.orderNumber}`,
-          metadata: { orderNumber: summary.orderNumber },
+          metadata: {
+            orderNumber: summary.orderNumber,
+            ...(shipTo ? { shipTo: shipTo.slice(0, 500) } : {}),
+            ...(summary.customer.apt ? { apt: summary.customer.apt } : {}),
+          },
         },
         success_url: `${base}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${base}/checkout/cancel?order=${encodeURIComponent(summary.orderNumber)}`,

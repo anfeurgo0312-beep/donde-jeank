@@ -7,7 +7,7 @@ import type { OrderSummary } from "@/types";
 import { brand, contact, shippingConfig, shop } from "@/data/restaurant";
 import { fullAddress } from "@/lib/utils";
 import { tx } from "@/lib/i18n";
-import { etaLabel, shippingAddressLine } from "@/lib/shipping";
+import { etaLabel, shippingAddressLine, streetLine } from "@/lib/shipping";
 
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sin 0/O/1/I/L para evitar confusiones
 
@@ -68,8 +68,12 @@ export function buildWhatsAppMessage(o: OrderSummary) {
 
   lines.push("", "*Cliente*", `• ${o.customer.name}`, `• Tel: ${o.customer.phone}`);
   if (o.customer.email) lines.push(`• Email: ${o.customer.email}`);
-  if (o.mode === "delivery" && o.customer.address) lines.push(`• Dirección: ${o.customer.address}`);
-  if (o.mode === "shipping") lines.push(`• Enviar a: ${shippingAddressLine(o.customer)}`);
+  // Dirección completa en una sola línea (incluye Apto / Casa / Suite / Unidad si existe)
+  if (o.mode === "delivery" && o.customer.address) lines.push(`• Dirección: ${streetLine(o.customer)}`);
+  if (o.mode === "shipping") {
+    lines.push(`• Enviar a: ${shippingAddressLine(o.customer)}`);
+    if (o.customer.apt?.trim()) lines.push(`   ↳ Apto / Unidad: ${o.customer.apt.trim()}`);
+  }
 
   lines.push("", "*Pedido*");
   for (const l of o.lines) {

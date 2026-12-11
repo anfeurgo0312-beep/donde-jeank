@@ -50,21 +50,21 @@ export default function ShippingCalculator({ variant = "full", idPrefix, errors 
     openCart();
   };
 
-  const field = (key: "address" | "city", label: string, placeholder: string, autoComplete: string) => (
-    <div className={key === "address" ? "sm:col-span-2" : undefined}>
+  const field = (key: "address" | "apt" | "city", label: string, placeholder: string, autoComplete: string) => (
+    <div className={key === "address" || key === "apt" ? "sm:col-span-2" : undefined}>
       <label htmlFor={`${idPrefix}-${key}`} className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-brand-muted">
         {label}
       </label>
       <input
         id={`${idPrefix}-${key}`}
-        value={customer[key]}
-        onChange={(e) => updateCustomer(key === "address" ? { address: e.target.value } : { city: e.target.value })}
+        value={customer[key] ?? ""}
+        onChange={(e) => updateCustomer({ [key]: key === "apt" ? e.target.value.slice(0, 80) : e.target.value })}
         autoComplete={autoComplete}
         placeholder={placeholder}
-        aria-invalid={!!errors[key]}
-        className={cn(inputCls, errors[key] && "border-brand-red")}
+        {...(key === "apt" ? { maxLength: 80 } : { "aria-invalid": !!errors[key] })}
+        className={cn(inputCls, key !== "apt" && errors[key] && "border-brand-red")}
       />
-      {errors[key] && <p className="mt-1 text-sm text-red-400">{errors[key]}</p>}
+      {key !== "apt" && errors[key] && <p className="mt-1 text-sm text-red-400">{errors[key]}</p>}
     </div>
   );
 
@@ -83,7 +83,9 @@ export default function ShippingCalculator({ variant = "full", idPrefix, errors 
       )}
 
       <div className="grid gap-3 sm:grid-cols-2">
-        {field("address", S.address, S.addressPh, "street-address")}
+        {field("address", S.address, S.addressPh, "address-line1")}
+        {/* OPCIONAL: Apto / Casa / Suite / Unidad (línea 2, como en Pirate Ship) */}
+        {field("apt", S.apt, S.aptPh, "address-line2")}
         {field("city", S.city, S.cityPh, "address-level2")}
         <div className="grid grid-cols-[1fr_7.5rem] gap-3 sm:col-span-1">
           <div>

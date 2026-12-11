@@ -10,7 +10,7 @@
 import type { CartLine, CustomerInfo, OrderMode, OrderSummary } from "@/types";
 import { locations, shippingConfig, shop } from "@/data/restaurant";
 import { computeTotals, isShippableLine, priceLines } from "@/lib/cart";
-import { isValidState, quoteShipping, ZIP_RE } from "@/lib/shipping";
+import { isValidState, quoteShipping, shippingAddressLine, streetLine, ZIP_RE } from "@/lib/shipping";
 import { generateOrderNumber } from "@/lib/order";
 import { msg, parseLang } from "@/lib/messages";
 import type { Lang } from "@/lib/i18n";
@@ -45,6 +45,8 @@ export function parseOrderBody(body: unknown): ({ ok: true } & ParsedOrder) | { 
     phone: clip(c.phone, 30),
     email: clip(c.email, 120).toLowerCase(),
     address: clip(c.address, 250),
+    // OPCIONAL: Apto / Casa / Suite / Unidad (solo delivery y envío). Vacío = sin error.
+    apt: mode === "delivery" || mode === "shipping" ? clip(c.apt, 80) : "",
     city: mode === "shipping" ? clip(c.city, 80) : "",
     state: mode === "shipping" ? clip(c.state, 2).toUpperCase() : "",
     zip: mode === "shipping" ? clip(c.zip, 10) : "",
@@ -200,6 +202,7 @@ export async function sendInvoiceEmail(summary: OrderSummary): Promise<boolean> 
  * Pedido ↔ metadata de Stripe
  * Stripe permite 50 llaves de máx. 500 caracteres: el carrito se guarda
  * comprimido en l0, l1, l2… y el resto en llaves cortas.
+ * Llaves fijas: 17 (incluye `apt` y `shipTo`) + hasta 30 de líneas = 47 ≤ 50.
  * ---------------------------------------------------------- */
 const CHUNK = 480;
 const MAX_LINE_KEYS = 30;
@@ -223,10 +226,18 @@ export function encodeOrderMetadata(summary: OrderSummary, p: Omit<ParsedOrder, 
     phone: p.customer.phone,
     email: p.customer.email,
     address: p.customer.address,
+    apt: p.customer.apt ?? "",
     city: p.customer.city,
     state: p.customer.state,
     zip: p.customer.zip,
     notes: p.customer.notes,
+    // Dirección completa lista para copiar (Stripe Dashboard → metadata)
+    shipTo:
+      p.mode === "shipping"
+        ? shippingAddressLine(p.customer).slice(0, 500)
+        : p.mode === "delivery"
+          ? streetLine(p.customer).slice(0, 500)
+          : "",
     totals: [t.subtotal, t.tax, t.taxRate, t.deliveryFee, t.shippingFee, t.total].join(","),
     lineKeys: String(chunks.length),
   };
@@ -268,6 +279,7 @@ export function decodeOrderMetadata(meta: Record<string, string> | null | undefi
         phone: meta.phone ?? "",
         email: meta.email ?? "",
         address: meta.address ?? "",
+        apt: meta.apt ?? "",
         city: meta.city ?? "",
         state: meta.state ?? "",
         zip: meta.zip ?? "",
@@ -287,6 +299,7 @@ export function decodeOrderMetadata(meta: Record<string, string> | null | undefi
         location: mode === "pickup" ? locations.find((l) => l.id === meta.locationId) : undefined,
         customer: {
           name: meta.name ?? "", phone: meta.phone ?? "", email: meta.email ?? "", address: meta.address ?? "",
+          apt: meta.apt ?? "",
           city: meta.city ?? "", state: meta.state ?? "", zip: meta.zip ?? "", notes: meta.notes ?? "",
         },
         lines: priceLines(lines),

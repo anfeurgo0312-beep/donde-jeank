@@ -7,6 +7,8 @@ import { buildOrderSummary, parseOrderBody, sendInvoiceEmail } from "@/lib/order
  * POST /api/orders — pedido SIN pago en línea (pago en persona)
  * ------------------------------------------------------------
  * 1. Valida los datos del cliente y del carrito (src/lib/orderServer.ts).
+ *    El campo `customer.apt` (Apto / Casa / Suite / Unidad) es OPCIONAL:
+ *    si llega vacío no hay error; si llega, sale en la factura y en WhatsApp.
  * 2. RECALCULA precios, impuesto, envío y total desde el catálogo oficial.
  * 3. Genera el número de orden corto (DJ-8A4F2C).
  * 4. Envía la factura/comanda a djeankusa@gmail.com vía Resend.
