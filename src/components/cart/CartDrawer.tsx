@@ -516,7 +516,6 @@ export default function CartDrawer() {
                         className={inputCls()}
                       />
                     </Field>
-                    <p className="text-xs text-brand-muted">{tr(shop.delivery.note)}</p>
                     <p className="text-xs text-white/40">
                       {t.cart.preferApp}{" "}
                       {deliveryPlatforms.map((p, i) => (
@@ -704,3 +703,4 @@ export default function CartDrawer() {
     </div>
   );
 }
+
