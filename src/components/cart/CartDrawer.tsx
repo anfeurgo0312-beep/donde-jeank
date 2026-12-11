@@ -154,7 +154,8 @@ export default function CartDrawer() {
     const e: FieldErrors = {};
     if (customer.name.trim().length < 2) e.name = E.name;
     if (customer.phone.replace(/\D/g, "").length < 10) e.phone = E.phone;
-    if (customer.email.trim() && !EMAIL_RE.test(customer.email.trim())) e.email = E.email;
+    // Email OBLIGATORIO: vacío o con formato inválido = error
+    if (!EMAIL_RE.test(customer.email.trim())) e.email = E.email;
     if (mode === "delivery" && customer.address.trim().length < 6) e.address = E.address;
     if (mode === "pickup" && !selectedLocation) e.location = t.cart.chooseLocation;
     if (mode === "shipping") {
@@ -555,7 +556,7 @@ export default function CartDrawer() {
                       className={inputCls(!!errors.phone)}
                     />
                   </Field>
-                  <Field id="checkout-email" label={t.cart.email} optional error={errors.email}>
+                  <Field id="checkout-email" label={t.cart.email} error={errors.email}>
                     <input
                       id="checkout-email"
                       type="email"
@@ -564,6 +565,7 @@ export default function CartDrawer() {
                       onChange={(e) => { updateCustomer({ email: e.target.value }); setErrors((x) => ({ ...x, email: undefined })); }}
                       autoComplete="email"
                       placeholder="tu@email.com"
+                      aria-required="true"
                       aria-invalid={!!errors.email}
                       className={inputCls(!!errors.email)}
                     />
@@ -703,4 +705,3 @@ export default function CartDrawer() {
     </div>
   );
 }
-

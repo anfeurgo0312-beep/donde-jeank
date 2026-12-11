@@ -55,7 +55,8 @@ export function parseOrderBody(body: unknown): ({ ok: true } & ParsedOrder) | { 
 
   if (customer.name.length < 2) return { ok: false, error: m.name };
   if (customer.phone.replace(/\D/g, "").length < 10) return { ok: false, error: m.phone };
-  if (customer.email && !EMAIL_RE.test(customer.email)) return { ok: false, error: m.email };
+  // Email OBLIGATORIO (lo usan /api/orders y /api/checkout): vacío o inválido = error
+  if (!EMAIL_RE.test(customer.email)) return { ok: false, error: m.email };
   if ((mode === "delivery" || mode === "shipping") && customer.address.length < 6) return { ok: false, error: m.address };
   if (mode === "shipping") {
     if (customer.city.length < 2) return { ok: false, error: m.city };

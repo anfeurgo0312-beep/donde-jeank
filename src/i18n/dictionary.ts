@@ -268,7 +268,7 @@ const es = {
     errors: {
       name: "Escribe tu nombre.",
       phone: "Escribe un teléfono de 10 dígitos.",
-      email: "El correo no es válido.",
+      email: "Escribe un correo válido (ej. tu@email.com).",
       address: "Escribe la dirección de entrega.",
       shipAddress: "Escribe la dirección de envío.",
       city: "Escribe la ciudad.",
@@ -589,7 +589,7 @@ const en: Dictionary = {
     errors: {
       name: "Enter your name.",
       phone: "Enter a 10-digit phone number.",
-      email: "That email isn't valid.",
+      email: "Enter a valid email (e.g. you@email.com).",
       address: "Enter the delivery address.",
       shipAddress: "Enter the shipping address.",
       city: "Enter the city.",
