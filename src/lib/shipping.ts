@@ -1,6 +1,6 @@
 /* ============================================================
  * Envío nacional de salsas (lógica pura, cliente + servidor).
- * Tarifa FIJA por pedido: Florida $10.99 · resto de EE. UU. $16.99.
+ * Tarifa FIJA por pedido: Florida $10.99 · resto de EE. UU. $12.99.
  * Las tarifas se editan en `shippingConfig` (src/data/restaurant.ts).
  *
  * ── PUNTO DE EXTENSIÓN: TARIFAS EN VIVO ──────────────────────

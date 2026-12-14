@@ -12,7 +12,7 @@ import { getStripe, siteUrl, toCents } from "@/lib/stripe";
  * 1. Valida cliente + carrito y RECALCULA todo desde el catálogo
  *    (salsas 12 oz a $11.99, platos del menú, impuesto FL, envío).
  *    Envío nacional = tarifa fija en `shipping_options`:
- *    Florida $10.99 · resto de EE. UU. $16.99 (src/data/restaurant.ts).
+ *    Florida $10.99 · resto de EE. UU. $12.99 (src/data/restaurant.ts).
  * 2. Crea la Checkout Session con esos montos (nunca los del navegador).
  * 3. Comprueba que el total de Stripe = total calculado; si no, la cancela.
  * 4. Devuelve { url } → el carrito redirige al cliente a Stripe.

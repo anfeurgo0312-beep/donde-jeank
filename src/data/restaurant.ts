@@ -653,7 +653,7 @@ export const sauceShop = {
  * 6c. ENVÍO NACIONAL (paquetería desde Orlando, FL)
  * Tarifa FIJA por pedido según el estado de destino:
  *   Florida (FL) ............ $10.99
- *   Resto de EE. UU. ........ $16.99
+ *   Resto de EE. UU. ........ $12.99
  * La misma tarifa se usa en el carrito y en Stripe Checkout (shipping_options).
  * ---------------------------------------------------------- */
 export const shippingConfig = {
@@ -676,7 +676,7 @@ export const shippingConfig = {
   /** Tarifas fijas: la primera zona cuyo `states` incluya el estado; "*" = todos los demás */
   zones: [
     { zone: 1, label: t2("Florida", "Florida"), fee: 10.99, eta: [1, 3] as [number, number], states: ["FL"] },
-    { zone: 2, label: t2("Resto de EE. UU.", "Rest of US"), fee: 16.99, eta: [2, 6] as [number, number], states: ["*"] },
+    { zone: 2, label: t2("Resto de EE. UU.", "Rest of US"), fee: 12.99, eta: [2, 6] as [number, number], states: ["*"] },
   ],
 };
 
