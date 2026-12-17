@@ -95,7 +95,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       ({ key, itemId, optionIds, quantity, notes }) => ({ key, itemId, optionIds, quantity, notes }),
     );
     setRawLines(valid);
-    if (saved.mode === "delivery" || saved.mode === "pickup" || (saved.mode === "shipping" && shippingConfig.enabled)) setMode(saved.mode);
+    // Un carrito viejo guardado en "delivery" vuelve a Pickup si el delivery propio está apagado
+    if ((saved.mode === "delivery" && shop.delivery.enabled) || saved.mode === "pickup" || (saved.mode === "shipping" && shippingConfig.enabled)) setMode(saved.mode);
     if (saved.locationId && locations.some((l) => l.id === saved.locationId)) setLocationId(saved.locationId);
 
     const savedCustomer = readStorage<Partial<CustomerInfo>>(shop.customerStorageKey, {});

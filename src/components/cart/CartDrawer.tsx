@@ -148,6 +148,8 @@ export default function CartDrawer() {
   }, [customer.address, customer.city, customer.state, customer.zip, shippingQuote, mode]);
 
   const selectedLocation = locations.find((l) => l.id === locationId);
+  // Opciones del selector: Pickup siempre; Delivery propio solo si shop.delivery.enabled (hoy apagado); Envío USA para salsas
+  const modeCount = 1 + (shop.delivery.enabled ? 1 : 0) + (shippingConfig.enabled ? 1 : 0);
   const locationStatus = selectedLocation && now ? getOpenStatus(selectedLocation.hours, now, lang) : null;
 
   function validate(): FieldErrors {
@@ -392,7 +394,7 @@ export default function CartDrawer() {
                 {/* Modalidad */}
                 <div>
                   <p className="mb-2 text-xs font-bold uppercase tracking-widest text-brand-muted">{t.cart.howTitle}</p>
-                  <div role="radiogroup" aria-label={t.cart.modeLabel} className={cn("grid gap-1 rounded-full border border-white/10 bg-brand-black p-1.5", shippingConfig.enabled ? "grid-cols-3" : "grid-cols-2")}>
+                  <div role="radiogroup" aria-label={t.cart.modeLabel} className={cn("grid gap-1 rounded-full border border-white/10 bg-brand-black p-1.5", modeCount === 3 ? "grid-cols-3" : modeCount === 2 ? "grid-cols-2" : "grid-cols-1")}>
                     {([
                       { id: "pickup", label: t.cart.modes.pickup, Icon: Store },
                       { id: "delivery", label: t.cart.modes.delivery, Icon: Bike },
@@ -461,6 +463,28 @@ export default function CartDrawer() {
                         <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                         {t.cart.closedWarning}
                       </p>
+                    )}
+                    {/* Sin domiciliarios propios: el domicilio va por Uber Eats / DoorDash */}
+                    {!shop.delivery.enabled && deliveryPlatforms.length > 0 && (
+                      <div className="mt-3 rounded-xl border border-brand-orange/30 bg-brand-orange/10 px-3 py-3">
+                        <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-brand-orange">
+                          <Bike className="h-4 w-4 shrink-0" aria-hidden="true" /> {t.cart.deliveryAppsTitle}
+                        </p>
+                        <p className="mt-1 text-xs text-brand-muted">{t.cart.deliveryAppsNote}</p>
+                        <div className="mt-2.5 grid grid-cols-2 gap-2">
+                          {deliveryPlatforms.map((p) => (
+                            <a
+                              key={p.id}
+                              href={p.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex h-10 items-center justify-center rounded-full border border-white/15 bg-brand-black text-sm font-bold text-white transition-colors hover:border-brand-orange hover:text-brand-orange"
+                            >
+                              {p.name}
+                            </a>
+                          ))}
+                        </div>
+                      </div>
                     )}
                   </div>
                 ) : mode === "shipping" ? (

@@ -203,7 +203,13 @@ export const shop = {
   /** Prefijo del número de orden → DJ-8A4F2C */
   orderPrefix: "DJ",
   delivery: {
-    enabled: true,
+    /**
+     * false = SIN domiciliarios propios: el carrito solo ofrece Pickup para la
+     * comida (y Envío USA para las salsas). El domicilio es por Uber Eats /
+     * DoorDash (`deliveryPlatforms`). El backend también rechaza `delivery`.
+     * Para reactivarlo algún día, basta con volver a poner `true`.
+     */
+    enabled: false,
     /** 0 = el costo se confirma por WhatsApp según la zona */
     fee: 0,
     note: t2(
