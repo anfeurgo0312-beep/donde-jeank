@@ -204,10 +204,7 @@ export default function SauceShop() {
                 <Truck className="mt-0.5 h-5 w-5 shrink-0 text-brand-orange" aria-hidden="true" />
                 <span>{t.sauces.ship50}</span>
               </li>
-              <li className="flex gap-3">
-                <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" aria-hidden="true" />
-                <span>{t.sauces.shipRates(formatPrice(shippingConfig.zones[0].fee), formatPrice(shippingConfig.zones[1].fee))}</span>
-              </li>
+              {/* Sin tarifas de envío aquí: el costo solo se muestra al cotizar (estado + ZIP) */}
               {shippingConfig.freeShippingThreshold !== null && (
                 <li className="flex gap-3">
                   <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" aria-hidden="true" />
