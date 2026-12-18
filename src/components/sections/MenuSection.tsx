@@ -20,14 +20,14 @@ import {
   Utensils,
 } from "lucide-react";
 import type { MenuCategory, MenuItem, MenuTag } from "@/types";
-import { menu, menuNote, shop } from "@/data/restaurant";
+import { menu, menuNote, shippingConfig, shop } from "@/data/restaurant";
 import { useCart } from "@/context/CartContext";
 import { useLanguage } from "@/i18n/LanguageContext";
 import SectionHeading from "@/components/ui/SectionHeading";
 import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
 import { SealMark } from "@/components/ui/Logo";
 import ProductModal from "@/components/cart/ProductModal";
-import { focusClass, photoFor } from "@/data/images";
+import { focusClass, photoFor, sectionPhotos } from "@/data/images";
 import { cn, formatPrice } from "@/lib/utils";
 
 const icons: Record<MenuCategory["icon"], typeof Flame> = {
@@ -173,19 +173,65 @@ export default function MenuSection() {
           description={t.menu.description}
         />
 
-        {/* Nota del menú: todo lleva piña y tártara (nuestras únicas salsas) */}
+        {/* Nota del menú + ENVÍO DE SALSAS A TODO EE. UU.
+            Todo el recuadro es un enlace a la tienda de salsas (#salsas).
+            Las tarifas salen de shippingConfig.zones (src/data/restaurant.ts):
+            si cambian allá, este texto se actualiza solo. */}
         <a
           href="#salsas"
-          className="group mx-auto mb-10 flex max-w-3xl flex-col items-center gap-3 rounded-2xl border-2 border-brand-orange/50 bg-brand-black/70 px-5 py-4 text-center transition-colors hover:border-brand-orange sm:flex-row sm:text-left"
+          aria-label={`${t.menu.shipLine} ${t.menu.shipLineNote} — ${t.menu.seeSauces}`}
+          className="group mx-auto mb-10 flex max-w-3xl flex-col overflow-hidden rounded-2xl border-2 border-brand-orange/60 bg-brand-black/80 text-left shadow-[0_0_40px_-12px_rgba(255,85,0,0.45)] transition-colors hover:border-brand-orange sm:flex-row"
         >
-          <Info className="h-6 w-6 shrink-0 text-brand-orange" aria-hidden="true" />
-          <span className="flex-1 text-sm text-brand-muted">
-            <strong className="font-display text-lg uppercase tracking-wide text-brand-orange">{t.menu.noteTitle}: </strong>
-            {tr(menuNote)}
-          </span>
-          <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white">
-            {t.menu.seeSauces} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-          </span>
+          {/* Miniatura de las bolsas de salsa */}
+          <div className="relative h-44 w-full shrink-0 border-b-2 border-brand-orange/40 sm:h-auto sm:w-40 sm:border-b-0 sm:border-r-2">
+            <ImagePlaceholder
+              src={sectionPhotos.saucesDuo?.src}
+              alt={t.menu.saucesThumbAlt}
+              label={t.menu.saucesThumbAlt}
+              className={cn("absolute inset-0 h-full w-full rounded-none", focusClass.low)}
+              sizes="(min-width: 640px) 160px, 100vw"
+            />
+            <span className="absolute left-2 top-2 rounded-full bg-brand-orange px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-black shadow-lg">
+              {t.menu.shipBadge}
+            </span>
+          </div>
+
+          <div className="flex flex-1 flex-col gap-3 px-5 py-4">
+            {/* Línea clara para clientes de otros estados (NY, NJ, TX…) */}
+            <span className="flex items-start gap-2.5">
+              <Truck className="mt-0.5 h-6 w-6 shrink-0 text-brand-orange" aria-hidden="true" />
+              <span>
+                <strong className="block font-display text-xl uppercase leading-tight tracking-wide text-white sm:text-2xl">
+                  {t.menu.shipLine}
+                </strong>
+                <span className="text-sm font-semibold text-brand-orange">{t.menu.shipLineNote}</span>
+              </span>
+            </span>
+
+            {/* Tarifas fijas por zona */}
+            <span className="flex flex-wrap gap-2">
+              {shippingConfig.zones.map((z) => (
+                <span key={z.zone} className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-bold text-white">
+                  {tr(z.label)}: <span className="tabular-nums text-brand-orange">{formatPrice(z.fee)}</span>
+                </span>
+              ))}
+              <span className="self-center text-xs text-brand-muted">{t.menu.shipFlatRate}</span>
+            </span>
+
+            {/* Nota original: todo lleva piña y tártara */}
+            <span className="flex gap-2 text-sm text-brand-muted">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-orange" aria-hidden="true" />
+              <span>
+                <strong className="font-bold uppercase tracking-wide text-brand-orange">{t.menu.noteTitle}: </strong>
+                {tr(menuNote)}
+              </span>
+            </span>
+
+            {/* CTA bien visible (todo el recuadro es clickeable) */}
+            <span className="inline-flex h-11 items-center justify-center gap-2 self-stretch rounded-full bg-brand-orange px-6 text-sm font-extrabold uppercase tracking-wider text-black transition-colors group-hover:bg-brand-orange-dark sm:self-start">
+              {t.menu.seeSauces} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+            </span>
+          </div>
         </a>
 
         {/* Tabs de categorías — scroll horizontal en móvil */}
