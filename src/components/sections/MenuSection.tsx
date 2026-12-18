@@ -20,7 +20,7 @@ import {
   Utensils,
 } from "lucide-react";
 import type { MenuCategory, MenuItem, MenuTag } from "@/types";
-import { menu, menuNote, shippingConfig, shop } from "@/data/restaurant";
+import { menu, menuNote, shop } from "@/data/restaurant";
 import { useCart } from "@/context/CartContext";
 import { useLanguage } from "@/i18n/LanguageContext";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -175,8 +175,8 @@ export default function MenuSection() {
 
         {/* Nota del menú + ENVÍO DE SALSAS A TODO EE. UU.
             Todo el recuadro es un enlace a la tienda de salsas (#salsas).
-            Las tarifas salen de shippingConfig.zones (src/data/restaurant.ts):
-            si cambian allá, este texto se actualiza solo. */}
+            NO muestra tarifas ni textos de costo de envío: el costo solo
+            aparece al cotizar (estado + ZIP) en "Cotiza tu envío" o en el carrito. */}
         <a
           href="#salsas"
           aria-label={`${t.menu.shipLine} ${t.menu.shipLineNote} — ${t.menu.seeSauces}`}
@@ -208,15 +208,6 @@ export default function MenuSection() {
               </span>
             </span>
 
-            {/* Tarifas fijas por zona */}
-            <span className="flex flex-wrap gap-2">
-              {shippingConfig.zones.map((z) => (
-                <span key={z.zone} className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-bold text-white">
-                  {tr(z.label)}: <span className="tabular-nums text-brand-orange">{formatPrice(z.fee)}</span>
-                </span>
-              ))}
-              <span className="self-center text-xs text-brand-muted">{t.menu.shipFlatRate}</span>
-            </span>
 
             {/* Nota original: todo lleva piña y tártara */}
             <span className="flex gap-2 text-sm text-brand-muted">
