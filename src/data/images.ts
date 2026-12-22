@@ -46,6 +46,14 @@ const IMG = {
   superPapasLocas: "/images/super-papas-locas.jpg", //      "Super Papas Locas.jpeg"
   perroSuizo: "/images/perro-suizo-gratinado.jpg", //       "Perro Suizo Gratinado.jpeg"
   superPerra: "/images/super-perra.jpg", //                 "Super Perra.jpeg"
+  // Platos (lote 22-dic-2026)
+  choripapa: "/images/choripapa.jpg", //                    "Choripapa.jpeg"
+  porcionPapa: "/images/porcion-de-papa.jpg", //            "Porción de Papa.jpeg"
+  salchichoripapa: "/images/salchichoripapa.jpg", //        "Salchichoripapa.jpeg"
+  salchilokura: "/images/salchilokura.jpg", //              "Salchilokura .jpeg"
+  salchipapaClasica: "/images/salchipapa-clasica.jpg", //   "Salchipapa.jpeg"
+  superPerroCorriente: "/images/super-perro-corriente.jpg", // "Super Perro Corriente.jpeg"
+  superPerroMixto: "/images/super-perro-mixto.jpg", //      "Super Perro Mixto.jpeg"
   // Sedes y equipo
   sedeLocal: "/images/sede-local.jpg", //                   "local1.jpeg"
   foodTruck1: "/images/food-truck-1.jpg", //                "food truck1.jpg"
@@ -99,17 +107,17 @@ export const productPhotos: Record<string, Photo> = {
   "desgranado-choripapa": own(IMG.desgranados),
 
   // ---------- Salchipapas ----------
-  salchipapa: own(IMG.salchipapaBarrio), // "Salchipapa Barrio"
-  choripapa: borrowed(IMG.choricriollo),
-  "salchi-choripapa": borrowed(IMG.salchipapaBarrio),
+  salchipapa: own(IMG.salchipapaClasica), // "Salchipapa.jpeg"
+  choripapa: own(IMG.choripapa), // "Choripapa.jpeg"
+  "salchi-choripapa": own(IMG.salchichoripapa), // "Salchichoripapa.jpeg"
   choricriollo: own(IMG.choricriollo),
   salchicriollo: own(IMG.salchicriollo),
-  salchilokura: borrowed(IMG.superPapasLocas),
+  salchilokura: own(IMG.salchilokura), // "Salchilokura .jpeg"
 
   // ---------- Perros ----------
-  "super-perro-mixto": borrowed(IMG.perroSuizo),
-  "super-perro-corriente": borrowed(IMG.perroSuizo),
-  "chori-perro-mixto": borrowed(IMG.superPerra),
+  "super-perro-mixto": own(IMG.superPerroMixto), // "Super Perro Mixto.jpeg"
+  "super-perro-corriente": own(IMG.superPerroCorriente), // "Super Perro Corriente.jpeg"
+  "chori-perro-mixto": borrowed(IMG.superPerroMixto), // misma foto del Super Perro Mixto (pedido del cliente)
   "chori-perro-corriente": borrowed(IMG.perroSuizo),
   "super-perra": own(IMG.superPerra),
   porkdog: borrowed(IMG.superPerra),
@@ -121,7 +129,7 @@ export const productPhotos: Record<string, Photo> = {
 
   // ---------- Tunea tu Burger (adiciones) ----------
   "extra-tocineta": borrowed(IMG.salchipapaBarrio),
-  "extra-papa-francesa": borrowed(IMG.superPapasLocas, "low"),
+  "extra-papa-francesa": own(IMG.porcionPapa), // "Porción de Papa.jpeg"
   "extra-papas-criollas": borrowed(IMG.choricriollo, "low"),
   "extra-queso-fundido": borrowed(IMG.salchicriollo),
   "extra-salchiqueso": borrowed(IMG.perroSuizo),
