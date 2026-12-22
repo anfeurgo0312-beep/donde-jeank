@@ -38,7 +38,11 @@ const IMG = {
   // Platos (lote dic-2026)
   hamburguesa4x4: "/images/hamburguesa-4x4.jpg", //         "Burguer 4x4.jpeg"
   hamburguesaTriple: "/images/hamburguesa-triple.jpg", //   "Hamburguesa Triple.jpeg"
-  hamburguesaMixta: "/images/hamburguesa-mixta.jpg", //     "Hamburguesa Mixta, Super.jpeg"
+  hamburguesaMixta: "/images/hamburguesa-mixta.jpg", //     "Hamburguesa Mixta .jpeg" (lote 22-dic-2026)
+  hamburguesaSuper: "/images/hamburguesa-super.jpg", //     "Hamburguesa Super.jpeg" (lote 22-dic-2026)
+  // Foto anterior de "Hamburguesa Mixta, Super.jpeg": la siguen usando como
+  // referencia la Hamburguesa Corriente y la Choriburger (sin foto propia aún)
+  hamburguesaClasicaRef: "/images/hamburguesa-clasica-ref.jpg",
   desgranados: "/images/desgranados.jpg", //                "Desgranados.jpeg"
   choricriollo: "/images/choricriollo.jpg", //              "Choricriollo.jpeg"
   salchicriollo: "/images/salchicriollo.jpg", //            "Salchicriollo.jpg"
@@ -87,12 +91,12 @@ export const productPhotos: Record<string, Photo> = {
   // ---------- Hamburguesas ----------
   "hamburguesa-4x4": own(IMG.hamburguesa4x4),
   "hamburguesa-triple": own(IMG.hamburguesaTriple),
-  "hamburguesa-super": own(IMG.hamburguesaMixta), // la foto es "Mixta, Super"
-  "hamburguesa-mixta": own(IMG.hamburguesaMixta),
-  "hamburguesa-corriente": borrowed(IMG.hamburguesaMixta), // Classic Burger
+  "hamburguesa-super": own(IMG.hamburguesaSuper), // "Hamburguesa Super.jpeg"
+  "hamburguesa-mixta": own(IMG.hamburguesaMixta), // "Hamburguesa Mixta .jpeg"
+  "hamburguesa-corriente": borrowed(IMG.hamburguesaClasicaRef), // Classic Burger (misma foto de antes)
 
   // ---------- Choriburgers ----------
-  choriburger: borrowed(IMG.hamburguesaMixta),
+  choriburger: borrowed(IMG.hamburguesaClasicaRef), // misma foto de antes
   "choriburger-mixta": borrowed(IMG.hamburguesa4x4),
   "choriburger-doble": borrowed(IMG.hamburguesaTriple),
 
